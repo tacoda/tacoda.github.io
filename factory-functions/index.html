@@ -1,0 +1,1397 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+  <meta name="voice-register" content="informational">
+  <meta name="voice-english" content="ste">
+  <meta name="voice-first-person" content="exempt: reviewed 2026-08-27, kept impersonal by author decision">
+  <meta name="voice-subject" content="third-party">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a Factory Must Do · Harness Engineering · Ian Johnson</title>
+<meta name="author" content="Ian Johnson">
+<meta name="description" content="Fourteen functions every agent factory must do, whatever carries them: durable accounts, one owner, blind verification, rungs for rules, legibility. Drawn from five factories.">
+<link rel="icon" href="/favicon.ico">
+<link rel="canonical" href="https://www.tacoda.dev/factory-functions/">
+
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="tacoda.dev">
+<meta property="og:title" content="What a Factory Must Do · Harness Engineering">
+<meta property="og:description" content="Fourteen functions every agent factory must do, whatever carries them. Drawn from five factories.">
+<meta property="og:url" content="https://www.tacoda.dev/factory-functions/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="What a Factory Must Do · Harness Engineering">
+<meta name="twitter:description" content="Fourteen functions every agent factory must do, whatever carries them. Drawn from five factories.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ---------- tokens ---------- */
+:root {
+  --brick:        #9C3A2A;
+  --brick-soft:   #C4614C;
+  --brick-wash:   #F4E4E0;
+  --gold:         #B8871F;
+  --gold-ink:         #785810;
+  --gold-soft:    #D6A93C;
+  --gold-wash:    #F7EEDA;
+  --forest:       #2F5D3A;
+  --forest-soft:  #4E8158;
+  --forest-wash:  #E3EDE4;
+
+  --ground:       #F1EEE8;
+  --surface:      #FBF9F5;
+  --surface-2:    #E8E3D9;
+  --ink:          #211C18;
+  --ink-2:        #4A423B;
+  --ink-3:        #6B6157;
+  --rule:         #D6CFC2;
+  --rule-soft:    #E4DED2;
+  --code-bg:      #ECE7DC;
+
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, ui-serif, serif;
+
+  --measure: 66ch;
+  --pad: clamp(1.25rem, 4vw, 3rem);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --brick:      #D9705C;
+    --brick-soft: #B9503C;
+    --brick-wash: #34211C;
+    --gold:       #D8AA43;
+    --gold-ink:       #D8AA43;
+    --gold-soft:  #B98F2E;
+    --gold-wash:  #322815;
+    --forest:     #71A87C;
+    --forest-soft:#4F8059;
+    --forest-wash:#1B2A1E;
+
+    --ground:     #191512;
+    --surface:    #211C18;
+    --surface-2:  #2C2621;
+    --ink:        #F0EAE1;
+    --ink-2:      #C3B9AC;
+    --ink-3:      #9A8E80;
+    --rule:       #3A322B;
+    --rule-soft:  #2E2823;
+    --code-bg:    #14100D;
+  }
+}
+
+:root[data-theme="dark"] {
+  --brick:      #D9705C;
+  --brick-soft: #B9503C;
+  --brick-wash: #34211C;
+  --gold:       #D8AA43;
+  --gold-ink:       #D8AA43;
+  --gold-soft:  #B98F2E;
+  --gold-wash:  #322815;
+  --forest:     #71A87C;
+  --forest-soft:#4F8059;
+  --forest-wash:#1B2A1E;
+
+  --ground:     #191512;
+  --surface:    #211C18;
+  --surface-2:  #2C2621;
+  --ink:        #F0EAE1;
+  --ink-2:      #C3B9AC;
+  --ink-3:      #9A8E80;
+  --rule:       #3A322B;
+  --rule-soft:  #2E2823;
+  --code-bg:    #14100D;
+}
+
+:root[data-theme="light"] {
+  --brick:      #9C3A2A;
+  --brick-soft: #C4614C;
+  --brick-wash: #F4E4E0;
+  --gold:       #B8871F;
+  --gold-ink:       #785810;
+  --gold-soft:  #D6A93C;
+  --gold-wash:  #F7EEDA;
+  --forest:     #2F5D3A;
+  --forest-soft:#4E8158;
+  --forest-wash:#E3EDE4;
+
+  --ground:     #F1EEE8;
+  --surface:    #FBF9F5;
+  --surface-2:  #E8E3D9;
+  --ink:        #211C18;
+  --ink-2:      #4A423B;
+  --ink-3:      #6B6157;
+  --rule:       #D6CFC2;
+  --rule-soft:  #E4DED2;
+  --code-bg:    #ECE7DC;
+}
+
+/* ---------- reset-ish ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+p { margin: 0; }
+a { color: inherit; }
+
+.rung-body a,
+.provenance a,
+footer a,
+.standfirst a,
+.thesis a,
+caption a,
+.takeaway a,
+.callout a {
+  color: var(--brick);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; border-radius: 2px; }
+
+/* ---------- shell ---------- */
+.shell {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 var(--pad) 6rem;
+}
+
+/* ---------- masthead ---------- */
+.masthead {
+  padding: clamp(3rem, 8vw, 5.5rem) 0 2.25rem;
+  border-bottom: 3px double var(--rule);
+}
+.eyebrow {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brick);
+  margin-bottom: 1.5rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+}
+.eyebrow .sep { color: var(--rule); }
+.eyebrow .backlink {
+  color: var(--brick);
+  text-decoration: none;
+  border-bottom: 1px solid var(--brick-soft);
+  padding-bottom: 1px;
+}
+.eyebrow .backlink:hover,
+.eyebrow .backlink:focus-visible { border-bottom-color: var(--brick); }
+.masthead h1 {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 6vw, 3.6rem);
+  line-height: 1.06;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.25rem;
+  text-wrap: balance;
+  max-width: 20ch;
+}
+.masthead h1 em {
+  font-style: normal;
+  color: var(--brick);
+}
+.standfirst {
+  font-size: clamp(1.05rem, 2.2vw, 1.28rem);
+  line-height: 1.55;
+  color: var(--ink-2);
+  max-width: 58ch;
+}
+.byline {
+  margin-top: 1.75rem;
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+  flex-wrap: wrap;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.02em;
+}
+.byline .by {
+  font-size: 0.63rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.byline .name {
+  font-weight: 700;
+  color: var(--ink);
+  border-bottom: 2px solid var(--gold);
+  padding-bottom: 1px;
+}
+.byline .role { color: var(--ink-3); }
+
+.provenance {
+  margin-top: 1.6rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  line-height: 1.8;
+  word-break: break-word;
+}
+
+/* ---------- signal key ---------- */
+.signals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+  margin: 2.5rem 0 0;
+}
+.signal {
+  background: var(--surface);
+  padding: 1rem 1.1rem;
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+.signal .swatch {
+  width: 14px; height: 14px;
+  flex: none;
+  margin-top: 0.3rem;
+  border-radius: 2px;
+}
+.signal .swatch.block  { background: var(--brick); }
+.signal .swatch.warn   { background: var(--gold); }
+.signal .swatch.pass   { background: var(--forest); }
+.signal dt {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+.signal dd {
+  margin: 0.2rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+/* ---------- nav ---------- */
+.railnav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, var(--ground) 92%, transparent);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  margin: 0 calc(var(--pad) * -1);
+  padding: 0 var(--pad);
+}
+.railnav ol {
+  list-style: none;
+  margin: 0; padding: 0;
+  display: flex;
+  gap: 0;
+  flex-wrap: wrap;
+  max-height: 9.5rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.1rem), transparent);
+  scrollbar-width: thin;
+  margin-left: -0.9rem;
+}
+.railnav li { flex: none; }
+.railnav a {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  padding: 0.55rem 0.9rem;
+  text-decoration: none;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--ink-3);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease;
+}
+.railnav a .n {
+  font-weight: 700;
+  color: var(--brick);
+  font-variant-numeric: tabular-nums;
+}
+.railnav a:hover { color: var(--ink); border-bottom-color: var(--gold-soft); }
+.railnav a.is-active { color: var(--ink); border-bottom-color: var(--brick); }
+.railnav a.is-active .n { color: var(--brick); }
+.railnav a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+
+/* ---------- rung ---------- */
+.rung {
+  padding: clamp(3rem, 7vw, 4.75rem) 0;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: calc(var(--nav-h, 4rem) + 1rem);
+}
+.rung:last-of-type { border-bottom: 0; }
+
+.rung-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.1rem;
+  margin-bottom: 2rem;
+}
+@media (min-width: 900px) {
+  .rung-head { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 0 2.5rem; }
+  .rung-index { grid-row: span 3; }
+}
+
+.rung-index {
+  font-family: var(--mono);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+.rung-index .num {
+  font-size: clamp(2.5rem, 7vw, 3.9rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: var(--brick);
+  font-variant-numeric: tabular-nums;
+}
+.meter {
+  display: flex;
+  gap: 3px;
+}
+.meter i {
+  width: 11px; height: 11px;
+  border: 1.5px solid var(--gold-soft);
+  border-radius: 1px;
+  display: block;
+}
+.meter i.on { background: var(--gold); border-color: var(--gold); }
+.meter-label {
+  font-size: 0.62rem;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.rung h2 {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: clamp(1.35rem, 3.4vw, 1.95rem);
+  line-height: 1.18;
+  letter-spacing: -0.02em;
+  margin: 0;
+  text-wrap: balance;
+}
+.rung .thesis {
+  font-size: 1.05rem;
+  color: var(--ink-2);
+  max-width: var(--measure);
+  margin-top: 0.9rem;
+}
+
+/* ---------- chips ---------- */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+}
+.chip {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.03em;
+  padding: 0.3rem 0.55rem;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  display: inline-flex;
+  gap: 0.45rem;
+  align-items: center;
+  border-radius: 2px;
+  color: var(--ink-2);
+}
+.chip b {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+}
+.chip.kind-rule    { border-left: 3px solid var(--gold);   }
+.chip.kind-rule b  { color: var(--gold-ink); }
+.chip.kind-hook    { border-left: 3px solid var(--brick);  }
+.chip.kind-hook b  { color: var(--brick); }
+.chip.kind-gate    { border-left: 3px solid var(--brick);  }
+.chip.kind-gate b  { color: var(--brick); }
+.chip.kind-make    { border-left: 3px solid var(--forest); }
+.chip.kind-make b  { color: var(--forest); }
+.chip.kind-skill   { border-left: 3px solid var(--gold);   }
+.chip.kind-skill b { color: var(--gold-ink); }
+.chip.kind-cmd     { border-left: 3px solid var(--gold);   }
+.chip.kind-cmd b   { color: var(--gold-ink); }
+.chip.kind-agent   { border-left: 3px solid var(--forest); }
+.chip.kind-agent b { color: var(--forest); }
+.chip.kind-config  { border-left: 3px solid var(--ink-3);  }
+.chip.kind-config b{ color: var(--ink-3); }
+
+/* ---------- body ---------- */
+.rung-body {
+  display: grid;
+  gap: 1.4rem;
+}
+@media (min-width: 900px) {
+  .rung-body { grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.4rem 2.5rem; }
+  .rung-body > * { grid-column: 2; }
+}
+.rung-body p { max-width: var(--measure); }
+
+h3.sub {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin: 0.9rem 0 -0.4rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+h3.sub::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--rule);
+}
+
+/* ---------- firing sequence ---------- */
+.sequence {
+  list-style: none;
+  margin: 0; padding: 0;
+  display: grid;
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.sequence li {
+  background: var(--surface);
+  padding: 0.85rem 1.05rem;
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  gap: 0.35rem 1.1rem;
+  align-items: baseline;
+}
+@media (max-width: 620px) {
+  .sequence li { grid-template-columns: minmax(0, 1fr); }
+}
+.sequence .when {
+  font-family: var(--mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 600;
+}
+.sequence .what { font-size: 0.94rem; line-height: 1.5; }
+.sequence .what code { font-size: 0.86em; }
+.sequence li[data-signal="block"] { border-left: 3px solid var(--brick); }
+.sequence li[data-signal="warn"]  { border-left: 3px solid var(--gold); }
+.sequence li[data-signal="pass"]  { border-left: 3px solid var(--forest); }
+.sequence li[data-signal="none"]  { border-left: 3px solid var(--rule); }
+
+/* ---------- code ---------- */
+.code {
+  background: var(--code-bg);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.code figcaption {
+  font-family: var(--mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  padding: 0.55rem 0.9rem;
+  color: var(--ink-3);
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface-2);
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.code figcaption .tag {
+  text-transform: uppercase;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  font-size: 0.6rem;
+}
+.code figcaption .tag.block { color: var(--brick); }
+.code figcaption .tag.warn  { color: var(--gold-ink); }
+.code figcaption .tag.pass  { color: var(--forest); }
+.code pre {
+  margin: 0;
+  padding: 0.95rem 1rem;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.775rem;
+  line-height: 1.62;
+  color: var(--ink);
+  tab-size: 2;
+}
+code {
+  font-family: var(--mono);
+  font-size: 0.85em;
+  background: var(--code-bg);
+  padding: 0.1em 0.34em;
+  border-radius: 2px;
+}
+pre code { background: none; padding: 0; font-size: inherit; }
+.c-block  { color: var(--brick); }
+.c-warn   { color: var(--gold-ink); }
+.c-pass   { color: var(--forest); }
+.c-dim    { color: var(--ink-3); }
+
+/* ---------- callouts ---------- */
+.callout {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--brick);
+  background: var(--brick-wash);
+  padding: 1rem 1.15rem;
+  border-radius: 2px;
+}
+.callout .label {
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--brick);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.callout p { font-size: 0.95rem; max-width: 62ch; }
+
+.takeaway {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--forest);
+  background: var(--forest-wash);
+  padding: 1rem 1.15rem;
+  border-radius: 2px;
+}
+.takeaway .label {
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--forest);
+  display: block;
+  margin-bottom: 0.4rem;
+}
+.takeaway p { font-size: 0.95rem; max-width: 62ch; }
+
+/* ---------- aside ---------- */
+.aside {
+  border: 1px solid var(--rule);
+  border-left: 4px solid var(--gold-soft);
+  background: var(--surface);
+  padding: 1.1rem 1.2rem;
+  border-radius: 2px;
+  display: grid;
+  gap: 1rem;
+}
+.aside > .label {
+  font-family: var(--mono);
+  font-size: 0.63rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--gold-ink);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.aside > .label::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--rule);
+}
+.aside p { font-size: 0.95rem; max-width: 62ch; }
+.aside .tablewrap { background: var(--surface); }
+
+/* ---------- data table ---------- */
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 3px; }
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  min-width: 480px;
+}
+caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0.55rem 0.9rem;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+th, td {
+  padding: 0.4rem 0.9rem;
+  text-align: left;
+  border-bottom: 1px solid var(--rule-soft);
+  background: var(--surface);
+}
+th {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  font-weight: 700;
+}
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+tr.total td {
+  border-top: 2px solid var(--rule);
+  border-bottom: 0;
+  font-weight: 700;
+  background: var(--surface-2);
+}
+tr.flag td { color: var(--brick); }
+tbody tr:last-child td { border-bottom: 0; }
+
+/* ---------- footer ---------- */
+footer {
+  padding: 3rem 0 0;
+  border-top: 3px double var(--rule);
+  margin-top: 3rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--ink-3);
+  line-height: 1.8;
+  display: grid;
+  gap: 0.5rem;
+}
+footer strong { color: var(--ink-2); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <a class="backlink" href="/resources">← Resources</a>
+      <span class="sep">/</span>
+      <span>Harness Engineering</span>
+      <span class="sep">/</span>
+      <span>Factories</span>
+      <span class="sep">/</span>
+      <span>The functions</span>
+    </div>
+    <h1>What a factory must do, <em>no matter what it runs on</em></h1>
+    <p class="standfirst">
+      Five factories taught one lesson: the machinery changes and the functions
+      do not. A queue, a worker engine, an orchestrator library, or a bare
+      <code>while</code> loop can run the machinery. This page names fourteen
+      functions a factory must do, the reason each one matters, and the smell
+      that says the function is missing. Three of the five ship in public
+      (<em>ghola</em>, <em>bastion</em>, <em>open-refinery</em>). Two stay
+      private and appear here unnamed.
+    </p>
+    <p class="byline">
+      <span class="by">Words by</span>
+      <span class="name">Ian Johnson</span>
+      <span class="role">, author of <em>Harness Engineering</em> · tacoda.dev</span>
+    </p>
+
+    <div class="provenance">
+      5 factories · 14 functions · evidence: decision logs, plan files, limits files, commit history<br>
+      companion anatomy: <a href="/factory/">/factory</a> — one of these factories, mechanism by mechanism
+    </div>
+
+    <dl class="signals">
+      <div class="signal">
+        <span class="swatch pass"></span>
+        <div>
+          <dt>The function</dt>
+          <dd>What a factory must do. True of a queue, a worker engine, or one loop in one process.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch warn"></span>
+        <div>
+          <dt>The mechanism</dt>
+          <dd>How this stack carries the function. Swappable, priced, replaceable.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch block"></span>
+        <div>
+          <dt>The smell</dt>
+          <dd>What you notice when the function is missing. The smell is the design review.</dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+  <nav class="railnav" aria-label="The five parts">
+    <ol>
+      <li><a href="#part-1"><span class="n">1</span> Keep a body</a></li>
+      <li><a href="#part-2"><span class="n">2</span> One owner</a></li>
+      <li><a href="#part-3"><span class="n">3</span> Judgment costs</a></li>
+      <li><a href="#part-4"><span class="n">4</span> Rules have rungs</a></li>
+      <li><a href="#part-5"><span class="n">5</span> Stay legible</a></li>
+    </ol>
+  </nav>
+
+  <!-- ============ PART 1 ============ -->
+  <section class="rung" id="part-1">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">1</span>
+        <div class="meter" role="img" aria-label="Build order 1 of 5">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Keep a body</span>
+      </div>
+      <div>
+        <h2>The work keeps a body outside any process</h2>
+        <p class="thesis">
+          A crash is a normal event, not an incident. The job exists in a
+          durable account. Decisions derive from that account. A crash costs
+          one step, never one job. Three functions carry this part: one
+          account, one derivation, one retry that resumes.
+        </p>
+        <div class="chips">
+          <span class="chip kind-config"><b>file</b> one JSON per job</span>
+          <span class="chip kind-config"><b>row</b> one run row</span>
+          <span class="chip kind-make"><b>msg</b> queue payload</span>
+          <span class="chip kind-rule"><b>rule</b> state is written, not remembered</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+
+      <h3 class="sub">1 · One durable account of the job</h3>
+      <p>
+        One record per job holds the stage, the owner, the settings, and the
+        history. The factory writes through it. No process holds state that
+        matters in memory. Any process that reads the record can continue the
+        job. The record is also the debug surface.
+      </p>
+      <p>
+        The hosted factory kept state in a stock store. That store restarted
+        mid-run. A live job died with it. State then moved to one JSON file per
+        job, and <code>cat state/jobs/&lt;id&gt;.json</code> became the debug
+        tool.
+      </p>
+      <p>
+        The delivery factory made files canonical and kept the database as a
+        rebuildable read-model. The open control plane holds one run row as the
+        truth and keeps nothing in memory between ticks. The Rust control plane
+        stamps a revision on each row and refuses stale writes.
+      </p>
+      <div class="chips">
+        <span class="chip kind-make"><b>queue</b> payload carries the state</span>
+        <span class="chip kind-config"><b>db</b> row with a revision</span>
+        <span class="chip kind-cmd"><b>debug</b> read the record, not a debugger</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> A restart loses jobs. Debug needs an attached
+        debugger. State lived in a process that died.</p>
+      </div>
+
+      <h3 class="sub">2 · Derive, do not remember</h3>
+      <p>
+        The next step is a pure function of state. One function takes the job,
+        the graph, and the world, and returns one move. Inference sits outside
+        it. The model call is the only non-determinism in the whole machine, and
+        this seam is where it stays out.
+      </p>
+      <p>
+        In the open control plane, <code>advance</code> takes three dictionaries
+        and returns a move. Tests use literals. The starter kit keeps its
+        decisions in a package with no I/O, so 675 tests run in seconds with no
+        engine and no spend. The delivery factory names the same shape: one pure
+        state machine, with the model call as the one step outside it.
+      </p>
+      <div class="chips">
+        <span class="chip kind-rule"><b>rule</b> pure decision, no I/O</span>
+        <span class="chip kind-agent"><b>agent</b> one call, inside a step</span>
+        <span class="chip kind-cmd"><b>test</b> literals in, move out</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> Stage logic smeared across handlers. Tests
+        that need live keys. Two handlers that disagree about the next step.</p>
+      </div>
+
+      <h3 class="sub">3 · Retry, do not restart</h3>
+      <p>
+        Every transition is a durable message, and every step guards on the
+        stage it expects. Delivery is at-least-once, so the guard makes the work
+        happen once. The difference between resume and restart is the difference
+        between one step of cost and one job of cost.
+      </p>
+      <p>
+        The hosted factory lost a full pipeline to one mismatch. Git pushed
+        under one account. The pull request opened under another. The job paid
+        for everything and failed at the last step.
+      </p>
+      <p>
+        The starter kit copies resolved settings onto the job at submit. A
+        rework months later rebuilds the environment the job was born in, not
+        today's environment. The delivery factory carries the full kit:
+        idempotency keys, bounded retries, backoff, checkpoints, and a
+        dead-letter path.
+      </p>
+      <div class="chips">
+        <span class="chip kind-make"><b>queue</b> idempotency key + backoff</span>
+        <span class="chip kind-gate"><b>guard</b> step checks the stage</span>
+        <span class="chip kind-config"><b>settings</b> copied at submit</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> A crash costs the whole job. Retries open
+        duplicate pull requests. Rework runs on today's settings.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ PART 2 ============ -->
+  <section class="rung" id="part-2">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">2</span>
+        <div class="meter" role="img" aria-label="Build order 2 of 5">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">One owner</span>
+      </div>
+      <div>
+        <h2>One owner at a time, and no immortal runs</h2>
+        <p class="thesis">
+          Two writers corrupt state silently, and a stuck run spends while it
+          waits. Ownership is claimed by construction. Dead runs are buried on a
+          schedule, not when someone notices.
+        </p>
+        <div class="chips">
+          <span class="chip kind-hook"><b>lease</b> expiry + takeover</span>
+          <span class="chip kind-gate"><b>rev</b> stale write refused</span>
+          <span class="chip kind-cmd"><b>reap</b> reaper at startup</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+
+      <h3 class="sub">4 · Claim before work</h3>
+      <p>
+        A unit of work has exactly one owner, and the claim says who. A lease
+        carries an expiry. A lease that dies is taken over, not mourned. Where
+        two writers could meet a shared record, the record itself refuses the
+        stale one.
+      </p>
+      <p>
+        The starter kit gives each job one worktree plus a claim. The delivery
+        factory reclaimed orphaned leases at startup after crashes wedged cards.
+        Two processes once appended to one audit chain. The chain then failed
+        its own verification with no tampering anywhere. One writer is now
+        construction, not discipline, and sub-agents stay read-only.
+      </p>
+      <div class="chips">
+        <span class="chip kind-make"><b>worktree</b> one per job + claim</span>
+        <span class="chip kind-hook"><b>lease</b> reclaimed at startup</span>
+        <span class="chip kind-gate"><b>audit</b> one writer, hash chain</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> Duplicate runs. An audit chain that fails
+        its own checks. Cards wedged after a crash.</p>
+      </div>
+
+      <h3 class="sub">5 · Bury the dead runs</h3>
+      <p>
+        An unattended loop needs bounds and a reaper. Every run carries a
+        progress bound, a budget, a wall clock, and a path out. Something reaps
+        what stalled. Silence is the dangerous state, so the system makes it
+        visible.
+      </p>
+      <p>
+        The delivery factory locks loop bounds in policy: progress, budget,
+        wall clock, kill switch. The hosted factory met the opposite problem. A
+        long turn emits nothing, so its log shows an elapsed time beside the
+        words still working. The Rust control plane bounds every recovery loop
+        by revision count. Past the bound, a person decides.
+      </p>
+      <div class="chips">
+        <span class="chip kind-gate"><b>policy</b> bounds + kill switch, locked</span>
+        <span class="chip kind-make"><b>queue</b> dead-letter path</span>
+        <span class="chip kind-config"><b>log</b> elapsed time on silence</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> A run that never ends. Spend that never
+        stops. A zombie worktree nobody dares delete.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ PART 3 ============ -->
+  <section class="rung" id="part-3">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">3</span>
+        <div class="meter" role="img" aria-label="Build order 3 of 5">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Judgment costs</span>
+      </div>
+      <div>
+        <h2>Judgment is the expensive part</h2>
+        <p class="thesis">
+          Inference is the only non-determinism and the only spend. Software
+          frames it. The strong model spends once. No check reads the worker's
+          own account of itself.
+        </p>
+        <div class="chips">
+          <span class="chip kind-rule"><b>rule</b> plain code owns order</span>
+          <span class="chip kind-config"><b>split</b> plan once, execute cheap</span>
+          <span class="chip kind-cmd"><b>prove</b> blind to the summary</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+
+      <h3 class="sub">6 · Sequencing is software</h3>
+      <p>
+        Plain code owns the order of steps. The agent judges inside a step. It
+        never chooses the next step. This one boundary buys low cost,
+        reproducibility, audit, and parallel work, because steps without hidden
+        order partition cleanly.
+      </p>
+      <p>
+        The open control plane defends the boundary on exactly those grounds and
+        holds it as a rule: never let an agent decide sequencing. The hosted
+        factory states the split as a test. Its test reads: a number or a name
+        is settings, a judgement is a callback, the rest is the framework.
+      </p>
+      <div class="chips">
+        <span class="chip kind-rule"><b>rule</b> the agent never picks the next step</span>
+        <span class="chip kind-config"><b>settings</b> numbers and names</span>
+        <span class="chip kind-agent"><b>callback</b> judgement, one seam</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> A prompt that asks the model what to do next.
+        Failure paths nobody can test. A run that costs what it wants.</p>
+      </div>
+
+      <h3 class="sub">7 · Spend the strong model once</h3>
+      <p>
+        The strong model runs one read-only plan turn. The cheap model spends
+        the tokens. Spend ceilings sit where cost becomes countable, at stage
+        boundaries, because a turn's cost is unknown until the turn ends.
+      </p>
+      <p>
+        The hosted factory plans after reading the repo, so the plan names real
+        files. The delivery factory runs the same split. The open control plane
+        refuses the next stage at the ceiling, not mid-call. The hosted factory
+        also omitted the cost budget while models carried no prices. A budget
+        that silently fails a turn is worse than none.
+      </p>
+      <div class="chips">
+        <span class="chip kind-config"><b>phase</b> model + thinking level</span>
+        <span class="chip kind-gate"><b>budget</b> checked between stages</span>
+        <span class="chip kind-cmd"><b>plan</b> a durable document on the job</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> One model for everything. Cost visible only
+        on the invoice. Plans that name files that do not exist.</p>
+      </div>
+
+      <h3 class="sub">8 · Verify blind</h3>
+      <p>
+        Checks stack, and none of them reads the worker's account of itself.
+        Tests gate the diff. Review reads the diff. One check drives the result
+        like a user. Evidence must exist before any done.
+      </p>
+      <p>
+        The delivery factory's prove step never sees the executor's summary. A
+        self-graded check is worthless. The hosted factory downgrades a claim
+        with no command to unproven. The starter kit refuses model graders
+        outright: a model grading a model is the weakest evidence available. The
+        open control plane treats unparseable output as a fail.
+      </p>
+      <p>
+        The delivery factory moved a decision from prose into harness code. Evals
+        arbitrated the move: green, strip the prose, green again. The harness
+        then owned the decision.
+      </p>
+      <div class="chips">
+        <span class="chip kind-gate"><b>tests</b> gate the pull request</span>
+        <span class="chip kind-cmd"><b>prove</b> contract only, no summary</span>
+        <span class="chip kind-rule"><b>evals</b> arbiter of safe migration</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> The worker grades its own work. A check that
+        cannot fail. A done that flips on retry.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ PART 4 ============ -->
+  <section class="rung" id="part-4">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">4</span>
+        <div class="meter" role="img" aria-label="Build order 4 of 5">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+        </div>
+        <span class="meter-label">Rules have rungs</span>
+      </div>
+      <div>
+        <h2>A rule is only as real as the mechanism that carries it</h2>
+        <p class="thesis">
+          The same sentence can sit at six places: prose, grant, hook,
+          callback, diff gate, CI. Rank rules by place, not by strictness.
+          Gates raise decisions. Records keep them. Uncertainty becomes a
+          question.
+        </p>
+        <div class="chips">
+          <span class="chip kind-rule"><b>rung 0</b> prose in a charter</span>
+          <span class="chip kind-config"><b>rung 1</b> tool grant</span>
+          <span class="chip kind-hook"><b>rung 2</b> repo hook</span>
+          <span class="chip kind-agent"><b>rung 3</b> in-turn callback</span>
+          <span class="chip kind-gate"><b>rung 4</b> diff gate</span>
+          <span class="chip kind-cmd"><b>rung 5</b> CI</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+
+      <h3 class="sub">9 · A rule is a mechanism, not a mood</h3>
+      <p>
+        A rule carries a rung. The rung is a place, not a strictness, and the
+        rung is data, so promotion edits one field. Each rung sees one thing:
+        the in-turn rung sees a call and never a diff. The diff rung sees a
+        diff and never the call. That asymmetry is the safety property.
+      </p>
+      <p>
+        The starter kit calls the ladder its one idea and ships it as an
+        extractable worker. The hosted factory mounted a rule inside its editing
+        tools. A shell heredoc walked past it twice in testing, so the rule
+        moved in front of every call.
+      </p>
+      <p>
+        An old harness version once ignored a denial, so the version is pinned
+        and a live test asserts the denial is honored. The delivery factory's
+        image build asserts the hook landed. One predicate per rule mounts at
+        every rung it needs. Two implementations of one rule will disagree, and
+        the agent finds the seam first.
+      </p>
+      <div class="chips">
+        <span class="chip kind-rule"><b>test</b> consequential, recurrent, decidable</span>
+        <span class="chip kind-config"><b>promotion</b> edits one number</span>
+        <span class="chip kind-cmd"><b>live test</b> the deny is honored</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> A rule everybody believes is enforced. Two
+        implementations of one rule. A hook that silently vanished.</p>
+      </div>
+
+      <h3 class="sub">10 · Gates refuse, records remember</h3>
+      <p>
+        Gates raise a decision to a person before the action. Records follow the
+        action and name the actor. A refusal is a readable result, never an
+        exception, because a refusal the model can read is one it can work
+        around. And nothing merges itself.
+      </p>
+      <p>
+        All five factories refuse to self-merge. The starter kit's dial never
+        turns <code>ask</code> into <code>allow</code>. An unattended factory
+        that reads <code>ask</code> as yes answers a question nobody asked. The
+        hosted factory feeds the gate's own words back as the next brief, bounds
+        revisions, and stops on a repeated identical refusal. An agent that
+        cannot satisfy a gate twice will not satisfy it on the ninth try. The
+        audit trails are append-only and hash-chained, and every entry names its
+        actor.
+      </p>
+      <div class="chips">
+        <span class="chip kind-gate"><b>gate</b> refusal as a tool result</span>
+        <span class="chip kind-gate"><b>merge</b> a person, always</span>
+        <span class="chip kind-cmd"><b>audit</b> append-only, hash-chained</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> An exception ends a turn. No record of who
+        did what. A merge nobody approved.</p>
+      </div>
+
+      <h3 class="sub">11 · Ambiguity becomes a question</h3>
+      <p>
+        Uncertainty parks as a question with an inbox, not as a guess. The dial
+        sets who answers: a person always, a person per step, or nobody on a
+        bounded path. An answer amends the contract, so downstream checks grade
+        the work against the requirement that now holds.
+      </p>
+      <p>
+        The starter kit's first live turn parked on a file read with no human to
+        answer it. The dial now runs from manual through dark. The Rust control
+        plane holds a tool call and parks the turn alive there. A decisions
+        inbox lists everything held.
+      </p>
+      <p>
+        The hosted factory accepts only an opening interrupt line, and a resumed
+        turn loses the hatch. An interrupt that stops a whole job discards a
+        turn that was mid-thought.
+      </p>
+      <div class="chips">
+        <span class="chip kind-config"><b>dial</b> manual → attended → supervised → dark</span>
+        <span class="chip kind-cmd"><b>inbox</b> everything held, in one list</span>
+        <span class="chip kind-rule"><b>answer</b> amends the contract</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> A stalled turn nobody sees. A guess that
+        reached the diff. <code>ask</code> treated as yes.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ============ PART 5 ============ -->
+  <section class="rung" id="part-5">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">5</span>
+        <div class="meter" role="img" aria-label="Build order 5 of 5">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Stay legible</span>
+      </div>
+      <div>
+        <h2>Entropy is the real failure mode</h2>
+        <p class="thesis">
+          Prose rots because nothing fails because of a paragraph. Synonyms
+          multiply. Vendors thread into the core. Lessons pile up in side docs.
+          Legibility is maintenance: one name per thing, one seam per vendor,
+          and lessons that use their own gate.
+        </p>
+        <div class="chips">
+          <span class="chip kind-rule"><b>rule</b> one name per thing</span>
+          <span class="chip kind-config"><b>seam</b> adapters behind ports</span>
+          <span class="chip kind-make"><b>lane</b> proposals, never self-apply</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+
+      <h3 class="sub">12 · One name per thing</h3>
+      <p>
+        Two mechanisms for one job is a defect, not a feature. So is two words
+        for one idea. Subtract once the feature set is complete, and let the
+        written list audit you.
+      </p>
+      <p>
+        The Rust control plane cut twenty-plus synonyms of rule to one word per
+        thing. Then it deleted the built-in stages. A workflow is only its steps
+        now. The open control plane's 3.0 program was deletion: two execution
+        paths, two workflow engines, two authorization models.
+      </p>
+      <p>
+        The open control plane states it plainly: a complete feature set nobody
+        can find is not complete. The written feature list found a route that
+        called a function that does not exist, plus five tables no code read.
+        The starter kit went through three framings: factory, then framework,
+        then starter kit. The ladder and the stage graph survived every rewrite.
+        Everything else was a worker that already existed.
+      </p>
+      <div class="chips">
+        <span class="chip kind-rule"><b>glossary</b> one word per concept</span>
+        <span class="chip kind-cmd"><b>audit</b> write the feature list, read it</span>
+        <span class="chip kind-gate"><b>3.0</b> subtraction as a program</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> A setting parsed three times and read zero
+        times. A page nobody opens. Two systems that must agree.</p>
+      </div>
+
+      <h3 class="sub">13 · The seam is the contract</h3>
+      <p>
+        Stock first. Own code only where no stock piece exists. One place in the
+        tree imports the vendor, and the core knows no vendor name. The seam is
+        a boundary you can point at, so an upgrade touches a directory, not a
+        repository.
+      </p>
+      <p>
+        The starter kit composes 26 workers and writes 2. The seam is a function
+        id, not an import, so its ladder worker swaps for an upstream one. The
+        Rust control plane lets one directory import the SDK. A CI script fails
+        the build on a crossed seam.
+      </p>
+      <p>
+        The hosted factory deleted its own turn loop, about 5,600 lines, because
+        the framework already answered those questions. The open control plane
+        refuses any other database engine outright. It refuses to half-work.
+      </p>
+      <div class="chips">
+        <span class="chip kind-config"><b>port</b> protocol per connector</span>
+        <span class="chip kind-cmd"><b>ci</b> seams script fails the build</span>
+        <span class="chip kind-rule"><b>limit</b> state the refusal, ship it</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> Vendor types in the core. A second call site
+        for the vendor. An upgrade that forks the repository.</p>
+      </div>
+
+      <h3 class="sub">14 · Lessons walk the same gate</h3>
+      <p>
+        A factory that fixes itself must use its own door. Failures become
+        proposals. Proposals travel the gated path as ordinary jobs. Nothing
+        self-applies, and a proposal with no evidence is dropped, not repaired.
+      </p>
+      <p>
+        The delivery factory's charter lane once applied itself and escaped its
+        own gate. Proposals are staged now. The starter kit's improve lane found
+        a bug in itself on its first run, and it may propose and never apply.
+      </p>
+      <p>
+        The Rust control plane turns what a job teaches into a charter change or
+        a plugin part, never a shadow copy. The hosted factory turns accepted
+        proposals into specs that travel the same pipeline as any other work.
+      </p>
+      <div class="chips">
+        <span class="chip kind-make"><b>lane</b> stages specs, applies nothing</span>
+        <span class="chip kind-rule"><b>rule</b> evidence or drop</span>
+        <span class="chip kind-gate"><b>gate</b> the same one as real work</span>
+      </div>
+      <div class="callout">
+        <p class="takeaway"><b>Smell.</b> Lessons in a side document. A lane that
+        edits itself. A factory that outvotes its owner.</p>
+      </div>
+
+      <h3 class="sub">What matters most</h3>
+      <p>
+        Fourteen functions is a lot to hold. The five factories each answered
+        the question differently, and their answers agree on the short list
+        below. The mechanisms underneath differ. The functions do not.
+      </p>
+      <ol class="sequence">
+        <li data-signal="pass">
+          <span class="when">Day one</span>
+          <span class="what">A durable account, one owner, and a gate at the exit. A factory without these three is a script with a budget.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">The functions</span>
+          <span class="what">The mechanisms are replaceable. Pick the stack per constraint. The functions are the design.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">The first refusal</span>
+          <span class="what">Your first real refusal and your first parked question are features. Silence there means a function is missing.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">The first migration</span>
+          <span class="what">Evals arbitrate. Green, strip, green again. The harness then owns the decision.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Always</span>
+          <span class="what">A report carries no more confidence than the mechanism behind it. And nothing merges itself.</span>
+        </li>
+      </ol>
+      <div class="callout">
+        <p class="takeaway">The one-sentence version: build the functions, borrow the
+        mechanisms, and never let the report outrun the rung.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>The functions</strong>: what every factory must do, drawn from five of
+      them. A hosted spec-to-PR factory, a starter kit, a Rust control plane, an
+      open control plane, and a private delivery factory.
+      <strong>Ian Johnson</strong>, <em>Harness Engineering</em>.</div>
+    <div>Parts ascend by build order: a body → an owner → judgment → rungs →
+      legibility. Each part's functions depend on the ones before it. The
+      companion anatomy, <a href="/factory/">/factory</a>, walks one of these
+      factories mechanism by mechanism.</div>
+    <div>Mechanisms appear by category, not by product: a queue, a worker engine, an
+      orchestrator, a database row, a loop. Colour encodes signal:
+      <span style="color:var(--forest)">function</span> ·
+      <span style="color:var(--gold-ink)">mechanism</span> ·
+      <span style="color:var(--brick)">smell</span>.</div>
+  </footer>
+
+</div>
+<script>
+  (function () {
+    var nav = document.querySelector('.railnav');
+    if (!nav) return;
+    var ol = nav.querySelector('ol');
+    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
+    var map = {}, sections = [];
+    links.forEach(function (a) {
+      var el = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
+      if (!el) return;
+      map[el.id] = a;
+      sections.push(el);
+    });
+    if (!sections.length) return;
+
+    function measure() {
+      document.documentElement.style.setProperty(
+        '--nav-h', nav.getBoundingClientRect().height + 'px');
+    }
+    measure();
+
+    var active = null;
+    function activate(el) {
+      var a = map[el.id];
+      if (!a || a === active) return;
+      if (active) { active.classList.remove('is-active'); active.removeAttribute('aria-current'); }
+      active = a;
+      a.classList.add('is-active');
+      a.setAttribute('aria-current', 'true');
+      if (ol && ol.scrollHeight > ol.clientHeight + 4) {
+        ol.scrollTop = a.offsetTop - ol.clientHeight / 2 + a.offsetHeight / 2;
+      }
+    }
+
+    function pick() {
+      var line = nav.getBoundingClientRect().height + 24;
+      var current = sections[0];
+      for (var i = 0; i < sections.length; i++) {
+        if (sections[i].getBoundingClientRect().top <= line) current = sections[i];
+        else break;
+      }
+      activate(current);
+    }
+
+    var last = 0, trailing = null;
+    function onScroll() {
+      var now = Date.now();
+      if (now - last > 80) { last = now; pick(); return; }
+      clearTimeout(trailing);
+      trailing = setTimeout(function () { last = Date.now(); pick(); }, 80);
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', function () { measure(); onScroll(); });
+    pick();
+  })();
+</script>
+</body>
+</html>
