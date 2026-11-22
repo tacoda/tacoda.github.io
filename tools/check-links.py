@@ -12,18 +12,35 @@ Skipped, by design:
   - fragment-only links ("#...")
   - JavaScript template text (values containing "${", e.g. "${p.href}")
 
-Note: this is a *static file* checker. Client-side routes handled by the
-SPA in index.html (e.g. /about, /projects, /resources) do not exist as
-files and will be reported; whether that is acceptable is a decision for
-humans, not this tool.
+Note: this is a *static file* checker. Two classes of link targets
+are real in production but backed by no file in this tree, so the run
+convention permits them explicitly with --allow:
 
-Usage:
-    python3 tools/check-links.py
+  - SPA client-side routes: index.html serves /resources, /about and
+    /projects in the browser (in production the 404.html bounce makes
+    them reachable); no such files exist here.
+  - Sibling GitHub Pages project sites: /ghola/, /gauge/, /keystone/
+    and /open-refinery/ are published from separate repos under
+    tacoda.github.io/<repo>/ (likewise /sigma/, /caml/, /otto/, /reins/
+    when the homepage JS advertises them), so they live outside this
+    tree.
 
-Exits 0 when every internal link resolves, 1 with a per-page list
-otherwise. Python 3 stdlib only.
+Usage (run convention):
+    python3 tools/check-links.py \
+        --allow /resources --allow /about --allow /projects \
+        --allow /ghola/ --allow /gauge/ --allow /keystone/ \
+        --allow /open-refinery/
+
+An --allow entry is a site-root URL path matched exactly against
+resolved link targets ("/ghola/" matches "/ghola/" but not "/ghola"
+or "/ghola/x"). Allowed targets are listed in a separate section of
+the output and never affect the exit code.
+
+Exits 0 when every internal link is resolved or explicitly allowed,
+1 with a per-page list otherwise. Python 3 stdlib only.
 """
 
+import argparse
 import re
 import sys
 from html.parser import HTMLParser
@@ -86,10 +103,11 @@ def target_exists(url_path):
     return target.is_file() or (target / "index.html").is_file()
 
 
-def check_page(page_path):
-    """Return {broken_target: count} for one page, keyed as a URL path."""
+def check_page(page_path, allowed):
+    """Return ({broken_target: count}, {allowed_target: count}) for a page."""
     page_url = "/" + page_path.relative_to(REPO_ROOT).as_posix()
     broken = {}
+    permitted = {}
     for value in extract_values(page_path):
         if not is_checkable(value):
             continue
@@ -98,12 +116,23 @@ def check_page(page_path):
         if parts.scheme or parts.netloc:  # became external after join
             continue
         url_path = parts.path or "/"
-        if not target_exists(url_path):
-            broken[url_path] = broken.get(url_path, 0) + 1
-    return broken
+        if target_exists(url_path):
+            continue
+        bucket = permitted if url_path in allowed else broken
+        bucket[url_path] = bucket.get(url_path, 0) + 1
+    return broken, permitted
 
 
 def main():
+    parser = argparse.ArgumentParser(
+        description="Check internal links against the site tree.")
+    parser.add_argument(
+        "--allow", action="append", default=[], metavar="PATH",
+        help="site-root URL path treated as accounted for even though no "
+             "file backs it (repeatable; matched exactly)")
+    args = parser.parse_args()
+    allowed = frozenset(args.allow)
+
     pages = sorted(REPO_ROOT.glob("*/index.html"))
     for extra in (REPO_ROOT / "index.html", REPO_ROOT / "404.html"):
         if extra.is_file() and extra not in pages:
@@ -112,35 +141,53 @@ def main():
         print("check-links: no HTML pages found under", REPO_ROOT, file=sys.stderr)
         return 2
 
-    results = []  # (page, {target: count})
+    broken_pages = []  # (page_rel, {target: count})
+    broken_by_target = {}  # target -> (occurrences, pages)
+    allowed_by_target = {}  # target -> (occurrences, pages)
     for page in pages:
-        broken = check_page(page)
-        if broken:
-            results.append((page, broken))
-
-    if not results:
-        print(f"OK: {len(pages)} pages scanned, no broken internal links.")
-        return 0
-
-    total_refs = sum(sum(counts.values()) for _, counts in results)
-    per_target = {}  # target -> (occurrences, pages)
-    for page, counts in results:
         rel = page.relative_to(REPO_ROOT).as_posix()
-        print(rel)
-        for target, count in sorted(counts.items()):
-            print(f"  {target}  (x{count})")
-        for target, count in counts.items():
-            occs, pages_with = per_target.setdefault(target, (0, set()))
-            per_target[target] = (occs + count, pages_with | {rel})
+        broken, permitted = check_page(page, allowed)
+        if broken:
+            broken_pages.append((rel, broken))
+            print(rel)
+            for target, count in sorted(broken.items()):
+                print(f"  {target}  (x{count})")
+        for counts, aggregate in ((broken, broken_by_target),
+                                  (permitted, allowed_by_target)):
+            for target, count in counts.items():
+                occs, pages_with = aggregate.setdefault(target, (0, set()))
+                aggregate[target] = (occs + count, pages_with | {rel})
 
-    print()
-    print(f"Broken internal links: {total_refs} occurrences of "
-          f"{len(per_target)} targets across {len(results)} pages "
-          f"({len(pages)} scanned).")
-    print("By target:")
-    for target, (occs, pages_with) in sorted(per_target.items()):
-        print(f"  {target}  {occs} refs from {len(pages_with)} pages")
-    return 1
+    if broken_pages:
+        total_refs = sum(sum(counts.values()) for _, counts in broken_pages)
+        print()
+        print(f"Broken internal links: {total_refs} occurrences of "
+              f"{len(broken_by_target)} targets across {len(broken_pages)} "
+              f"pages ({len(pages)} scanned).")
+        print("By target:")
+        for target, (occs, pages_with) in sorted(broken_by_target.items()):
+            print(f"  {target}  {occs} refs from {len(pages_with)} pages")
+        exit_code = 1
+    else:
+        print(f"OK: {len(pages)} pages scanned, no broken internal links.")
+        exit_code = 0
+
+    # Allowed targets: reported in their own section, never affecting exit.
+    unused = sorted(a for a in allowed if a not in allowed_by_target)
+    if allowed_by_target or unused:
+        occ_total = sum(occs for occs, _ in allowed_by_target.values())
+        page_total = len({p for _, (_, ps) in allowed_by_target.items()
+                          for p in ps})
+        print()
+        print(f"Allowed internal links: {occ_total} occurrences of "
+              f"{len(allowed_by_target)} targets across {page_total} pages.")
+        print("By target:")
+        for target, (occs, pages_with) in sorted(allowed_by_target.items()):
+            print(f"  {target}  {occs} refs from {len(pages_with)} pages")
+        for target in unused:
+            print(f"  {target}  0 refs (allowed but never referenced)")
+
+    return exit_code
 
 
 if __name__ == "__main__":
