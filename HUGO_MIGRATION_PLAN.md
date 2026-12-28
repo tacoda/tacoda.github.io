@@ -15,7 +15,7 @@ _Updated 2026-12-28._
 - [ ] **Phase 2 — cutover.** Repo Settings → Pages → Source is now **GitHub Actions**; `.github/workflows/hugo.yml` is in place. Draft PR #1 (`hugo-migration` → `main`) ran the `pull_request` workflow (build + link check): **passed**. Deploy job is skipped on PRs and the `github-pages` environment only allows `main`, so deployment happens on merge.
 - [~] **Phase 3 — shared theme extraction + project rollout.**
   - [x] Theme extracted to `https://github.com/tacoda/tacoda-hugo-theme` (`v1.0.0`); hub now imports it as a Hugo module (`go.mod` / `go.sum`), local `themes/` removed, workflow sets up Go.
-  - [ ] Reusable Pages workflow in `tacoda/.github`; hub workflow calls it.
+  - [x] Reusable Pages workflow in `tacoda/.github` (`v1`); hub workflow calls `tacoda/.github/.github/workflows/hugo-pages.yml@v1`.
   - [ ] Starter template `tacoda/hugo-site-template`.
   - [ ] Pilot: migrate `moonlighting` to Hugo + `moonlighting.tacoda.dev`, add hub redirect.
   - [ ] Roll out remaining projects; retire `gh-pages` branches.
