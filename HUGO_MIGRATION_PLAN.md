@@ -12,8 +12,13 @@ _Updated 2026-12-28._
   - Static assets moved to `static/` (CNAME, favicon, images, `where-a-check-lives/{diagrams,check-table-template.md}`).
   - `tools/check-links.py` accepts `--root public`; `README.md` updated; `public/` gitignored.
   - Parity verified: all 41 page bodies match the pre-Hugo HTML, head metadata/stylesheets match, `index.html`/`404.html` are byte-identical, sample screenshots pixel-identical, internal link check passes.
-- [ ] **Phase 2 — cutover.** `.github/workflows/hugo.yml` is written. One manual step remains: repo Settings → Pages → Source → **GitHub Actions**, then merge `hugo-migration` to `main` and verify the deployment.
-- [ ] **Phase 3 — shared theme extraction + project rollout** (below).
+- [ ] **Phase 2 — cutover.** Repo Settings → Pages → Source is now **GitHub Actions**; `.github/workflows/hugo.yml` is in place. Draft PR #1 (`hugo-migration` → `main`) ran the `pull_request` workflow (build + link check): **passed**. Deploy job is skipped on PRs and the `github-pages` environment only allows `main`, so deployment happens on merge.
+- [~] **Phase 3 — shared theme extraction + project rollout.**
+  - [x] Theme extracted to `https://github.com/tacoda/tacoda-hugo-theme` (`v1.0.0`); hub now imports it as a Hugo module (`go.mod` / `go.sum`), local `themes/` removed, workflow sets up Go.
+  - [ ] Reusable Pages workflow in `tacoda/.github`; hub workflow calls it.
+  - [ ] Starter template `tacoda/hugo-site-template`.
+  - [ ] Pilot: migrate `moonlighting` to Hugo + `moonlighting.tacoda.dev`, add hub redirect.
+  - [ ] Roll out remaining projects; retire `gh-pages` branches.
 
 ## Target architecture
 

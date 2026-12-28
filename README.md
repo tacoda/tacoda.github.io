@@ -22,7 +22,7 @@ python3 tools/check-links.py --root public \
 
 - `content/` — one page bundle per article/resource (`index.html` = front matter + raw body)
 - `layouts/` — site-specific templates (home SPA, 404 bounce, moonlighting standalone)
-- `themes/tacoda-hugo-theme/` — shared house-style theme (CSS profiles + document shell)
+- `github.com/tacoda/tacoda-hugo-theme` (Hugo module, pinned in `go.mod`) — shared house-style theme (CSS profiles + document shell)
 - `static/` — CNAME, favicon, images, page assets
 - `tools/check-links.py` — internal link checker
 
