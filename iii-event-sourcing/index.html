@@ -271,60 +271,89 @@ a { color: inherit; }
   color: var(--ink-2);
 }
 
-/* ---------- nav ---------- */
-.railnav {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: color-mix(in srgb, var(--ground) 92%, transparent);
-  backdrop-filter: blur(8px);
+/* ---------- contents ---------- */
+.toc {
   border-bottom: 1px solid var(--rule);
-  margin: 0 calc(var(--pad) * -1);
-  padding: 0 var(--pad);
+  font-family: var(--mono);
 }
-.railnav ol {
-  list-style: none;
-  margin: 0; padding: 0;
+.toc summary {
   display: flex;
-  gap: 0;
-  flex-wrap: wrap;
-  max-height: 9.5rem;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  mask-image: linear-gradient(to bottom, #000 calc(100% - 1.1rem), transparent);
-  scrollbar-width: thin;
-  margin-left: -0.9rem;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.62rem 0;
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--brick);
 }
-.railnav li { flex: none; }
-.railnav a {
+.toc summary::-webkit-details-marker { display: none; }
+.toc summary::after {
+  content: "+";
+  margin-left: auto;
+  font-size: 0.85rem;
+  line-height: 1;
+  color: var(--gold-ink);
+  letter-spacing: 0;
+}
+.toc[open] summary::after { content: "−"; }
+.toc summary .toc-meta {
+  color: var(--ink-3);
+  letter-spacing: 0.06em;
+  text-transform: none;
+  font-weight: 400;
+  font-size: 0.68rem;
+}
+.toc summary:hover { color: var(--ink); }
+.toc summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.toc[open] summary { border-bottom: 1px solid var(--rule-soft); }
+.toc nav { padding: 0.35rem 0 0.9rem; }
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2.5rem;
+}
+.toc li { min-width: 0; }
+.toc li.part {
+  grid-column: 1 / -1;
+  padding: 0.65rem 0 0.15rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold-ink);
+}
+.toc a {
   display: flex;
   align-items: baseline;
   gap: 0.55rem;
-  padding: 0.55rem 0.9rem;
+  padding: 0.3rem 0;
   text-decoration: none;
-  font-family: var(--mono);
   font-size: 0.75rem;
-  letter-spacing: 0.02em;
-  color: var(--ink-3);
-  border-bottom: 2px solid transparent;
-  white-space: nowrap;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  line-height: 1.45;
+  color: var(--ink-2);
+  border-bottom: 1px dotted var(--rule);
 }
-.railnav a .n {
+.toc a .n {
+  flex: none;
   font-weight: 700;
   color: var(--brick);
   font-variant-numeric: tabular-nums;
 }
-.railnav a:hover { color: var(--ink); border-bottom-color: var(--gold-soft); }
-.railnav a.is-active { color: var(--ink); border-bottom-color: var(--brick); }
-.railnav a.is-active .n { color: var(--brick); }
-.railnav a:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
+.toc a:hover { color: var(--ink); border-bottom-color: var(--brick-soft); }
+.toc a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+@media (max-width: 640px) {
+  .toc ol { grid-template-columns: minmax(0, 1fr); }
+}
 
 /* ---------- rung ---------- */
 .rung {
   padding: clamp(3rem, 7vw, 4.75rem) 0;
   border-bottom: 1px solid var(--rule);
-  scroll-margin-top: calc(var(--nav-h, 4rem) + 1rem);
+  scroll-margin-top: 2rem;
 }
 .rung:last-of-type { border-bottom: 0; }
 
@@ -721,16 +750,19 @@ caption a,
     </dl>
   </header>
 
-  <nav class="railnav" aria-label="Contents">
-    <ol>
-      <li><a href="#rung-0"><span class="n">0</span> The shape</a></li>
-      <li><a href="#rung-1"><span class="n">1</span> On iii</a></li>
-      <li><a href="#rung-2"><span class="n">2</span> The hazard</a></li>
-      <li><a href="#rung-3"><span class="n">3</span> From scratch</a></li>
-      <li><a href="#rung-4"><span class="n">4</span> What it taught</a></li>
-      <li><a href="#takeaway"><span class="n">5</span> Takeaway</a></li>
-    </ol>
-  </nav>
+    <details class="toc">
+    <summary>Contents <span class="toc-meta">6 sections</span></summary>
+    <nav aria-label="Contents">
+      <ol>
+        <li><a href="#rung-0"><span class="n">0</span> The shape</a></li>
+        <li><a href="#rung-1"><span class="n">1</span> On iii</a></li>
+        <li><a href="#rung-2"><span class="n">2</span> The hazard</a></li>
+        <li><a href="#rung-3"><span class="n">3</span> From scratch</a></li>
+        <li><a href="#rung-4"><span class="n">4</span> What it taught</a></li>
+        <li><a href="#takeaway"><span class="n">5</span> Takeaway</a></li>
+      </ol>
+    </nav>
+  </details>
 
   <!-- ============ RUNG 0 ============ -->
   <section class="rung" id="rung-0">
@@ -1104,68 +1136,5 @@ assert len(naive.state["claims"]) != len(truth["claims"])</code></pre>
   </footer>
 
 </div>
-<script>
-  /* Section nav: mark the section currently being read, and keep that item
-     visible when the rail has wrapped to more rows than it can show. */
-  (function () {
-    var nav = document.querySelector('.railnav');
-    if (!nav) return;
-    var ol = nav.querySelector('ol');
-    var links = Array.prototype.slice.call(nav.querySelectorAll('a[href^="#"]'));
-    var map = {}, sections = [];
-    links.forEach(function (a) {
-      var el = document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)));
-      if (!el) return;
-      map[el.id] = a;
-      sections.push(el);
-    });
-    if (!sections.length) return;
-
-    function measure() {
-      document.documentElement.style.setProperty(
-        '--nav-h', nav.getBoundingClientRect().height + 'px');
-    }
-    measure();
-
-    var active = null;
-    function activate(el) {
-      var a = map[el.id];
-      if (!a || a === active) return;
-      if (active) { active.classList.remove('is-active'); active.removeAttribute('aria-current'); }
-      active = a;
-      a.classList.add('is-active');
-      a.setAttribute('aria-current', 'true');
-      if (ol && ol.scrollHeight > ol.clientHeight + 4) {
-        ol.scrollTop = a.offsetTop - ol.clientHeight / 2 + a.offsetHeight / 2;
-      }
-    }
-
-    /* The section being read is the last one whose top has passed under the
-       rail. Picking the topmost box that merely overlaps a band gets this
-       wrong wherever two sections straddle it. */
-    function pick() {
-      /* Sections land at scroll-margin-top (rail height + 1rem) after a jump,
-         so the line has to sit just below that or the target never counts. */
-      var line = nav.getBoundingClientRect().height + 24;
-      var current = sections[0];
-      for (var i = 0; i < sections.length; i++) {
-        if (sections[i].getBoundingClientRect().top <= line) current = sections[i];
-        else break;
-      }
-      activate(current);
-    }
-
-    var last = 0, trailing = null;
-    function onScroll() {
-      var now = Date.now();
-      if (now - last > 80) { last = now; pick(); return; }
-      clearTimeout(trailing);
-      trailing = setTimeout(function () { last = Date.now(); pick(); }, 80);
-    }
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', function () { measure(); onScroll(); });
-    pick();
-  })();
-</script>
 </body>
 </html>

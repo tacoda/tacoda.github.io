@@ -1,0 +1,30 @@
+stateDiagram-v2
+  direction TB
+  state "Route · /nw-buddy · S/M/L · HUMAN REVIEW" as Route
+  state "Working directly" as Direct
+  state "Open-question waves · PROSE + VERIFICATION<br/>/nw-discover · /nw-diverge · /nw-discuss · /nw-design · /nw-devops" as Waves
+  state "DISTILL · public oracle<br/>promises · expectations fixed · acceptance designer" as Distill
+  state "Independent oracle approval · VERIFICATION" as OracleApproval
+  state "DELIVER · each slice<br/>observed RED → craft → GREEN · CODEBASE" as Deliver
+  state "Embedded slice review · optional · VERIFICATION" as SliceReview
+  state "One fresh independent whole-candidate review · VERIFICATION" as FinalReview
+  state "EXAMINE · source-blind whole feature · VERIFICATION" as Examine
+  state "Close receipt" as Close
+  state "Lane integrate · CODEBASE" as Integrate
+  [*] --> Route
+  Route --> Direct : working directly
+  Route --> Waves : spine waves / host-led nwdes
+  Direct --> [*]
+  Waves --> Distill : each wave runs only while its question is open
+  Distill --> OracleApproval : nwdes prompt --role nw-acceptance-designer
+  OracleApproval --> Deliver : approved
+  OracleApproval --> Distill : refused
+  Deliver --> SliceReview
+  SliceReview --> Deliver : findings fixed
+  Deliver --> FinalReview : all slices GREEN
+  FinalReview --> Examine : accepted
+  FinalReview --> Deliver : finding → owner reads own finding
+  Examine --> Close : every expectation satisfied
+  Examine --> Deliver : rejected
+  Close --> Integrate : one close receipt closes this invocation
+  Integrate --> [*]

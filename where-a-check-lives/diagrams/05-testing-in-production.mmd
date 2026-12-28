@@ -1,0 +1,15 @@
+block-beta
+  columns 4
+  pre["<b>PRE-PRODUCTION</b><br/><br/>UNIT TESTS · FUNCTIONAL TESTS<br/>COMPONENT TESTS · FUZZ TESTS<br/>PROPERTY-BASED TESTS<br/>FORMAL VERIFICATION<br/>STATIC ANALYSIS · MUTATION TESTS<br/>COVERAGE TESTS · BENCHMARK TESTS<br/>CONTRACT TESTS · LINT TESTS<br/>ACCEPTANCE TESTS · REGRESSION TESTS<br/>SMOKE TESTS · USABILITY TESTS<br/>UI/UX TESTS · PENETRATION TESTS<br/>THREAT MODELING · PERFORMANCE TESTS<br/><br/><b>SLOT: STATIC ANALYSIS + VERIFICATION</b><br/>ruff · ty/mypy · pytest · coverage · bandit<br/>pip-audit · Hypothesis · mutmut · Playwright<br/>Semgrep · CodeScene · nWave oracle"]:1
+  dep["<b>DEPLOY</b><br/><br/>INTEGRATION TESTS<br/>TAP COMPARE<br/>LOAD TESTS<br/>SHADOWING<br/>CONFIG TESTS<br/>SOAK TESTS<br/><br/><b>SLOT: STATIC ANALYSIS + VERIFICATION</b><br/>observed RED → GREEN on declared command<br/>nwdes lane compose · independent review"]:1
+  rel["<b>RELEASE</b><br/><br/>CANARYING<br/>MONITORING<br/>TRAFFIC SHAPING<br/>FEATURE FLAGGING<br/>EXCEPTION TRACKING<br/><br/><b>SLOT: VERIFICATION in production</b><br/>live Boat runs · approve/deny an agent<br/>snapshots · CodeScene score"]:1
+  post["<b>POST-RELEASE</b><br/><br/>TEEING · PROFILING<br/>LOGS/EVENTS<br/>CHAOS TESTING · MONITORING<br/>A/B TESTS · TRACING<br/>DYNAMIC EXPLORATION<br/>REAL USER MONITORING<br/>AUDITING<br/>ONCALL EXPERIENCE<br/><br/><b>SLOT: VERIFICATION + HUMAN REVIEW</b><br/>logs and artifacts panes · live runs<br/>CodeScene · on-call experience<br/>incidents become prose"]:1
+
+  classDef pre fill:#ECE7DC,stroke:#4A423B,stroke-width:2px,color:#211C18
+  classDef dep fill:#E3EDE4,stroke:#2F5D3A,stroke-width:2px,color:#211C18
+  classDef rel fill:#F7EEDA,stroke:#B8871F,stroke-width:2px,color:#211C18
+  classDef post fill:#F4E4E0,stroke:#9C3A2A,stroke-width:2px,color:#211C18
+  class pre pre
+  class dep dep
+  class rel rel
+  class post post

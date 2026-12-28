@@ -1,0 +1,36 @@
+block-beta
+  columns 12
+  yours["<b>08 YOURS</b> · your repos · skills · automations · quality gates<br/>Harbor · nWave · ~/.agents/skills · CLAUDE.md and PLAN rules"]:9
+  g1["<b>GOVERNANCE · across every layer</b><br/>SSO and roles"]:3
+
+  surfaces["<b>07 SURFACES</b> · Slack/Teams · IDE · CLI · desktop · web · API/SDK<br/>Claude Code CLI · prime-agent REPL · Basecamp · gh"]:9
+  g2["Approvals<br/>wave gates · human decisions"]:3
+
+  orch["<b>06 ORCHESTRATION</b> · workstreams · automations · sessions (engineer + agent)<br/>nWave /nw-* waves + nwdes lanes · zerg · prime-agent factories"]:9
+  g3["Audit trail<br/>nwdes run records"]:3
+
+  harness["<b>05 AGENT HARNESS</b> · skills and hooks · subagents · programmatic tool calling · memory and context<br/>SKILL.md library · nwave_ai hooks · Keystone · subagents · REPL"]:9
+  g4["Telemetry (OTEL)<br/>logs and traces"]:3
+
+  integ["<b>04 INTEGRATIONS</b> · GitHub and GitLab · CI pipelines · Jira · incident tooling · MCP connectors<br/>GitHub Actions · gh · Basecamp · CodeScene MCP · Context7 MCP"]:9
+  g5["Cost by team"]:3
+
+  routing["<b>03 ROUTING</b> · model router · cost and policy rules · bring your own key · every route visible<br/>model choice per agent and run · nWave rigor settings"]:9
+  space:3
+
+  compute["<b>02 COMPUTE</b> · isolated sandboxes · dev containers · factory cloud or your VPC<br/>Fly.io sprites · Docker · GitHub runners"]:9
+  space:3
+
+  models["<b>01 MODELS</b> · Anthropic · OpenAI · Google · open weights · your model gateway<br/>Claude via Claude Code + prime-agent"]:9
+  space:3
+
+  foot["the lower layers are undifferentiated — buy or rent them; flexibility for what's unique to you lives in the top layers and in the tool table"]:12
+
+  classDef yours fill:#E3EDE4,stroke:#2F5D3A,stroke-width:2px,color:#211C18
+  classDef layer fill:#FBF9F5,stroke:#4A423B,stroke-width:2px,color:#211C18
+  classDef gov fill:#F7EEDA,stroke:#B8871F,stroke-width:2px,color:#211C18
+  classDef foot fill:#ECE7DC,stroke:#4A423B,color:#211C18
+  class yours yours
+  class surfaces,orch,harness,integ,routing,compute,models layer
+  class g1,g2,g3,g4,g5 gov
+  class foot foot

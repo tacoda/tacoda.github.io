@@ -1,0 +1,41 @@
+block-beta
+  columns 12
+  h_layer["LAYER"]:2
+  h_resp["WHAT IT COVERS"]:5
+  h_buy["BUY OR BUILD"]:2
+  h_mine["WHAT I USE"]:3
+
+  l1["<b>CONTROL PLANE</b>"]:2
+  r1["dispatch work · collaborate on sessions and plans<br/>automation and scheduling · review and iterate on code<br/>permissions, audit, governance, spend<br/>compounding engineering"]:5
+  b1["BUY OR BUILD"]:2
+  m1["nWave /nw-* waves + nwdes<br/>Keystone charter · Basecamp cards"]:3
+
+  l2["<b>HARNESS</b>"]:2
+  r2["agent · tools and skills · memory and compaction<br/>testing · MCP · auth"]:5
+  b2["BUY (Claude Code, Codex,<br/>pi, factory, cursor)<br/>or BUILD (open code,<br/>pi, custom)"]:2
+  m2["Claude Code + hooks and plugins<br/>prime-agent · SKILL.md library<br/>subagents · MCP: CodeScene, Context7"]:3
+
+  l3["<b>DEV ENVIRONMENT</b>"]:2
+  r3["library dependencies · internal service and network deps<br/>preview environments · pets or cattle"]:5
+  b3["NO GOOD ABSTRACTION —<br/>massive friction if not<br/>customer-owned"]:2
+  m3["uv · mise · Docker<br/>pyproject · Textual + PySide6<br/>repo-local config"]:3
+
+  l4["<b>INFRASTRUCTURE<br/>VMs / sandboxes<br/>cloud or workstation</b>"]:2
+  r4["VMs · containers · isolates · Kubernetes<br/>lifecycle · snapshotting · warm pools"]:5
+  b4["BUY OR BUILD"]:2
+  m4["Fly.io sprites · Docker<br/>GitHub runners<br/>local macOS workstation"]:3
+
+  foot["WHERE THE TOOL TABLE LIVES — CODEBASE and PROSE belong to the control plane and harness (yours); STATIC ANALYSIS and VERIFICATION run inside the harness's gates; HUMAN REVIEW is the control plane's checkpoints"]:12
+
+  classDef layer fill:#ECE7DC,stroke:#4A423B,stroke-width:2px,color:#211C18
+  classDef head fill:#211C18,stroke:#211C18,color:#F0EAE1
+  classDef resp fill:#FBF9F5,stroke:#4A423B,color:#211C18
+  classDef buy fill:#F7EEDA,stroke:#B8871F,color:#211C18
+  classDef mine fill:#E3EDE4,stroke:#2F5D3A,color:#211C18
+  classDef foot fill:#F4E4E0,stroke:#9C3A2A,stroke-width:2px,color:#211C18
+  class h_layer,h_resp,h_buy,h_mine head
+  class l1,l2,l3,l4 layer
+  class r1,r2,r3,r4 resp
+  class b1,b2,b3,b4 buy
+  class m1,m2,m3,m4 mine
+  class foot foot
