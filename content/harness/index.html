@@ -1,0 +1,843 @@
+---
+title: "Promotion to the Harness"
+seo_title: "Promotion to the Harness · Harness Engineering · Ian Johnson"
+description: "Building a coding agent of your own: one rule followed up five mount points in LangChain, LangGraph, and deepagents. The predicate never changes, only where it lives. By Ian Johnson."
+social_title: "Promotion to the Harness"
+social_description: "Building a coding agent of your own. One rule, five mount points: injected prose, tool schema, tool-call middleware, graph node, subagent boundary."
+twitter_description: "Building a coding agent of your own. One rule, five mount points, in LangChain, LangGraph, and deepagents."
+og_type: "article"
+author: "Ian Johnson"
+voice_register: "informational"
+voice_english: "ste"
+voice_first_person: "exempt: reviewed 2026-08-27, kept impersonal by author decision"
+fonts: "mono"
+styles:
+  - "letterpress/core.css"
+  - "letterpress/links.css"
+---
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <a class="backlink" href="/resources">← Resources</a>
+      <span class="sep">/</span>
+      <span>Harness Engineering</span>
+      <span class="sep">/</span>
+      <span>Promotion to the harness</span>
+      <span class="sep">/</span>
+      <span>One rule, five mount points</span>
+    </div>
+    <h1>The journey of a rule that got <em>promoted</em></h1>
+    <p class="standfirst">
+      You are building your own coding agent, not configuring someone else's. That changes what a
+      rule is. It is not a line of prose you hope the model weighs. It is a decision about <em>where in
+      your own code</em> the constraint lives. A custom harness has five distinct places to put one.
+      Choosing between them is the engineering. This follows a single rule up all five, in LangChain,
+      LangGraph, and deepagents. The predicate never changes. Only its mount point does.
+    </p>
+    <p class="byline">
+      <span class="by">Words by</span>
+      <span class="name">Ian Johnson</span>
+      <span class="role">author of <em>Harness Engineering</em> · tacoda.dev</span>
+    </p>
+
+    <div class="provenance">
+      companion repo · <a href="https://github.com/tacoda/fulcorum-harness-promotion"><code>github.com/tacoda/fulcorum-harness-promotion</code></a><br>
+      runtime · Python 3.11+ · <code>langchain[anthropic]</code> · <code>langgraph</code> · <code>deepagents</code> · one env var, <code>ANTHROPIC_API_KEY</code><br>
+      the rule under promotion · <em>money is integer cents, never float</em> · 40 lines of predicate, 5 mount points, 1 ledger<br>
+      who it is for · engineers building a coding agent of their own, deciding where a constraint belongs<br>
+      substitutions · <code>money.py</code> = your highest-risk module · the predicate = whatever invariant you carry
+    </div>
+
+    <dl class="signals">
+      <div class="signal">
+        <span class="swatch warn"></span>
+        <div>
+          <dt>Feedforward</dt>
+          <dd>Prose the model reads before it writes. Shapes the draft. A nudge, not a guarantee.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch block"></span>
+        <div>
+          <dt>Enforced</dt>
+          <dd>The harness refuses. It runs whether the agent read anything or not. The code is separate from the agent.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch pass"></span>
+        <div>
+          <dt>Sanctioned &amp; recorded</dt>
+          <dd>The escape hatch the gate leaves open on purpose. The ledger line it writes when taken.</dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+    <details class="toc">
+    <summary>Contents <span class="toc-meta">7 sections</span></summary>
+    <nav aria-label="The promotion path">
+      <ol>
+        <li><a href="#rung-0"><span class="n">0</span> The candidate</a></li>
+        <li><a href="#rung-1"><span class="n">1</span> Injected prose</a></li>
+        <li><a href="#rung-2"><span class="n">2</span> Tool design</a></li>
+        <li><a href="#rung-3"><span class="n">3</span> Middleware</a></li>
+        <li><a href="#rung-4"><span class="n">4</span> Graph node</a></li>
+        <li><a href="#rung-5"><span class="n">5</span> Subagent &amp; ledger</a></li>
+        <li><a href="#demotion"><span class="n">6</span> Demotion</a></li>
+      </ol>
+    </nav>
+  </details>
+
+  <!-- ============ RUNG 0 ============ -->
+  <section class="rung" id="rung-0">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">0</span>
+        <div class="meter" role="img" aria-label="Before the ladder">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The candidate</span>
+      </div>
+      <div>
+        <h2>What earns a rule a promotion, and what does not</h2>
+        <p class="thesis">
+          Most rules should stay prose forever. Promotion costs code. You have to keep that code true
+          as the system changes. A rule earns the next rung only by failing at its current rung, in
+          a way you can point at.
+        </p>
+        <div class="chips">
+          <span class="chip kind-rule"><b>rule</b> money is integer cents, never float</span>
+          <span class="chip kind-gate"><b>predicate</b> gate.py · check()</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        The rule this page follows is one sentence: <strong>money is integer cents, never
+        float.</strong> That rule is a good candidate for three reasons. If your rule cannot make
+        all three claims, leave it as prose. Spend the effort where it matters.
+      </p>
+
+      <ol class="sequence">
+        <li data-signal="block">
+          <span class="when">Consequential</span>
+          <span class="what">Being wrong costs money, and it costs it silently. A float that drifts a hundredth of a cent does not raise, does not fail a test, and does not appear in a log. It appears in a reconciliation report six weeks later.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">Recurrent</span>
+          <span class="what">Different people and different agents have violated the rule more than once, in the same module. A rule broken once is an incident. A rule broken four times is a rule the prose is not carrying.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">Decidable</span>
+          <span class="what">A machine can settle it. "No float in the money module" is a predicate over a syntax tree. "Use ports and adapters" is not, and no amount of promotion will make it one.</span>
+        </li>
+      </ol>
+
+      <p>
+        That third test disqualifies most candidates. No gate can decide the design rules that matter
+        most. Layering, dependency direction, and where business logic lives stay in prose. The code
+        the agent imitates carries them. So do the humans who review it. Promotion is not a general
+        answer to rule-following. Treat it as a narrow tool for invariants that are expensive and
+        mechanical.
+      </p>
+
+      <h3 class="sub">The predicate, once</h3>
+      <p>
+        Everything below mounts this same function. It parses a source file, walks the tree, and
+        returns a list of strings. It knows nothing about agents, tools, graphs, or models. That is
+        why you can mount it in five places unchanged.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>gate.py · the whole enforceable surface</span><span class="tag block">40 lines, no dependencies</span></figcaption>
+<pre><code>import ast
+
+ALLOW = "money-gate: allow"          <span class="c-dim"># the sanctioned escape, per line</span>
+
+def check(source: str, filename: str = "&lt;source&gt;") -&gt; list[str]:
+    """Return one message per float-shaped money expression. Empty list = clean."""
+    lines = source.splitlines()
+    problems = []
+
+    def allowed(node) -&gt; bool:
+        line = lines[node.lineno - 1] if node.lineno &lt;= len(lines) else ""
+        return ALLOW in line
+
+    for node in ast.walk(ast.parse(source, filename)):
+        if allowed(node):
+            continue
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            problems.append(f"{filename}:{node.lineno}: `/` yields a float; use `//`")
+        elif isinstance(node, ast.Call) and getattr(node.func, "id", None) == "float":
+            problems.append(f"{filename}:{node.lineno}: float() in a money path")
+        elif isinstance(node, ast.Constant) and isinstance(node.value, float):
+            problems.append(f"{filename}:{node.lineno}: float literal {node.value!r}")
+
+    return problems</code></pre>
+      </figure>
+
+      <div class="callout">
+        <span class="label">Stated ceiling</span>
+        <p>
+          This predicate is a syntactic heuristic, not a proof. It cannot see a float arriving from a
+          JSON payload, a database driver, or a function in another module. It is crude on purpose. A
+          gate that is hard to explain is a gate people route around. It catches the common case:
+          someone typed <code>/</code> where they meant <code>//</code>. It costs forty lines.
+          Anything subtler is a test's job, or a type's.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 1 ============ -->
+  <section class="rung" id="rung-1">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">1</span>
+        <div class="meter" role="img" aria-label="Complexity 1 of 5">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">One sentence</span>
+      </div>
+      <div>
+        <h2>Prose, but injected by your own code</h2>
+        <p class="thesis">
+          Where every rule starts. In a stock agent it is a static line in a charter file. In a
+          harness you wrote, you build the system message yourself. You can decide per-turn whether
+          the rule is worth its tokens.
+        </p>
+        <div class="chips">
+          <span class="chip kind-rule"><b>surface</b> the system message you assemble</span>
+          <span class="chip kind-gate"><b>hook</b> @wrap_model_call</span>
+          <span class="chip kind-rule"><b>loop</b> feedforward</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        The rule itself is one paragraph. A capable model reading it writes <code>//</code> most of
+        the time. <strong>Most of the time</strong> is the operative phrase. That is what the next
+        four rungs are for. Owning the harness does not change the sentence. It changes when the
+        sentence is present.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>rung1_prompt.py · conditional feedforward</span><span class="tag warn">shapes the draft</span></figcaption>
+<pre><code>from langchain.agents.middleware import wrap_model_call
+from langchain_core.messages import SystemMessage
+
+MONEY_RULE = (
+    "Money is integer cents. Never float, never Decimal, never a string. "
+    "Division is `//`. If you need a fraction of a cent you need a different "
+    "function and a conversation, not a `/`."
+)
+
+@wrap_model_call
+def inject_money_rule(request, handler):
+    <span class="c-dim">"""Append the rule to the system message, but only when it is relevant."""</span>
+    if not touches_money(request.messages):
+        return handler(request)                <span class="c-dim"># spend the budget elsewhere</span>
+
+    base = request.system_message
+    text = base.content if isinstance(base, SystemMessage) else (base or "")
+    joined = f"{text}\n\n## Money\n{MONEY_RULE}".strip()
+    return handler(request.<span class="c-warn">override</span>(system_message=SystemMessage(content=joined)))</code></pre>
+      </figure>
+
+      <p>
+        A charter file is unconditional. Every rule pays for itself in context on every turn,
+        including the turns about CSS. Assembling the prompt in code lets a rule cost nothing until
+        it is relevant. That saving keeps a growing rule set from crowding out the task. The win is
+        small. It is all rung 1 gains from being in a custom harness.
+      </p>
+
+      <h3 class="sub">What rung 1 buys</h3>
+      <ul>
+        <li><strong>Universality.</strong> It applies to every task, including the ones you did not anticipate. A gate only fires where you mounted it. Prose reaches everywhere the prompt goes.</li>
+        <li><strong>The <em>why</em>.</strong> A gate says no. Prose says why. The why stops the agent from working around the no.</li>
+        <li><strong>Zero maintenance drift.</strong> A sentence cannot break when you rename a module.</li>
+      </ul>
+
+      <h3 class="sub">What it cannot buy</h3>
+      <ul>
+        <li><strong>A guarantee.</strong> The rule competes for attention with everything else in the prompt. It loses that competition on long tasks.</li>
+        <li><strong>Reach past the context window.</strong> If the rule is not in what the model read, the rule does not exist for that turn.</li>
+        <li><strong>Any force at all against the code.</strong> If the tree is full of <code>/</code>, imitation beats instruction. The rule loses to the surrounding code every time.</li>
+      </ul>
+
+      <div class="takeaway">
+        <span class="label">Promotion trigger</span>
+        <p>
+          You wrote the rule clearly. It reaches the model. It was violated anyway. Not once under
+          time pressure, but repeatedly, on a module where the cost is real. That pattern is the only
+          evidence that justifies the next rung. Ask for it before you climb. That avoids a harness
+          made entirely of gates.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 2 ============ -->
+  <section class="rung" id="rung-2">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">2</span>
+        <div class="meter" role="img" aria-label="Complexity 2 of 5">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Tool design</span>
+      </div>
+      <div>
+        <h2>Make the violation unrepresentable</h2>
+        <p class="thesis">
+          The cheapest enforcement in a custom harness is not a gate. It is a tool whose schema cannot
+          express what you forbid. You only get this rung because you own the tool surface. That is
+          also why most people skip straight past it.
+        </p>
+        <div class="chips">
+          <span class="chip kind-agent"><b>surface</b> the tools you define</span>
+          <span class="chip kind-make"><b>mechanism</b> the signature</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        Two tools do the same job. One needs every rung above it. The other needs none.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>rung2_tools.py · the same job, two surfaces</span><span class="tag pass">the rule is the type</span></figcaption>
+<pre><code>@tool
+def write_file(path: str, content: str) -&gt; str:
+    """Write content to a path in the working tree."""
+    <span class="c-block"># `content` is a string, so any rule about what may be inside it</span>
+    <span class="c-block"># has to be enforced somewhere else. This tool forces rung 3.</span>
+
+@tool
+def set_price(sku: str, <span class="c-pass">cents: int</span>) -&gt; str:
+    """Set a product's price, in integer cents."""
+    <span class="c-pass"># There is no float-shaped argument to pass. The violation this</span>
+    <span class="c-pass"># page is about cannot be expressed. No middleware, no ledger,</span>
+    <span class="c-pass"># no retry loop, nothing to keep true as the code changes.</span>
+    if cents &lt; 0:
+        raise ValueError("price cannot be negative")</code></pre>
+      </figure>
+
+      <p>
+        A narrow tool is enforcement that costs nothing to run. It cannot drift out of sync with the
+        rule. It produces a validation error the model can act on. No code of yours fires. Before you
+        write a gate, ask whether the tool that permits the violation needed to be that wide. Often
+        <code>write_file</code> exists because it was easy, not because the agent needs arbitrary
+        writes.
+      </p>
+
+      <h3 class="sub">Where the ceiling is</h3>
+      <ol class="sequence">
+        <li data-signal="warn">
+          <span class="when">Coercion</span>
+          <span class="what">A schema is not a proof. <code>cents: int</code> rejects <code>1080.5</code>. But validation silently coerces a whole-valued float like <code>1080.0</code> to <code>1080</code>. The coercion is harmless here. It would not be in every domain. Check what your validator does rather than assuming.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Irreducible width</span>
+          <span class="what">Some tools have to take arbitrary text. No schema can express "valid money code" for a coding agent that edits source. Rung 3 exists for that case.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Not retrofittable</span>
+          <span class="what">Narrowing a tool changes the agent's whole vocabulary. It changes every prompt that assumed the old one. Cheap when you are designing the surface. Expensive once a system depends on it.</span>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <span class="label">The trigger for rung 3</span>
+        <p>
+          You reach rung 3 the moment you cannot narrow the tool further and still have it do its
+          job. For a coding agent, that moment comes almost immediately. The whole point of the tool
+          is to write arbitrary source. Every rung above this one addresses the case where the schema
+          has run out. For agents that edit code, that case is normal, not exceptional.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 3 ============ -->
+  <section class="rung" id="rung-3">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">3</span>
+        <div class="meter" role="img" aria-label="Complexity 3 of 5">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The promotion</span>
+      </div>
+      <div>
+        <h2>Into the harness: a tool-call gate the agent cannot see</h2>
+        <p class="thesis">
+          This is the actual promotion. It is a smaller code change than it sounds. The predicate
+          moves out of the agent's environment and into the orchestration layer. There it runs on
+          every tool call the harness brokers, in every run the harness drives.
+        </p>
+        <div class="chips">
+          <span class="chip kind-agent"><b>dep</b> langchain[anthropic]</span>
+          <span class="chip kind-gate"><b>hook</b> @wrap_tool_call</span>
+          <span class="chip kind-config"><b>env</b> ANTHROPIC_API_KEY</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        LangChain's agent middleware wraps the tool-call boundary. A decorated function receives the
+        request and a <code>handler</code>. It decides whether to call it. Refusing means returning a
+        different <code>ToolMessage</code> instead of invoking the handler. The reason travels back
+        to the model as an ordinary tool result. The model keeps working with the specifics.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>rung3_middleware.py</span><span class="tag block">the tool call never happens</span></figcaption>
+<pre><code>from langchain.agents import create_agent
+from langchain.agents.middleware import wrap_tool_call
+from langchain_core.messages import ToolMessage
+
+from gate import check, guards
+from ledger import record
+from rung2_tools import write_file
+
+@wrap_tool_call
+def money_gate(request, handler):
+    <span class="c-dim">"""Refuse a write that puts a float in a money path."""</span>
+    call = request.tool_call                   <span class="c-dim"># {"name", "args", "id"}</span>
+    if call["name"] != "write_file":
+        return handler(request)
+
+    path = call["args"].get("path", "")
+    if not guards(path):
+        return handler(request)
+
+    problems = check(call["args"].get("content", ""), path)
+    if problems:
+        record("blocked", rule="money-cents", path=path, detail=problems)
+        return <span class="c-block">ToolMessage(</span>
+            content=(f"REFUSED by money-gate: {'; '.join(problems)}. "
+                     "Money is integer cents. Use `//`, not `/`."),
+            tool_call_id=call["id"],
+            <span class="c-block">status="error",</span>
+        )
+
+    record("passed", rule="money-cents", path=path)
+    return handler(request)                    <span class="c-pass"># clean; let the write happen</span>
+
+agent = create_agent(model="claude-opus-5",    <span class="c-dim"># reads ANTHROPIC_API_KEY</span>
+                     tools=[write_file], middleware=[money_gate])</code></pre>
+      </figure>
+
+      <p>
+        Read the refusal branch again. The whole rung is in it. The gate does not warn the model. It
+        does not ask it to reconsider. It does not add a line to a system prompt hoping it lands. It
+        returns before <code>handler(request)</code> is ever called. There is no write to undo. There
+        was no write. The bad state never existed.
+      </p>
+
+      <h3 class="sub">What promotion bought</h3>
+      <div class="tablewrap">
+        <table>
+          <caption>the same rule, at the three rungs so far</caption>
+          <thead>
+            <tr><th>Property</th><th>1 · Prose</th><th>2 · Tool schema</th><th>3 · Middleware</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Holds when the model ignores it</td>
+              <td>No</td>
+              <td>Yes</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Works on arbitrary source edits</td>
+              <td>Yes, weakly</td>
+              <td>No. A schema cannot express "valid money code"</td>
+              <td>Yes</td>
+            </tr>
+            <tr>
+              <td>Survives a model swap</td>
+              <td>Depends on the new model</td>
+              <td>Yes</td>
+              <td>Yes. It is not in the prompt, so the model is irrelevant to it</td>
+            </tr>
+            <tr>
+              <td>Reachable by prompt injection</td>
+              <td>Yes</td>
+              <td>No</td>
+              <td>No</td>
+            </tr>
+            <tr>
+              <td>Explains itself</td>
+              <td>Yes, that is its whole job</td>
+              <td>Only as a validation error</td>
+              <td>Yes, in the refusal text</td>
+            </tr>
+            <tr class="flag">
+              <td>Cost</td>
+              <td>Tokens</td>
+              <td>Free, where it fits at all</td>
+              <td>Code to keep true as the rule changes</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="takeaway">
+        <span class="label">The property worth naming</span>
+        <p>
+          At rung 3 the constraint stops being part of the conversation. Prompt injection cannot
+          reach it. A long context cannot crowd it out. A persuasive intermediate step cannot talk it
+          down. The constraint is not a claim the model weighs. It is a branch in your code. That
+          difference separates a rule the agent follows from an invariant the system has.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 4 ============ -->
+  <section class="rung" id="rung-4">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">4</span>
+        <div class="meter" role="img" aria-label="Complexity 4 of 5">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+        </div>
+        <span class="meter-label">A graph node</span>
+      </div>
+      <div>
+        <h2>The gate becomes a node with a bounded retry</h2>
+        <p class="thesis">
+          Middleware refuses and hopes the agent recovers inside its own loop. A graph makes the
+          recovery explicit. The gate is a node. The failure is a value in state. The retry is an
+          edge you can count and cap.
+        </p>
+        <div class="chips">
+          <span class="chip kind-agent"><b>dep</b> langgraph</span>
+          <span class="chip kind-gate"><b>node</b> gate</span>
+          <span class="chip kind-config"><b>edge</b> add_conditional_edges</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>rung4_graph.py</span><span class="tag block">fail closed after N attempts</span></figcaption>
+<pre><code>from typing import Annotated, TypedDict
+from langgraph.graph import END, START, StateGraph
+from langgraph.graph.message import AnyMessage, add_messages
+
+from gate import check
+from ledger import record
+
+MAX_ATTEMPTS = 3
+
+class State(TypedDict):
+    messages: Annotated[list[AnyMessage], add_messages]
+    draft: str            <span class="c-dim"># the candidate source</span>
+    problems: list[str]   <span class="c-dim"># why the gate refused, fed back to the writer</span>
+    attempts: int
+
+def write(state: State) -&gt; dict:
+    <span class="c-dim">"""Ask the model for money.py. state["problems"] is the feedback channel."""</span>
+    ...
+
+def gate(state: State) -&gt; dict:
+    problems = check(state["draft"], "money.py")
+    record("blocked" if problems else "passed", rule="money-cents",
+           path="money.py", detail=problems)
+    return {"problems": problems, "attempts": state["attempts"] + 1}
+
+def route(state: State) -&gt; str:
+    if not state["problems"]:
+        return "accept"                       <span class="c-pass"># clean</span>
+    if state["attempts"] &gt;= MAX_ATTEMPTS:
+        return "give_up"                      <span class="c-block"># fail closed, do not ship</span>
+    return "write"                            <span class="c-warn"># retry with the reason in state</span>
+
+builder = StateGraph(State)
+builder.add_node("write", write)
+builder.add_node("gate", gate)
+builder.add_node("give_up", lambda s: {"messages": ["money-gate: unresolved"]})
+
+builder.add_edge(START, "write")
+builder.add_edge("write", "gate")
+builder.add_conditional_edges("gate", route, {
+    "accept": END,
+    "write": "write",
+    "give_up": "give_up",
+})
+builder.add_edge("give_up", END)
+
+graph = builder.compile()</code></pre>
+      </figure>
+
+      <p>
+        Three things changed. Only one is about enforcement.
+      </p>
+
+      <ol class="sequence">
+        <li data-signal="warn">
+          <span class="when">The loop is bounded</span>
+          <span class="what">An agent left to recover on its own can retry the same wrong idea until it exhausts a budget. <code>MAX_ATTEMPTS</code> is a number in your code. A persuasive model cannot renegotiate it.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Failure is a route</span>
+          <span class="what">Giving up is a node, not an exception. It can notify, open a ticket, hand to a human, or write a record. The factory's governance gates are the same idea at a larger grain.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">The loop is legible</span>
+          <span class="what">Someone can read the graph and see how many times a violation can recur before the system stops. At rung 3 that behavior existed, but only in the agent's judgment.</span>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <span class="label">Do not climb here by default</span>
+        <p>
+          Rung 4 buys control over the <em>recovery</em>, not stronger enforcement. Rung 3 already
+          made the violation impossible. The graph makes the response to it explicit and bounded. If
+          your agents recover on their own and you have never watched one thrash against a gate, this
+          rung is ceremony. Climb it when you have seen the thrash. Or when the give-up path needs to
+          do something other than stop.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 5 ============ -->
+  <section class="rung" id="rung-5">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">5</span>
+        <div class="meter" role="img" aria-label="Complexity 5 of 5">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Isolation &amp; evidence</span>
+      </div>
+      <div>
+        <h2>Gate the subagent, and write the ledger</h2>
+        <p class="thesis">
+          At the top of the ladder the gate does two things it could not do below. It keeps a bad
+          result out of the planner's context. It leaves enough evidence to decide whether the rule
+          still deserves to be here.
+        </p>
+        <div class="chips">
+          <span class="chip kind-agent"><b>dep</b> deepagents</span>
+          <span class="chip kind-agent"><b>subagent</b> money-writer</span>
+          <span class="chip kind-make"><b>evidence</b> ledger.jsonl</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        A subagent is a context boundary. Work happens in its own window. Only a summary returns to
+        the planner. That boundary is a mount point. Gate what the subagent <em>returns</em>, and a
+        violating result never enters the planner's history. The planner cannot later imitate a
+        mistake it never saw.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>rung5_deepagent.py</span><span class="tag block">gated at the boundary</span></figcaption>
+<pre><code>from deepagents import create_deep_agent
+
+from rung2_tools import write_file
+from rung3_middleware import money_gate       <span class="c-dim"># the same gate object, unchanged</span>
+
+money_writer = {
+    "name": "money-writer",
+    "description": "Writes and edits anything under the money module.",
+    "system_prompt": (
+        "Money is integer cents. Never float. Division is `//`. "     <span class="c-warn"># rung 1 is still here</span>
+        "A money-gate refusal names the exact line; fix that line."
+    ),
+    "tools": [write_file],
+}
+
+agent = create_deep_agent(
+    model="anthropic:claude-opus-5",           <span class="c-dim"># reads ANTHROPIC_API_KEY</span>
+    tools=[write_file],
+    subagents=[money_writer],
+    middleware=[money_gate],
+)</code></pre>
+      </figure>
+
+      <p>
+        The system prompt still carries the rule in prose. Rung 1 never stopped being useful. A
+        gated agent that has not been told the rule burns turns rediscovering it by trial and error.
+        <strong>The rungs accumulate. They do not replace.</strong> By rung 5 the harness states the
+        same invariant in prose and enforces it at the tool boundary. It bounds the retry in the
+        graph. It records every firing in the ledger. Each of those four mounts does a different job.
+      </p>
+
+      <h3 class="sub">The ledger, which is the actual point of rung 5</h3>
+      <p>
+        Every firing appends one line. The ledger is deliberately boring. Nothing else on this page
+        tells you whether the work above was worth doing.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>ledger.jsonl · one line per decision</span><span class="tag pass">evidence</span></figcaption>
+<pre><code>{"ts":"2026-08-18T14:02:11Z","rule":"money-cents","outcome":"<span class="c-block">blocked</span>","path":"billing/money.py",
+ "detail":["billing/money.py:14: `/` yields a float; use `//`"],"run":"a41f"}
+{"ts":"2026-08-18T14:02:19Z","rule":"money-cents","outcome":"<span class="c-pass">passed</span>","path":"billing/money.py","run":"a41f"}
+{"ts":"2026-08-18T16:40:03Z","rule":"money-cents","outcome":"<span class="c-pass">allowed</span>","path":"billing/report.py",
+ "detail":["line 88 carries `# money-gate: allow`"],"run":"b07c"}</code></pre>
+      </figure>
+
+      <ol class="sequence">
+        <li data-signal="block">
+          <span class="when">blocked</span>
+          <span class="what">The gate refused. A rule with a healthy block rate is doing work. A rule that has never blocked anything is a candidate for demotion.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">passed</span>
+          <span class="what">The gate ran and found nothing. Counting the passes is what turns "it feels like this fires a lot" into a rate you can act on.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">allowed</span>
+          <span class="what">Someone took the <code>money-gate: allow</code> escape, and that line is the most valuable one in the file. A rising allow rate means the rule no longer matches the code, so the rule is what needs fixing.</span>
+        </li>
+      </ol>
+
+      <div class="takeaway">
+        <span class="label">Why evidence is the top rung</span>
+        <p>
+          Rungs 1 through 4 add constraint. Rung 5 adds the only thing that lets you ever take
+          constraint away. Without a ledger, every gate you write is permanent by default. Nobody can
+          argue it is not pulling its weight. That default is how a harness silently accretes into
+          something nobody wants to touch.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ DEMOTION ============ -->
+  <section class="rung" id="demotion">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">6</span>
+        <div class="meter" role="img" aria-label="The other direction">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Down the ladder</span>
+      </div>
+      <div>
+        <h2>The move nobody makes: demotion</h2>
+        <p class="thesis">
+          Every team that adopts gates gets good at adding them. Almost none get good at removing
+          them. A harness that only accumulates is a harness that eventually gets bypassed wholesale.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        Read the ledger quarterly. It takes ten minutes. It answers a question the team is otherwise
+        guessing at.
+      </p>
+
+      <div class="tablewrap">
+        <table>
+          <caption>reading the ledger, and what each pattern means</caption>
+          <thead>
+            <tr><th>Pattern over a quarter</th><th>What it means</th><th>Move</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Blocks steady, allows near zero</td>
+              <td>The rule is live and correctly scoped, catching real attempts.</td>
+              <td>Leave it. That gate is earning its keep.</td>
+            </tr>
+            <tr>
+              <td>Zero blocks, many passes</td>
+              <td>Nothing has tried to violate it in months. The code and the models have both settled.</td>
+              <td><strong>Demote to prose.</strong> Delete the mount, keep the sentence. Re-promote if it comes back.</td>
+            </tr>
+            <tr class="flag">
+              <td>Allows climbing</td>
+              <td>The predicate no longer matches how the code legitimately works. People are routing around it correctly.</td>
+              <td>Fix the predicate, or narrow its scope. Do not tighten the gate.</td>
+            </tr>
+            <tr>
+              <td>Blocks on the same line repeatedly</td>
+              <td>The gate is fighting the tree. Some existing code teaches the pattern the gate refuses.</td>
+              <td>Fix the code. A gate cannot out-argue imitation forever.</td>
+            </tr>
+            <tr>
+              <td>Never fired at all</td>
+              <td>The mount point is wrong, or the path filter never matches. The gate is decorative.</td>
+              <td>Verify with a deliberate violation, then fix the mount or delete it.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        That second row is the one worth internalizing. It is the one people resist. A gate that has
+        not blocked anything in a quarter is not proof the gate is working. The same silence is
+        equally consistent with the gate being unnecessary. To tell the two apart, remove the gate
+        and watch. Demotion is cheap and reversible. The sentence stays in the charter. The
+        predicate stays in the repo. Re-promoting is a three-line change you have already done once.
+      </p>
+
+      <h3 class="sub">Where this page sits</h3>
+      <p>
+        Two other write-ups here overlap deliberately. They are not three points on one ladder. They
+        are three different questions about whose code the constraint lives in.
+      </p>
+
+      <ol class="sequence">
+        <li data-signal="warn">
+          <span class="when">Guardrails</span>
+          <span class="what"><strong>Constraining a stock coding agent.</strong> <a href="/guardrails/">Five guardrails</a> covers someone else's agent. You shape it through the surfaces it exposes: its charter, its rules, its hook contract. You are a configurer.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">This page</span>
+          <span class="what"><strong>Building a coding agent of your own.</strong> No hook contract to conform to, because the loop is yours. The constraint is a branch in your code, and the engineering is choosing which of five mount points it belongs at.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">The factory</span>
+          <span class="what"><strong>Running any coding agent.</strong> <a href="/factory/">A lights-on factory</a> sits above both: it takes a tracker card and returns a merged pull request. The factory does not care whether the agent inside is stock or custom. Its gates are at the grain of whole jobs, not single tool calls.</span>
+        </li>
+      </ol>
+
+      <p>
+        The rungs on this page have no equivalent in the other two. A stock agent gives you rung 1
+        and a hook, and nothing between them. A factory gates the job, not the
+        <code>write_file</code> call inside it. Owning the loop puts tool schemas, tool-call
+        interception, graph topology, and the subagent boundary on the table.
+      </p>
+
+      <div class="takeaway">
+        <span class="label">The short version</span>
+        <p>
+          Promote a rule only when its rung has demonstrably failed, and mount the same predicate
+          rather than a new one. Keep every rung below it in place, and record enough to argue for
+          taking it back down.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>Promotion to the Harness</strong>, one rule, five mount points.
+      <strong>Ian Johnson</strong>, <em>Harness Engineering</em>.</div>
+    <div>Companion repo ·
+      <a href="https://github.com/tacoda/fulcorum-harness-promotion"><code>github.com/tacoda/fulcorum-harness-promotion</code></a></div>
+    <div>Related · <a href="/guardrails/">Five guardrails</a> ·
+      <a href="/factory/">The factory</a> ·
+      <a href="/comprehension-standard/">The Comprehension Standard</a></div>
+    <div>Colour encodes the loop:
+      <span style="color:var(--gold-ink)">feedforward / prose</span> ·
+      <span style="color:var(--brick)">enforced / refused</span> ·
+      <span style="color:var(--forest)">sanctioned / recorded</span>.</div>
+  </footer>
+
+</div>

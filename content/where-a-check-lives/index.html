@@ -1,0 +1,1086 @@
+---
+title: "Where a Check Lives"
+seo_title: "Where a Check Lives · Harness Engineering · Ian Johnson"
+description: "Five slots where a check can live around a coding agent, from the codebase that makes a mistake hard to write to the human who makes the final call. Level one says what fits where. Level two places popular Python tools in each slot, in a Harbor session and in an nWave factory of skills. Includes a fill-in table to map your own stack and find the gaps."
+social_title: "Where a Check Lives"
+social_description: "Five slots where a check can live around a coding agent, what fits in each, and where popular Python tools belong in a Harbor session and an nWave factory of skills. Includes a fill-in table to map your own stack and find the gaps."
+twitter_description: "Five slots where a check can live around a coding agent, what fits in each, and where popular Python tools belong in a Harbor session and an nWave factory of skills. Includes a fill-in table to map your own stack and find the gaps."
+og_type: "article"
+author: "Ian Johnson"
+voice_register: "argument"
+voice_english: "ste"
+fonts: "mono"
+styles:
+  - "letterpress/worksheet.css"
+---
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <a class="backlink" href="/resources">← Resources</a>
+      <span class="sep">/</span>
+      <span>Harness Engineering</span>
+      <span class="sep">/</span>
+      <span>Where a Check Lives</span>
+      <span class="sep">/</span>
+      <span>reference</span>
+    </div>
+    <h1>Where a check lives: <em>what fits where</em>, and the Python tools that belong there</h1>
+    <p class="standfirst">
+      Trust in an agent is not a feeling. It is a check you can name. This table puts every check
+      into one of five slots, from the codebase that makes a mistake hard to write down to the
+      person who makes the final call. Level one says what fits in each slot. Level two fills the
+      slots from one Python app, Harbor, and one factory whose workflow is a set of skills, nWave.
+    </p>
+    <p class="byline">
+      <span class="by">Words by</span>
+      <span class="name">Ian Johnson</span>
+      <span class="role">author of <em>Harness Engineering</em> · tacoda.dev</span>
+    </p>
+
+    <div class="provenance">
+      who it's for · anyone running coding agents on a Python codebase<br>
+      what it's about · placing a check at the highest-leverage slot that can carry it<br>
+      sources · the tool-pyramid sketch by Lauren Tan (@poteto) and its supporting diagrams, the Harbor Python app, the nWave skill workflow, and my Claude Code environment<br>
+      the honest limit · the tool list is what exists in my environment on 2026-12-16. It is evidence of one setup, not a recommendation for every team. File paths are in §6
+    </div>
+
+    <dl class="signals">
+      <div class="signal">
+        <span class="swatch pass"></span>
+        <div>
+          <dt>Slot · level 1</dt>
+          <dd>What kind of check belongs here, and why this level is higher or lower in leverage.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch warn"></span>
+        <div>
+          <dt>Python tool · level 2</dt>
+          <dd>A popular Python tool placed in that slot, with the command or file it lives in.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch block"></span>
+        <div>
+          <dt>Session → factory</dt>
+          <dd>The same slot in one interactive session and in a workflow implemented as skills.</dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+    <details class="toc">
+    <summary>Contents <span class="toc-meta">9 sections</span></summary>
+    <nav aria-label="Sections">
+      <ol>
+        <li class="part">start here</li>
+        <li><a href="#s-0"><span class="n">0</span> How to read it</a></li>
+        <li><a href="#s-1"><span class="n">1</span> Level 1 · what fits where</a></li>
+        <li class="part">the table</li>
+        <li><a href="#s-2"><span class="n">2</span> Level 2 · Python tools</a></li>
+        <li><a href="#s-3"><span class="n">3</span> The session loop</a></li>
+        <li><a href="#s-4"><span class="n">4</span> The factory of skills</a></li>
+        <li class="part">why it earns trust</li>
+        <li><a href="#s-5"><span class="n">5</span> High-trust examples</a></li>
+        <li><a href="#s-6"><span class="n">6</span> Evidence and limits</a></li>
+        <li><a href="#s-7"><span class="n">7</span> Decisions recorded</a></li>
+        <li class="part">for your stack</li>
+        <li><a href="#s-8"><span class="n">8</span> Your table · fill it in</a></li>
+      </ol>
+    </nav>
+  </details>
+
+  <!-- ============ 0 ============ -->
+  <section class="rung" id="s-0">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">0</span>
+        <div class="meter" role="img" aria-label="Orientation"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <span class="meter-label">Orientation</span>
+      </div>
+      <div>
+        <h2>How to read the table</h2>
+        <p class="thesis">
+          Every check you can put around an agent fits one of five slots. The higher the slot,
+          the more it prevents instead of detects, and the cheaper it is to live with.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        The sketch is a funnel, wide at the top and narrow at the tip. The width is leverage.
+        A codebase that makes the wrong call hard to write prevents a whole class of mistake.
+        A person reading a diff catches what slipped past everything else, at the highest cost
+        and the slowest speed. Most teams reach for the narrow end first, because a review is
+        easy to schedule. The table says to start at the wide end and climb down only when you
+        need to.
+      </p>
+      <figure class="code diagram">
+        <figcaption>The tool pyramid · level 1 — what fits where (after Lauren Tan, @poteto)<span class="tag pass">read top to bottom</span></figcaption>
+        <a href="diagrams/01-what-fits-where.png" target="_blank" rel="noopener"><img src="diagrams/01-what-fits-where.png" alt="Inverted pyramid of five slots: codebase, static analysis, verification, prose, human review"></a>
+      </figure>
+      <p>
+        There are two levels. <strong>Level one</strong> names the slot and the kind of thing that
+        belongs there. <strong>Level two</strong> fills each slot with the specific Python tools I
+        use, with the command or file where the tool lives. Each level is read twice: once for a
+        <em>session</em>, one interactive agent on one change, and once for a <em>factory</em>, a
+        workflow implemented as skills. In the factory, the skills are the workflow: stage prompts,
+        capability files, grants, deterministic gates, and person checkpoints.
+      </p>
+      <ol class="sequence">
+        <li data-signal="pass"><span class="when">Place a check</span><span class="what"><b>Highest slot that can carry it.</b> If the codebase can make the mistake impossible, do not ask a linter or a reviewer to catch it.</span></li>
+        <li data-signal="warn"><span class="when">Earn the slot</span><span class="what"><b>A slot earns its place by catching a named failure.</b> A check that never caught anything is a tax; keep the ones that have evidence.</span></li>
+        <li data-signal="block"><span class="when">Keep the human</span><span class="what"><b>Human review is for judgment and decisions.</b> Never make a person the only check for something a script can decide, and never automate the merge.</span></li>
+      </ol>
+      <div class="takeaway">
+        <span class="label">The one line</span>
+        <p>You trust an agent's judgment in proportion to your ability to catch it. Catch it at the widest slot you can, prove the catch works, and improve the loop before you automate it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1 ============ -->
+  <section class="rung" id="s-1">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">1</span>
+        <div class="meter" role="img" aria-label="Level 1"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <span class="meter-label">What fits where</span>
+      </div>
+      <div>
+        <h2>Level 1 · what fits where</h2>
+        <p class="thesis">
+          Five slots, from the codebase that prevents the mistake to the person who owns the
+          decision. Each slot has a job. None replaces another.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <div class="tablewrap">
+        <table class="wide tooltable">
+          <div class="tablecap">Level 1 — the slots and what belongs in each<span class="tag">read from the top</span></div>
+          <thead>
+            <tr><th>Slot</th><th>What fits here</th><th>What it buys</th><th>Failure mode if it is missing</th></tr>
+          </thead>
+          <tbody>
+            <tr data-signal="pass">
+              <td class="k">1 · Codebase</td>
+              <td>Good API design, architecture, refactoring. Deep modules with small public surfaces, named seams, explicit types, pure core, clear ownership. Delete dead abstractions; make the boring choice.</td>
+              <td><b>Prevention.</b> The wrong call is hard to write. Every other slot gets cheaper and quieter.</td>
+              <td>The agent copies the local convention. Every fix adds a new layer of indirection.</td>
+            </tr>
+            <tr data-signal="pass">
+              <td class="k">2 · Static analysis</td>
+              <td>Lints, types, compilers, tests, CI. Anything deterministic, local and fast: formatter, linter, type checker, unit suite, complexity ratchet, dependency and secret scan, migration check.</td>
+              <td><b>Certainty, repeated.</b> It fails the same way twice and costs no judgment. It runs on every change.</td>
+              <td>Slower feedback; the agent commits before the failing check runs, and the failure shows up later in a different change.</td>
+            </tr>
+            <tr data-signal="pass">
+              <td class="k">3 · Verification</td>
+              <td><b>Formal</b> — a model of the rule (state machine, contract, proof). <b>Empirical</b> — property-based tests, mutation testing, a proof turn in the running app, evals, canary and production signals.</td>
+              <td><b>Evidence that behavior matches intent.</b> It asks whether the tests notice a wrong implementation, and whether the feature works for its user.</td>
+              <td>A green suite that tests the shape of the code; a feature that passes every test and does not work.</td>
+            </tr>
+            <tr data-signal="warn">
+              <td class="k">4 · Prose</td>
+              <td>Rules, skills, AGENTS.md, CLAUDE.md, stage prompts, ADRs, acceptance criteria, checklists, a feedback file.</td>
+              <td><b>The only slot for judgment and taste.</b> Cheap to change, flexible, read by the model each turn.</td>
+              <td>Long rules that fight reality; the model ignores them, or follows them literally into a dead end.</td>
+            </tr>
+            <tr data-signal="block">
+              <td class="k">5 · Human review</td>
+              <td>A person reads the change, checks the reasoning, answers a question, approves a plan, runs the preview, decides to merge.</td>
+              <td><b>Ownership and judgment.</b> Catches what no script sees; owns the decision.</td>
+              <td>The rubber stamp: a review nobody had time to read. Slop passes with a human name on it.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">Signal stripes: gold = interpretive, brick = the last line, forest = preventive. The original sketch by Lauren Tan (@poteto) names the same five slots with the same examples.</p>
+
+      <h3 class="sub">Two rules of placement</h3>
+      <ol class="sequence">
+        <li data-signal="pass"><span class="when">Code before prose</span><span class="what">If a script can decide it, do not write a rule about it. If judgment decides it, do not pretend a script can. A rule is a model reading, not a guarantee.</span></li>
+        <li data-signal="warn"><span class="when">Catch what the top misses</span><span class="what">A lower slot is worth its cost only when it attends to a different class of mistake than the slot above. Do not restate the same check at three levels.</span></li>
+        <li data-signal="pass"><span class="when">Ratchet, do not rewrite</span><span class="what">For an existing codebase, fail only when the change makes it worse. The bar moves one way: up.</span></li>
+      </ol>
+      <div class="callout">
+        <span class="label">What the pyramid is not</span>
+        <p>It is not a claim that human review is bad. It is a claim about order. Put the cheap, repeatable, preventive checks first so a person's attention goes to the decision only a person can make.</p>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ============ 2 ============ -->
+  <section class="rung" id="s-2">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">2</span>
+        <div class="meter" role="img" aria-label="Level 2"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <span class="meter-label">Python tools</span>
+      </div>
+      <div>
+        <h2>Level 2 · popular Python tools placed in each slot</h2>
+        <p class="thesis">
+          Harbor is the vehicle: a Python app example, real or toy. The tools are the popular Python
+          choices for each slot. Harbor's own pyproject already uses uv, ruff, pytest, pytest-asyncio
+          and CodeScene; the rest show where they belong when Harbor is a toy app. Placement is the
+          point.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code diagram">
+        <figcaption>Level 2 · popular Python tools in each slot, placed with Harbor and nWave<span class="tag warn">specific tools</span></figcaption>
+        <a href="diagrams/02-my-python-tools.png" target="_blank" rel="noopener"><img src="diagrams/02-my-python-tools.png" alt="Level 2 pyramid listing popular Python tools used in each slot"></a>
+      </figure>
+
+      <figure class="code diagram">
+        <figcaption>The same slot in a Harbor session and in a factory of nWave skills<span class="tag block">session → factory</span></figcaption>
+        <a href="diagrams/03-session-vs-factory.png" target="_blank" rel="noopener"><img src="diagrams/03-session-vs-factory.png" alt="Table comparing Harbor session tools and nWave factory tools for each of the five slots"></a>
+      </figure>
+
+      <h3 class="sub">1 · Codebase — make the mistake hard to write</h3>
+      <div class="chips">
+        <span class="chip kind-rule"><b>design</b>one seam harbor/boat.py wraps BoatApi</span>
+        <span class="chip kind-cmd"><b>typing</b>Protocol seams · dataclasses · src/ layout</span>
+        <span class="chip kind-gate"><b>gate</b>import-linter contracts</span>
+        <span class="chip kind-rule"><b>rule</b>ADRs in PLAN.md</span>
+        <span class="chip kind-gate"><b>gate</b>CodeScene Code Health 10.0</span>
+      </div>
+      <p>
+        The top slot is not a linter. It is the shape of the code. Harbor's <code>PLAN.md</code>
+        names the words and fixes one seam: <code>harbor/boat.py</code> wraps the Boat SDK; the app
+        talks only to that class; tests swap in a fake with the same methods. <code>core.py</code>
+        holds the neutral types (<code>Box</code>, <code>Agent</code>, <code>Line</code>,
+        <code>Order</code>), so the TUI and the desktop window sit on the same core. For a larger
+        toy app, <code>import-linter</code> turns “the core never imports the UI” into a failing
+        check, and a <code>Protocol</code> keeps a port smaller than its adapter.
+      </p>
+      <figure class="code">
+        <figcaption>Python example · Harbor's PLAN.md is the first constraint<span class="tag pass">codebase</span></figcaption>
+<pre>## Terms
+- **Sandbox**: a Boat cloud machine (`boat_sdk` `Sandbox`).
+- **Agent**: a Boat conversation inside a sandbox (`boat_sdk` `Conversation`).
+
+## Design
+- One seam: `harbor/boat.py` wraps `BoatApi`. The app talks only to that
+  class. Tests swap in a fake with the same methods.
+- The SDK is synchronous. The app calls it from Textual thread workers and
+  updates widgets with `call_from_thread`.
+
+# The same idea, enforced in a toy app's pyproject.toml:
+[tool.importlinter]
+root_package = "harbor"
+[[tool.importlinter.contracts]]
+name = "core never imports the UI"
+type = "forbidden"
+source_modules = ["harbor.core"]
+forbidden_modules = ["harbor.app", "harbor.gui"]</pre>
+      </figure>
+      <p>
+        Every phase closes with its tests and the Code Health gate. Read Code Health with
+        <code>code_health_review</code>, fix, confirm with <code>code_health_score</code>, and
+        refactor until it holds; the target in PLAN is 10.0. A refactoring is a codebase slot move:
+        it makes the next change easier instead of adding a reviewer to catch the same mistake.
+      </p>
+
+      <h3 class="sub">2 · Static analysis — deterministic, fast, identical every time</h3>
+      <div class="chips">
+        <span class="chip kind-cmd"><b>cmd</b>ruff check + ruff format</span>
+        <span class="chip kind-cmd"><b>types</b>ty · mypy · pyright</span>
+        <span class="chip kind-cmd"><b>tests</b>pytest · coverage.py / pytest-cov</span>
+        <span class="chip kind-gate"><b>gate</b>bandit · pip-audit · deptry · vulture</span>
+        <span class="chip kind-hook"><b>hook</b>pre-commit · lefthook</span>
+        <span class="chip kind-gate"><b>gate</b>GitHub Actions CI</span>
+      </div>
+      <p>
+        The Python static stack is crowded on purpose: each tool deletes a different class of
+        mistake. <code>ruff</code> lints and formats in one fast pass. <code>ty</code>,
+        <code>mypy</code> or <code>pyright</code> checks types — pick one, or run pyright as a
+        ratchet when a legacy codebase cannot start at zero. <code>pytest</code> with
+        <code>coverage.py</code> runs the tests and holds the lines they exercise.
+        <code>bandit</code> finds bad security calls, <code>pip-audit</code> finds known CVEs in
+        dependencies, <code>deptry</code> finds unused or missing dependencies, and
+        <code>vulture</code> finds dead code. <code>pre-commit</code> or <code>lefthook</code>
+        runs the fast subset before a commit, and GitHub Actions runs the whole set on a pull
+        request.
+      </p>
+      <figure class="code">
+        <figcaption>Python example · Harbor's pyproject.toml, plus the tools a toy app would place here<span class="tag pass">static analysis</span></figcaption>
+<pre>[project.scripts]
+harbor = "harbor:main"
+harbor-gui = "harbor.gui:main"
+
+[dependency-groups]
+dev = [
+    "pyside6-essentials>=6.9",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+# Textual declares BINDINGS as a class-level list.
+ignore = ["RUF012"]
+
+# Placed here in a toy app:
+[tool.mypy]            # or [tool.ty] / pyrightconfig.json
+strict = true
+[tool.coverage.run]
+branch = true
+source = ["harbor"]</pre>
+      </figure>
+      <figure class="code">
+        <figcaption>Python example · the static commands, local then CI<span class="tag pass">static analysis</span></figcaption>
+<pre>uv run ruff check . &amp;&amp; uv run ruff format --check .
+uv run ty check .                 # or: uv run mypy src tests · uv run pyright
+uv run pytest --cov=harbor --cov-report=term-missing
+uv run bandit -r src
+uv run pip-audit
+uv run deptry src
+uv run vulture src tests
+uv run lint-imports               # import-linter contracts
+uv build                          # the wheel and sdist still build
+
+# .pre-commit-config.yaml (fast subset before commit)
+repos:
+  - repo: local
+    hooks:
+      - id: ruff
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: mypy
+        entry: uv run mypy
+        language: system
+        pass_filenames: false</pre>
+      </figure>
+      <p>
+        In CI the same commands run on every pull request. Locally they run through
+        <code>pre-commit</code> or <code>lefthook</code>. Deterministic means the rule fails the
+        same way twice, so the agent can learn from the refusal without a person repeating it.
+      </p>
+
+      <h3 class="sub">3 · Verification — evidence that behavior matches intent</h3>
+      <div class="chips">
+        <span class="chip kind-cmd"><b>property</b>Hypothesis</span>
+        <span class="chip kind-cmd"><b>acceptance</b>pytest-bdd · schemathesis</span>
+        <span class="chip kind-gate"><b>mutation</b>mutmut · cosmic-ray</span>
+        <span class="chip kind-cmd"><b>e2e</b>Playwright · pytest-playwright</span>
+        <span class="chip kind-gate"><b>semantic</b>Semgrep · CodeScene score</span>
+        <span class="chip kind-cmd"><b>formal</b>z3 · Dafny · Quint + TLC</span>
+      </div>
+      <p>
+        Verification asks a harder question than “does the suite pass?” <code>hypothesis</code>
+        generates inputs and checks a property over a whole domain. <code>mutmut</code> or
+        <code>cosmic-ray</code> mutates the code and checks whether the tests notice a wrong
+        implementation. <code>pytest-bdd</code> keeps acceptance scenarios readable, and
+        <code>schemathesis</code> tests an API against its schema. <code>playwright</code> drives
+        the real UI; <code>semgrep</code> checks semantic security rules; <code>locust</code>
+        carries load tests into deploy. For a rule with a small state space, <code>z3</code>,
+        <code>Dafny</code> or <code>Quint</code> with TLC prove it instead of sampling it. In
+        Harbor the empirical checks are its fake <code>BoatApi</code> with
+        <code>create_autospec</code>, Textual pilot tests, PySide6 QML/GUI tests, and live Boat
+        runs.
+      </p>
+      <figure class="code">
+        <figcaption>Python example · Harbor's tests, then a property, mutation and end-to-end check<span class="tag pass">verification</span></figcaption>
+<pre>def fake_api():
+    """A mock with BoatApi's real signatures, so a wrong parameter name fails."""
+    return create_autospec(BoatApi, instance=True)
+
+def test_delete_repeats_the_id_in_the_confirm_header():
+    api = fake_api()
+    Boat(api).delete(ID)
+    api.delete_sandbox.assert_called_once_with(
+        x_ascii_confirm_delete=ID, sandbox_id=ID)
+
+# Hypothesis: Harbor's snapshot names follow Boat's rule (1–63 chars).
+from hypothesis import given, strategies as st
+
+@given(st.text(alphabet="abcdefghijklmnopqrstuvwxyz0123456789-",
+               min_size=1, max_size=63))
+def test_snapshot_name_is_accepted(name):
+    assert snapshot_name_ok(name)
+
+# Mutation: would the tests notice a wrong implementation?
+#   uv run mutmut run --paths-to-mutate src/harbor
+# E2E: the desktop window, driven for real
+#   uv run pytest --browser chromium tests/e2e
+# Formal: model the pane/key state machine when it matters
+#   quint run docs/models/keys.qnt --invariant=safe</pre>
+      </figure>
+      <p>
+        In the factory, nWave carries verification as the public oracle: expectations are fixed once
+        by an examiner, the acceptance oracle is approved before craft begins, each slice must show
+        an observed RED then GREEN on its declared verification command, one fresh independent
+        whole-candidate review follows, and a source-blind EXAMINE checks the whole feature from
+        the user's point of view. See §4.
+      </p>
+
+      <h3 class="sub">4 · Prose — rules, skills, AGENTS.md</h3>
+      <div class="chips">
+        <span class="chip kind-rule"><b>rule</b>AGENTS.md · CLAUDE.md · .claude/rules</span>
+        <span class="chip kind-skill"><b>skill</b>SKILL.md library · skills on demand</span>
+        <span class="chip kind-rule"><b>rule</b>PLAN.md Verify lines · ADRs · docstrings</span>
+        <span class="chip kind-skill"><b>factory</b>nWave /nw-* wave skills · nwdes prompt --role</span>
+        <span class="chip kind-config"><b>config</b>README key table · Keystone charter</span>
+      </div>
+      <p>
+        Prose is everything the model reads: the always-on rule, the plan, the on-demand skill, the
+        docstring that says why. Harbor's <code>CLAUDE.md</code> says exactly how to run CodeScene;
+        its <code>PLAN.md</code> fixes terms, design and the Verify line for every phase; its
+        <code>README.md</code> key table is the current shortcut list. In a factory the prose is
+        the workflow itself: nWave's wave skills are the commands (<code>/nw-discover</code>,
+        <code>/nw-diverge</code>, <code>/nw-discuss</code>, <code>/nw-design</code>,
+        <code>/nw-devops</code>, <code>/nw-distill</code>, <code>/nw-deliver</code>,
+        <code>/nw-review</code>, <code>/nw-bugfix</code>, <code>/nw-express</code>), on-demand
+        skills carry the knowledge, and <code>nwdes prompt --role</code> renders the complete role
+        prompt and schema from <code>handoff.json</code>. Skills carry the workflow;
+        <code>nwdes</code> writes the records; roles execute.
+      </p>
+      <figure class="code">
+        <figcaption>Python example · Harbor's CLAUDE.md is the always-on rule<span class="tag warn">prose</span></figcaption>
+<pre>## CodeScene
+
+After changing code, run `code_health_review` on the changed files. If Code
+Health drops, fix the issues, run the review again, and use `code_health_score`
+to confirm the result. Before finishing, run `pre_commit_code_health_safeguard`
+and only stop when it passes.</pre>
+      </figure>
+
+      <h3 class="sub">5 · Human review — decisions, not lint</h3>
+      <div class="chips">
+        <span class="chip kind-gate"><b>gate</b>GitHub pull request + branch protection</span>
+        <span class="chip kind-rule"><b>rule</b>CODEOWNERS · PR template</span>
+        <span class="chip kind-cmd"><b>cmd</b>gh pr review · gh pr diff</span>
+        <span class="chip kind-hook"><b>hook</b>AskUserQuestion for decisions</span>
+        <span class="chip kind-rule"><b>factory</b>nWave review, EXAMINE, scope and trade-offs</span>
+      </div>
+      <p>
+        The bottom slot is where a person decides. For Harbor that is a pull request with a
+        Why section, the diff, the Verify line and the CodeScene score; <code>CODEOWNERS</code>
+        routes the review to the person who owns that part, and branch protection stops a merge
+        until they approve. In the factory it is nWave's standing boundary: the root chooses a
+        route by what must survive and the cost of a late refusal, while the person decides
+        genuine scope and trade-offs. A wave gate or a refused close holds the work; a closed
+        receipt covers only that invocation, so a refused close is unfinished work.
+      </p>
+      <figure class="code">
+        <figcaption>Python example · the review surface a person reads before a merge<span class="tag block">human review</span></figcaption>
+<pre>## Pull request
+# Why this change → what changed → the Verify line → the Code Health score
+
+# CODEOWNERS
+/src/harbor/boat.py   @tacoda
+/.github/workflows/    @tacoda
+
+# The reviewer's commands
+gh pr diff
+gh pr checks
+gh pr review --approve   # a person merges after this</pre>
+      </figure>
+      <div class="takeaway">
+        <span class="label">Why this earns trust</span>
+        <p>Each slot answers a different question. The codebase prevents; static analysis repeats a certainty; verification produces evidence; prose carries judgment; a person owns the decision. Harbor is the vehicle, the popular Python tools are the contents, and the placement is what lets you name the check that would catch a mistake before it reaches you.</p>
+      </div>
+    </div>
+  </section>
+  <!-- ============ 3 ============ -->
+  <section class="rung" id="s-3">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">3</span>
+        <div class="meter" role="img" aria-label="Session loop"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+        <span class="meter-label">Session</span>
+      </div>
+      <div>
+        <h2>The session loop — the table as a route through one change in Harbor</h2>
+        <p class="thesis">
+          In a session the table is a route, not a checklist. Start at the top; stop at the first
+          slot that can carry the check; leave the bottom for a decision a person owns.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <ol class="sequence">
+        <li data-signal="pass"><span class="when">1 · Prose → context</span><span class="what"><b>Read the charter and the plan before touching code.</b> Harbor's <code>CLAUDE.md</code> is the always-on CodeScene rule; <code>PLAN.md</code> fixes the terms, the one seam, and each phase's Verify line. Load a skill only when the task matches it.</span></li>
+        <li data-signal="pass"><span class="when">2 · Codebase → shape</span><span class="what"><b>Put the change behind the one seam before writing behavior.</b> <code>harbor/boat.py</code> wraps <code>BoatApi</code>; core types live in <code>core.py</code>; tests swap a fake with the same methods. Run CodeScene <code>code_health_review</code>; refactor until Code Health holds.</span></li>
+        <li data-signal="pass"><span class="when">3 · Static analysis → say yes</span><span class="what"><b>Run the fast, deterministic checks.</b> <code>ruff</code> for lint and format, <code>ty</code> / <code>mypy</code> / <code>pyright</code> for types, <code>pytest</code> with coverage for tests, <code>bandit</code> and <code>pip-audit</code> for security, <code>deptry</code> and <code>vulture</code> for unused things, <code>pre-commit</code> for the fast subset, and GitHub Actions for the whole set. A fast deterministic check is the agent's fastest teacher.</span></li>
+        <li data-signal="pass"><span class="when">4 · Verification → prove</span><span class="what"><b>Add the check the suite is missing.</b> <code>hypothesis</code> checks a property over a domain; <code>mutmut</code> checks the tests notice a wrong implementation; <code>playwright</code> drives the real window; <code>pytest-bdd</code> keeps acceptance readable; <code>semgrep</code> checks semantic rules. In Harbor a fake with <code>create_autospec(BoatApi)</code> makes a wrong argument name fail; pilot tests drive every screen and key; QML/GUI tests cover the desktop window; a live Boat run proves streaming, ssh, diffs, and the sandbox lifecycle.</span></li>
+        <li data-signal="block"><span class="when">5 · Human review → decide</span><span class="what"><b>Answer with a default, approve the phase, show the Verify line, open the PR as the requester, then a person merges.</b> The reviewer reads the diff, the reason, and the Code Health score — not only the test output.</span></li>
+        <li data-signal="warn"><span class="when">6 · Feed the loop</span><span class="what"><b>Every recurring review comment becomes a check at the highest slot that catches it.</b> A PLAN Verify line, a CLAUDE.md rule, a seam change, or a test. Prune stale prose when reality moves.</span></li>
+      </ol>
+
+      <figure class="code">
+        <figcaption>Python example · the commands in one working session on Harbor (popular Python tools placed)<span class="tag pass">session</span></figcaption>
+<pre># 1 · context for the change
+sed -n '1,90p' PLAN.md     # Terms, Design, phases + Verify lines
+cat CLAUDE.md              # CodeScene rule
+
+# 2 · static analysis — fast, deterministic, same twice
+uv run ruff check . &amp;&amp; uv run ruff format --check .
+uv run ty check .          # or mypy / pyright
+uv run pytest --cov=harbor --cov-report=term-missing
+uv run bandit -r src       # security lint
+uv run pip-audit           # known CVEs in dependencies
+uv run deptry src          # unused / missing deps
+uv run vulture src tests   # dead code
+uv run lint-imports        # import-linter contracts
+pre-commit run --all-files # the fast subset before commit
+
+# 3 · verification — evidence beyond the example tests
+uv run pytest tests/test_boat.py tests/test_app.py
+#   fake BoatApi via create_autospec → a wrong parameter name fails
+uv run pytest tests/test_gui_qml.py tests/test_gui_terminal.py
+uv run pytest tests/properties/test_snapshot_names.py   # Hypothesis
+uv run mutmut run --paths-to-mutate src/harbor          # mutation
+uv run pytest --browser chromium tests/e2e              # Playwright
+uv run semgrep --config auto src                        # semantic rules
+#   live Boat run when the change touches real sandboxes:
+#   streaming, ssh, diffs, create → labels → sleep → wake → delete
+
+# 4 · the CodeScene gate before commit
+# MCP: code_health_review → code_health_score → pre_commit_code_health_safeguard
+git add -A &amp;&amp; git commit -m "..."   # then open a PR for a person</pre>
+      </figure>
+
+      <p>
+        Two habits keep the route honest. First, when a check fails, the failure text goes to the
+        agent unchanged as the next brief — do not paraphrase it. Second, every question to a
+        person carries options and a recommended default, so the answer is a decision, not
+        homework. Harbor's PLAN ends each phase with a Verify line, so "done" always has a
+        command or a live run behind it.
+      </p>
+      <div class="callout">
+        <span class="label">The trap</span>
+        <p>The easiest slot to reach is the narrowest one. A person reading every diff feels like trust. It is the opposite: it spends the one resource you cannot scale and leaves the cheap, repeatable slots empty. Fix the loop first.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 ============ -->
+  <section class="rung" id="s-4">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">4</span>
+        <div class="meter" role="img" aria-label="Factory of skills"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+        <span class="meter-label">Factory</span>
+      </div>
+      <div>
+        <h2>The same table in a factory of skills — nWave</h2>
+        <p class="thesis">
+          A factory is the loop with a trigger, a record, and a state machine. Here the workflow is
+          implemented as skills: nWave's wave commands, on-demand skills, generated role prompts,
+          and the canonical handoff that records every step.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code diagram tall">
+        <figcaption>nWave's workflow as a statechart · route, open-question waves, public oracle, review, EXAMINE<span class="tag block">factory</span></figcaption>
+        <a href="diagrams/09-skill-workflow-statechart.png" target="_blank" rel="noopener"><img src="diagrams/09-skill-workflow-statechart.png" alt="Statechart of the nWave workflow: route, open-question waves, DISTILL public oracle, independent oracle approval, deliver slices with RED then GREEN, optional embedded slice review, one final whole-candidate review, source-blind EXAMINE, close receipt, lane integrate"></a>
+      </figure>
+      <p>
+        Statecharts are the right form here: a skill workflow is a state machine with named exits,
+        open-question waves, independent review, and a few places where a person decides. The
+        root assistant orchestrates and runs every <code>nwdes</code> verb; roles execute with
+        generated prompts and close; <code>nwdes</code> writes the authority and run records and
+        launches no model. The one canonical record is
+        <code>docs/feature/ID/handoff.json</code>; it is also the resume point after an interruption.
+      </p>
+
+      <div class="tablewrap">
+        <table class="wide tooltable">
+          <caption>Level 2 in the nWave factory — the slot, the carrier, and the evidence<span class="tag">session → factory</span></caption>
+          <thead>
+            <tr><th>Slot</th><th>Carrier in the skill workflow</th><th>Evidence</th></tr>
+          </thead>
+          <tbody>
+            <tr data-signal="pass">
+              <td class="k">1 · Codebase</td>
+              <td>Durable architecture authority, briefs, and design roles (system, DDD, solution, platform architect). One isolated Git worktree lane per feature; craft skills for the declared paradigm.</td>
+              <td><code>docs/guides/wave-routing-and-entry-points/README.md</code>; <code>docs/guides/nwdes/use-lanes.md</code>; <code>~/.agents/skills/nw-design/SKILL.md</code>, <code>nw-code-design-oo</code>, <code>nw-code-craftsmanship</code>, <code>nw-refactor</code>.</td>
+            </tr>
+            <tr data-signal="pass">
+              <td class="k">2 · Static analysis</td>
+              <td>Each slice declares a verification command; the host observes RED then GREEN once per candidate. Every oracle test records the nearest plausible wrong behavior it would still accept (<code>--still-passes-if</code>). The final reviewer owns the touched-file selected tests and records argv, exit, stdout and stderr; reuse never waives a check, and a changed candidate needs new observations.</td>
+              <td><code>docs/guides/nwdes/deliver-feature.md</code>; <code>~/.agents/skills/nw-deliver/SKILL.md</code>; <code>~/.agents/skills/nw-nwdes/SKILL.md</code>.</td>
+            </tr>
+            <tr data-signal="pass">
+              <td class="k">3 · Verification</td>
+              <td>DISTILL compiles the public oracle before code. A fresh examiner fixes expectations once; the oracle is independently approved before craft begins. Embedded slice review is optional; one fresh independent whole-candidate review is required per delivery; source-blind EXAMINE checks the whole feature from the user's point of view in a public-only workspace. On-demand skills cover property-based testing, mutation testing, test design and formal verification.</td>
+              <td><code>docs/guides/glossary.md</code>; <code>docs/guides/wave-routing-and-entry-points/README.md</code>; <code>docs/guides/nwdes/deliver-feature.md</code>; <code>~/.agents/skills/nw-test-design-mandates/SKILL.md</code>, <code>nw-property-based-testing</code>, <code>nw-mutation-test</code>, <code>nw-formal-verification-tlaplus</code>.</td>
+            </tr>
+            <tr data-signal="warn">
+              <td class="k">4 · Prose</td>
+              <td>The workflow itself: wave skills and commands (<code>/nw-discover</code>, <code>/nw-diverge</code>, <code>/nw-discuss</code>, <code>/nw-design</code>, <code>/nw-devops</code>, <code>/nw-distill</code>, <code>/nw-deliver</code>, <code>/nw-review</code>, <code>/nw-bugfix</code>, <code>/nw-express</code>) plus <code>nw-auto</code>, <code>nw-swarm</code>, <code>nw-buddy</code>. <code>nwdes prompt --role</code> renders the complete role prompt and schema from <code>handoff.json</code>; skills carry knowledge on demand.</td>
+              <td><code>docs/guides/glossary.md</code>; <code>docs/guides/wave-routing-and-entry-points/README.md</code>; <code>docs/guides/nwdes/deliver-feature.md</code>; installed skills under <code>~/.agents/skills/nw-*</code>.</td>
+            </tr>
+            <tr data-signal="block">
+              <td class="k">5 · Human review</td>
+              <td>The person decides genuine scope and trade-offs; the root chooses a route by what must survive and the cost of a late refusal. Wave gates carry independent review and source-blind EXAMINE. One close receipt closes only that invocation: a refused close is unfinished work. A rejected review or EXAMINE sends what comes next to the lane flow of <code>nw-throughput</code>.</td>
+              <td>Repository <code>CLAUDE.md</code> (nWave section); <code>docs/guides/glossary.md</code>; <code>~/.agents/skills/nw-throughput/SKILL.md</code>, <code>nw-review</code>, <code>nw-human-collaboration</code>.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">Gates hold; the person decides</h3>
+      <p>
+        nWave separates what the workflow attests from what a person decides. <code>nwdes</code>
+        writes the handoff, briefs, prompts, schemas, review packets and run records; roles record
+        typed values with kind verbs and close; the host submits and retains no role reply. Skills
+        carry the workflow and the gates, and only the work that the evidence attests moves on.
+        A refused close is unfinished work; a closed receipt closes only that invocation.
+      </p>
+
+      <h3 class="sub">The loop must be good before you automate it</h3>
+      <figure class="code diagram">
+        <figcaption>Don't automate a bad loop — low trust → high trust → factory<span class="tag warn">improve the loop first</span></figcaption>
+        <a href="diagrams/04-trust-loop.png" target="_blank" rel="noopener"><img src="diagrams/04-trust-loop.png" alt="Three loops: low trust where a human verifies slop, high trust where the agent verifies good code after the pyramid, and a factory with an automated trigger"></a>
+      </figure>
+      <p>
+        The middle loop is the one this table builds. The agent writes good code and the agent
+        verifies it because the codebase, static analysis, verification and prose carry the check —
+        not because the model got smarter. Only then does a trigger earn the right to start it
+        without a person in the inner loop. That is the trust-gradient rule: you move a step up
+        when a cheaper independent check proves it catches the mistake, and you move back down on
+        evidence.
+      </p>
+      <p>
+        Bound the retries in the factory the way you bound them in a session. nWave keeps a wave or
+        review from being waived: a changed candidate needs new observations, reuse never waives a
+        check, and the expected value is not replaced to bypass a refusal. A rejected review or
+        EXAMINE goes back through the lane flow instead of being argued away.
+      </p>
+    </div>
+  </section>
+  <!-- ============ 5 ============ -->
+  <section class="rung" id="s-5">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">5</span>
+        <div class="meter" role="img" aria-label="High-trust examples"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <span class="meter-label">High-trust examples</span>
+      </div>
+      <div>
+        <h2>High-trust examples from the supporting diagrams</h2>
+        <p class="thesis">
+          The supporting sketches say the same thing from four angles. Each one is reproduced as a
+          Mermaid diagram and tied back to the slot and the Python tool it points at.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <h3 class="sub">Testing does not end at the merge</h3>
+      <figure class="code diagram">
+        <figcaption>Testing in production — pre-production, deploy, release, post-release (after Cindy Sridharan)<span class="tag pass">verification extends right</span></figcaption>
+        <a href="diagrams/05-testing-in-production.png" target="_blank" rel="noopener"><img src="diagrams/05-testing-in-production.png" alt="Four columns of testing: pre-production tests, deploy tests, release practices, post-release practices, each mapped to a pyramid slot and Python tools"></a>
+      </figure>
+      <p>
+        The pyramid's static and verification slots carry the whole pre-production column. Deploy
+        adds integration, load, shadowing and soak tests through the checks a change must pass
+        before it ships. Release and post-release are still verification: canarying, feature
+        flagging, monitoring, tracing, chaos, real user monitoring, auditing and the on-call
+        experience. They are empirical evidence from the real system, not an admission that testing
+        failed. In Harbor's Python stack that is a live Boat run for streaming, ssh, diffs and the
+        sandbox lifecycle; the approvals and artifacts panes; a CodeScene score that closes the
+        loop; and PLAN Verify lines that turn an incident into new prose at the top of the loop.
+      </p>
+
+      <h3 class="sub">The factory changes its builder, not its loop</h3>
+      <figure class="code diagram">
+        <figcaption>A software factory circa 2022 vs the agentic software factory, with the table plugged in<span class="tag warn">what changed</span></figcaption>
+        <a href="diagrams/06-agentic-factory.png" target="_blank" rel="noopener"><img src="diagrams/06-agentic-factory.png" alt="Two flowcharts side by side: the 2022 factory where someone builds the thing, and the agentic factory where orchestration, harness, sandbox and model build it, with the five tool-table slots marked"></a>
+      </figure>
+      <p>
+        One box changes: "someone builds the thing" becomes orchestration → harness → sandbox →
+        model, with agentic testing such as computer use. The rest of the loop is the same: users,
+        complaints, a pull request, CI/CD checks, a human who tests the change, a human who reviews
+        the change, rollout, production, monitoring, incidents. That is why the table carries
+        over. The five slots plug into the agentic factory at the harness and sandbox (prose and
+        codebase), at CI (static analysis), at agentic testing and the preview (verification), and
+        at the approval and review turns (human review).
+      </p>
+
+      <h3 class="sub">Buy the undifferentiated layers, own the dev environment</h3>
+      <figure class="code diagram">
+        <figcaption>Control plane · harness · dev environment · infrastructure — buy or build, and what I use<span class="tag pass">where the table lives</span></figcaption>
+        <a href="diagrams/07-buy-or-build.png" target="_blank" rel="noopener"><img src="diagrams/07-buy-or-build.png" alt="Table of four layers: control plane, harness, dev environment, infrastructure, each with what it covers, buy or build guidance, and the Python tools I use"></a>
+      </figure>
+      <p>
+        The control plane is mine to shape — dispatch work, plans, permissions, audit, spend — and
+        that is where nWave's waves and nwdes records, Keystone and my skills live. The harness is
+        buy or build: I run Claude Code with hooks and plugins and prime-agent, and I build my
+        own skills and subagents. The dev environment is the layer with no good abstraction:
+        library dependencies, internal service deps, previews, pets or cattle. If you do not own
+        it, it creates massive friction. For Harbor that means uv, ruff, pytest, PySide6 and
+        Textual, a pyproject and repo-local config. Compute is bought: Fly.io sprites, Docker,
+        GitHub runners, this workstation.
+      </p>
+
+      <h3 class="sub">The undifferentiated layers are rented; the top is yours</h3>
+      <figure class="code diagram">
+        <figcaption>Building blocks 01–08, governance across every layer, and my tool in each layer<span class="tag warn">yours at the top</span></figcaption>
+        <a href="diagrams/08-building-blocks.png" target="_blank" rel="noopener"><img src="diagrams/08-building-blocks.png" alt="Eight stacked layers from models at the bottom to yours at the top, with a governance column alongside: SSO and roles, approvals, audit trail, telemetry, cost by team"></a>
+      </figure>
+      <p>
+        Models, compute, routing, integrations and the harness are undifferentiated: buy them or
+        rent them. Flexibility for what is unique to you sits in the top layers — your repos,
+        skills, automations and quality gates — and that is exactly where the table lives.
+        Governance runs across every layer, not above them: SSO and roles, approvals, an audit
+        trail, OpenTelemetry telemetry, and cost by team. nWave supplies the top layers — wave
+        skills and commands, nwdes records, lanes and gates. Harbor shows the repo layer: one seam,
+        a pyproject toolchain, a CLAUDE.md rule and PLAN Verify lines. Approvals are wave gates and
+        human decisions; the audit trail is the nwdes run record.
+      </p>
+
+      <h3 class="sub">Four moves that encourage high trust</h3>
+      <ol class="sequence">
+        <li data-signal="pass"><span class="when">Prevent first</span><span class="what"><b>Change the codebase before you add a reviewer.</b> A deep module and a named seam remove whole classes of mistake; a reviewer only sees one instance at a time.</span></li>
+        <li data-signal="pass"><span class="when">Fail the same way twice</span><span class="what"><b>Turn a recurring instruction into a deterministic gate.</b> If a person keeps writing the same review comment, it is asking to be a linter, a test, or a type.</span></li>
+        <li data-signal="pass"><span class="when">Ask for evidence</span><span class="what"><b>Require an artifact, not a claim.</b> A Verify line needs its command or live run; a CodeScene score needs the review that preceded it; a pull request needs its reason.</span></li>
+        <li data-signal="warn"><span class="when">Ratchet</span><span class="what"><b>Never ask for a rewrite to pay old debt.</b> Fail only if the change makes things worse, and let the bar move one way — up. Pyright baseline, complexity, coverage.</span></li>
+        <li data-signal="block"><span class="when">Keep the decision</span><span class="what"><b>Ask early, ask with defaults, never automate the merge.</b> A plan approval and a UAT checkpoint are where a person adds what no check can; everything above them makes that attention worth spending.</span></li>
+      </ol>
+    </div>
+  </section>
+
+
+  <!-- ============ 6 ============ -->
+  <section class="rung" id="s-6">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">6</span>
+        <div class="meter" role="img" aria-label="Evidence"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <span class="meter-label">Evidence and limits</span>
+      </div>
+      <div>
+        <h2>Evidence and limits — where the level-2 table came from</h2>
+        <p class="thesis">
+          Level two is a claim about what I use, so it rests on the files I could read. Here is
+          where each entry came from — file paths only — and what the reading could not see.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <div class="tablewrap">
+        <table class="wide tooltable">
+          <caption>What was read to fill the table (2026-12-16)<span class="tag">paths only</span></caption>
+          <thead><tr><th>Source</th><th>What it showed</th><th>Paths</th></tr></thead>
+          <tbody>
+            <tr data-signal="pass">
+              <td class="k">Harbor<br>the Python app</td>
+              <td>One seam, a pyproject toolchain, Verify lines, a CodeScene rule, and tests that drive the TUI and desktop window.</td>
+              <td><code>PLAN.md</code> · <code>CLAUDE.md</code> · <code>README.md</code> · <code>pyproject.toml</code> · <code>src/harbor/boat.py</code>, <code>core.py</code>, <code>app.py</code>, <code>cli.py</code> · <code>tests/test_boat.py</code>, <code>test_app.py</code>, <code>test_gui_qml.py</code>, <code>test_gui_terminal.py</code>, <code>test_gui_focus.py</code>, <code>test_live.py</code> · <code>tests/conftest.py</code> · <code>scripts/hboat</code>, <code>hsprites</code>. PLAN names terms, the one <code>BoatApi</code> seam, phases with Verify lines and the Code Health gate; pyproject uses <code>uv_build</code>, scripts <code>harbor</code> and <code>harbor-gui</code>, dev deps <code>pyside6-essentials</code>, <code>pytest</code>, <code>pytest-asyncio</code>, <code>ruff</code>; pytest sets <code>asyncio_mode = "auto"</code>; ruff sets <code>line-length = 100</code> and ignores <code>RUF012</code> for Textual <code>BINDINGS</code>.</td>
+            </tr>
+            <tr data-signal="pass">
+              <td class="k">nWave<br>the factory of skills</td>
+              <td>The workflow is the skills: wave commands, on-demand skills, generated role prompts, the canonical handoff, review, EXAMINE, lanes.</td>
+              <td><code>docs/guides/glossary.md</code> · <code>docs/guides/wave-routing-and-entry-points/README.md</code> · <code>docs/guides/nwdes/deliver-feature.md</code> · <code>docs/guides/nwdes/use-lanes.md</code> · <code>docs/guides/nwdes/throughput-and-swarm.md</code> · <code>docs/guides/nwdes/fix-bug.md</code> · <code>docs/guides/understanding-nwdes/README.md</code> · <code>docs/guides/understanding-delivery-artifacts/README.md</code> · installed skills <code>~/.agents/skills/nw-deliver</code>, <code>nw-distill</code>, <code>nw-design</code>, <code>nw-discuss</code>, <code>nw-nwdes</code>, <code>nw-review</code>, <code>nw-auto</code>, <code>nw-throughput</code>, <code>nw-human-collaboration</code>, <code>nw-test-design-mandates</code>, <code>nw-mutation-test</code>, <code>nw-property-based-testing</code>, <code>nw-formal-verification-tlaplus</code>, <code>nw-code-craftsmanship</code>, <code>nw-refactor</code> · tools <code>nwdes</code>, <code>nwave-ai</code>, <code>nwexpress</code>, <code>code-fact</code>.</td>
+            </tr>
+            <tr data-signal="pass">
+              <td class="k">Harness environment<br>Claude Code and skills</td>
+              <td>Hooks, plugins, user rules and skill libraries that surround the session and the factory.</td>
+              <td><code>~/.claude/settings.json</code> (nwave_ai hooks at SessionStart, PreToolUse for Bash / Write / Edit / Agent / TaskCreate / SendMessage, SubagentStop, SessionEnd; context-mode cache heal) · enabled plugins: codescene, context-mode, caveman, ponytail, sprites, wrap · <code>~/.claude/CLAUDE.md</code>, <code>~/.claude/ABOUT-ME.md</code> · <code>~/.claude/skills</code> · <code>~/.agents/skills</code>.</td>
+            </tr>
+            <tr data-signal="warn">
+              <td class="k">Environment</td>
+              <td>What is installed and therefore available to the table.</td>
+              <td><code>uv</code>, <code>ruff</code>, <code>pytest</code>, PySide6, Textual, <code>nwdes</code>, <code>nwave-ai</code>, <code>nwexpress</code>, <code>code-fact</code>, <code>gh</code>, Dafny, z3, npm/npx, Docker, Fly sprites, mise. Harbor's own pyproject uses uv, ruff, pytest, pytest-asyncio and CodeScene; the other Python tools named in §2 are placed as popular examples of each slot, not claimed as configured in Harbor.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note">
+        Evidence is file paths only; tool-call tallies were removed from this page. Level two
+        showcases popular Python tools at each slot; Harbor is the vehicle and can be read as a
+        toy app wherever a tool is not yet configured. nWave's skills and docs are the source for
+        the factory column; the Claude Code files are the always-on layer. Repos and config were inspected on
+        2026-12-16; private or unreadable repositories are not represented. The supporting images
+        are in <code>_src/</code>. All Mermaid sources are in <code>diagrams/*.mmd</code>;
+        <code>./render.sh</code> regenerates every image.
+      </p>
+      <div class="callout">
+        <span class="label">Honest limit</span>
+        <p>This is one engineer's setup on one day. The shapes — five slots, session equals factory — travel better than the specific tool names. If a tool here is missing from your environment, read the slot and pick your own tool for it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 ============ -->
+  <section class="rung" id="s-7">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">7</span>
+        <div class="meter" role="img" aria-label="Decisions"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <span class="meter-label">Decisions recorded</span>
+      </div>
+      <div>
+        <h2>Decisions recorded</h2>
+        <p class="thesis">
+          Five choices set the shape of this version of the table. They are recorded here so the
+          page and the diagrams stay one story.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <ol class="sequence">
+        <li data-signal="pass"><span class="when">Factory</span><span class="what"><b>nWave is the named factory.</b> The workflow is its skills: <code>/nw-*</code> wave commands, on-demand skills, generated role prompts, the canonical handoff, lanes, independent review and source-blind EXAMINE.</span></li>
+        <li data-signal="pass"><span class="when">Python app</span><span class="what"><b>Harbor is the single Python app example.</b> It carries every slot: one seam in <code>harbor/boat.py</code>, the <code>uv</code> + <code>ruff</code> + <code>pytest</code> toolchain, pilot / GUI / live-run verification, <code>CLAUDE.md</code> and <code>PLAN.md</code> prose, and a person who approves the phase and merges. It can be read as a real or toy app — the placement of tools is what matters.</span></li>
+        <li data-signal="warn"><span class="when">Evidence</span><span class="what"><b>No mined counts.</b> The evidence section keeps file paths only; tool-call and command tallies were removed.</span></li>
+        <li data-signal="warn"><span class="when">Popular Python tools</span><span class="what"><b>The slots showcase the popular Python tools for each placement.</b> Added <code>import-linter</code> and <code>Protocol</code> seams; <code>ty</code> / <code>mypy</code> / <code>pyright</code>, <code>coverage.py</code>, <code>bandit</code>, <code>pip-audit</code>, <code>deptry</code>, <code>vulture</code>, <code>pre-commit</code> / <code>lefthook</code>, GitHub Actions; <code>Hypothesis</code>, <code>pytest-bdd</code>, <code>mutmut</code> / <code>cosmic-ray</code>, <code>Playwright</code>, <code>schemathesis</code>, <code>Semgrep</code>, <code>locust</code>, <code>z3</code>, <code>Dafny</code>, <code>Quint</code> + TLC; and <code>CODEOWNERS</code>, PR template and <code>gh pr review</code> for human review.</span></li>
+        <li data-signal="none"><span class="when">Publishing</span><span class="what"><b>Left for a separate session.</b> This folder is self-contained: the LETTERPRESS page, Mermaid sources, rendered images and the render script.</span></li>
+      </ol>
+    </div>
+  </section>
+  <!-- ============ 8 ============ -->
+  <section class="rung" id="s-8">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">8</span>
+        <div class="meter" role="img" aria-label="Your table"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+        <span class="meter-label">Your table</span>
+      </div>
+      <div>
+        <h2>Your table · fill it in and find the gaps</h2>
+        <p class="thesis">
+          The five slots are the same for every stack. Only the entries change. Write the tool you
+          use in each slot, for one session and for a workflow that runs on its own. An empty cell
+          is a gap: a slot where no check lives yet.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        Fill in what you actually use today, not what you wish you used. The status column updates
+        as you type. Type in the page and your entries stay in this browser only
+        (<code>localStorage</code>); nothing is sent anywhere. Copy the finished table as Markdown,
+        or download the blank template to share with your team.
+      </p>
+
+      <div class="worksheet">
+        <div class="ws-toolbar">
+          <button type="button" id="ws-copy">Copy as Markdown</button>
+          <button type="button" id="ws-download">Download my table (.md)</button>
+          <button type="button" id="ws-reset">Clear</button>
+          <a href="check-table-template.md" download style="font-family:var(--mono);font-size:0.66rem;letter-spacing:0.06em;text-transform:uppercase;color:var(--ink-3);align-self:center;">Blank template (.md)</a>
+        </div>
+        <p class="ws-summary" id="ws-summary" role="status" aria-live="polite">5 gaps · 0 partial · 0 covered</p>
+        <div class="tablewrap">
+          <table class="ws-table">
+            <caption class="sr-only">Your tool table: one row per slot, with a session column, a factory column, and a gap status</caption>
+            <thead>
+              <tr><th scope="col">Slot</th><th scope="col">What fits here</th><th scope="col">Session · your tool</th><th scope="col">Factory workflow · your tool</th><th scope="col">Status</th></tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td>1 · Codebase</td>
+              <td class="ws-fits">API design, architecture, refactoring — make the mistake hard to write</td>
+              <td>
+                <label class="sr-only" for="ws-1-session">1 · Codebase: your session tool</label>
+                <input type="text" id="ws-1-session" data-ws="1-session" placeholder="e.g. repo layout, ADRs, refactoring rules" autocomplete="off">
+              </td>
+              <td>
+                <label class="sr-only" for="ws-1-factory">1 · Codebase: your factory workflow tool</label>
+                <input type="text" id="ws-1-factory" data-ws="1-factory" placeholder="e.g. repo layout, ADRs, refactoring rules" autocomplete="off">
+              </td>
+              <td class="ws-gap" data-gap="1">gap</td>
+            </tr>
+            <tr>
+              <td>2 · Static analysis</td>
+              <td class="ws-fits">Lints, types, compilers, tests, CI — deterministic, fast, identical every time</td>
+              <td>
+                <label class="sr-only" for="ws-2-session">2 · Static analysis: your session tool</label>
+                <input type="text" id="ws-2-session" data-ws="2-session" placeholder="e.g. ruff, pyright, pytest, make static" autocomplete="off">
+              </td>
+              <td>
+                <label class="sr-only" for="ws-2-factory">2 · Static analysis: your factory workflow tool</label>
+                <input type="text" id="ws-2-factory" data-ws="2-factory" placeholder="e.g. ruff, pyright, pytest, make static" autocomplete="off">
+              </td>
+              <td class="ws-gap" data-gap="2">gap</td>
+            </tr>
+            <tr>
+              <td>3 · Verification</td>
+              <td class="ws-fits">Formal and empirical evidence that behavior matches intent</td>
+              <td>
+                <label class="sr-only" for="ws-3-session">3 · Verification: your session tool</label>
+                <input type="text" id="ws-3-session" data-ws="3-session" placeholder="e.g. Hypothesis, mutation test, proof on the running app" autocomplete="off">
+              </td>
+              <td>
+                <label class="sr-only" for="ws-3-factory">3 · Verification: your factory workflow tool</label>
+                <input type="text" id="ws-3-factory" data-ws="3-factory" placeholder="e.g. Hypothesis, mutation test, proof on the running app" autocomplete="off">
+              </td>
+              <td class="ws-gap" data-gap="3">gap</td>
+            </tr>
+            <tr>
+              <td>4 · Prose</td>
+              <td class="ws-fits">Rules, skills, AGENTS.md, stage prompts — the slot for judgment and taste</td>
+              <td>
+                <label class="sr-only" for="ws-4-session">4 · Prose: your session tool</label>
+                <input type="text" id="ws-4-session" data-ws="4-session" placeholder="e.g. AGENTS.md, rules, a stage prompt" autocomplete="off">
+              </td>
+              <td>
+                <label class="sr-only" for="ws-4-factory">4 · Prose: your factory workflow tool</label>
+                <input type="text" id="ws-4-factory" data-ws="4-factory" placeholder="e.g. AGENTS.md, rules, a stage prompt" autocomplete="off">
+              </td>
+              <td class="ws-gap" data-gap="4">gap</td>
+            </tr>
+            <tr>
+              <td>5 · Human review</td>
+              <td class="ws-fits">A person reads, questions, approves, merges — ownership and the final call</td>
+              <td>
+                <label class="sr-only" for="ws-5-session">5 · Human review: your session tool</label>
+                <input type="text" id="ws-5-session" data-ws="5-session" placeholder="e.g. plan approval, PR review, merge hold" autocomplete="off">
+              </td>
+              <td>
+                <label class="sr-only" for="ws-5-factory">5 · Human review: your factory workflow tool</label>
+                <input type="text" id="ws-5-factory" data-ws="5-factory" placeholder="e.g. plan approval, PR review, merge hold" autocomplete="off">
+              </td>
+              <td class="ws-gap" data-gap="5">gap</td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="callout">
+        <span class="label">How to read a gap</span>
+        <p>A gap is useful evidence, not a failure. It marks a slot with no check behind it. Start
+        with the highest empty slot you can afford: a fix in the codebase or static analysis makes
+        every lower check cheaper. A gap in <b>Human review</b> means the final decision has no
+        named owner; a gap in <b>Verification</b> means a green suite is the only evidence.</p>
+      </div>
+      <p class="note">The blank template has the same five slots, with columns for a session tool, a factory workflow tool, and status. It is plain Markdown, so you can paste it into an issue, a doc, or a README.</p>
+    </div>
+  </section>
+
+  <footer class="provenance" style="margin-top:3rem;border-top:1px solid var(--rule);padding-top:1rem;">
+    Where a Check Lives · Ian Johnson · built 2026-12-16 · Mermaid sources and rendered images in <code>diagrams/</code><br>
+    Diagrams: 01 what fits where · 02 Python tools · 03 session vs factory · 04 trust loop · 05 testing in production · 06 agentic factory · 07 buy or build · 08 building blocks · 09 skill workflow statechart
+  </footer>
+
+</div>
+<script>
+  /* Fill-in worksheet: save entries in this browser, show missing slots as gaps. */
+  (function () {
+    var KEY = 'where-a-check-lives-worksheet-v1';
+    var SLOTS = [
+      { id: '1', label: '1 · Codebase' },
+      { id: '2', label: '2 · Static analysis' },
+      { id: '3', label: '3 · Verification' },
+      { id: '4', label: '4 · Prose' },
+      { id: '5', label: '5 · Human review' }
+    ];
+    var inputs = Array.prototype.slice.call(document.querySelectorAll('[data-ws]'));
+    if (!inputs.length) return;
+    function field(id, part) { return document.getElementById('ws-' + id + '-' + part); }
+    function esc(s) { return s.trim().replace(/\|/g, '\\|'); }
+    function status(a, b) {
+      var x = a.trim(), y = b.trim();
+      if (!x && !y) return { text: 'gap', cls: 'is-gap', n: 'gap' };
+      if (!x) return { text: 'gap · session', cls: 'is-partial', n: 'partial' };
+      if (!y) return { text: 'gap · factory', cls: 'is-partial', n: 'partial' };
+      return { text: 'covered', cls: 'is-ok', n: 'ok' };
+    }
+    function markdown() {
+      var lines = ['| Slot | Session · your tool | Factory workflow · your tool | Status |', '|---|---|---|---|'];
+      SLOTS.forEach(function (slot) {
+        var a = field(slot.id, 'session').value;
+        var b = field(slot.id, 'factory').value;
+        lines.push('| ' + slot.label + ' | ' + esc(a) + ' | ' + esc(b) + ' | ' + status(a, b).text + ' |');
+      });
+      return lines.join('\n') + '\n';
+    }
+    function render() {
+      var gaps = [], partial = [], covered = 0;
+      SLOTS.forEach(function (slot) {
+        var a = field(slot.id, 'session').value;
+        var b = field(slot.id, 'factory').value;
+        var st = status(a, b);
+        var cell = document.querySelector('[data-gap="' + slot.id + '"]');
+        cell.textContent = st.text;
+        cell.className = 'ws-gap ' + st.cls;
+        if (st.n === 'gap') gaps.push(slot.label);
+        else if (st.n === 'partial') partial.push(slot.label);
+        else covered++;
+      });
+      var out = gaps.length + (gaps.length === 1 ? ' gap' : ' gaps') + ' · ' + partial.length + ' partial · ' + covered + ' covered';
+      if (gaps.length) out += ' — no check in: ' + gaps.join(', ');
+      if (partial.length) out += ' — half filled: ' + partial.join(', ');
+      document.getElementById('ws-summary').textContent = out;
+    }
+    function save() {
+      var data = {};
+      inputs.forEach(function (i) { data[i.dataset.ws] = i.value; });
+      try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
+    }
+    function load() {
+      try {
+        var data = JSON.parse(localStorage.getItem(KEY) || '{}');
+        inputs.forEach(function (i) { if (data[i.dataset.ws]) i.value = data[i.dataset.ws]; });
+      } catch (e) {}
+      render();
+    }
+    inputs.forEach(function (i) {
+      i.addEventListener('input', function () { save(); render(); });
+    });
+    document.getElementById('ws-reset').addEventListener('click', function () {
+      inputs.forEach(function (i) { i.value = ''; });
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      render();
+    });
+    function flash(msg) {
+      var btn = document.getElementById('ws-copy');
+      var old = btn.getAttribute('data-label') || btn.textContent;
+      btn.setAttribute('data-label', old);
+      btn.textContent = msg;
+      setTimeout(function () { btn.textContent = old; }, 1600);
+    }
+    document.getElementById('ws-copy').addEventListener('click', function () {
+      var text = markdown();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { flash('Copied'); }, function () { flash('Copy failed'); });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); flash('Copied'); } catch (e) { flash('Copy failed'); }
+        document.body.removeChild(ta);
+      }
+    });
+    document.getElementById('ws-download').addEventListener('click', function () {
+      var blob = new Blob([markdown()], { type: 'text/markdown' });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'my-check-table.md';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    });
+    load();
+  })();
+</script>

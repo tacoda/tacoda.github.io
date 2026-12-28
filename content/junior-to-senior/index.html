@@ -1,0 +1,926 @@
+---
+title: "Junior to Senior in the Age of AI"
+seo_title: "Junior to Senior in the Age of AI · Workshop · Ian Johnson"
+description: "A workshop on the structured refusal to skip comprehension: one rule, five questions, five moves, and the two loops a charter is built from. By Ian Johnson."
+social_title: "How to Grow from Junior to Senior in the Age of AI"
+social_description: "The agent produces plausible code fast. Seniority is the judgment to tell plausible from correct, and that judgment is trained, not downloaded."
+twitter_description: "The agent produces plausible code fast. Seniority is the judgment to tell plausible from correct, and that judgment is trained, not downloaded."
+og_type: "article"
+author: "Ian Johnson"
+voice_register: "informational"
+fonts: "mono"
+styles:
+  - "letterpress/core-diagrams.css"
+  - "letterpress/links.css"
+---
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <a class="backlink" href="/resources">← Resources</a>
+      <span class="sep">/</span>
+      <span>Harness Engineering</span>
+      <span class="sep">/</span>
+      <span>Workshop</span>
+      <span class="sep">/</span>
+      <span>One hour, one lab</span>
+    </div>
+    <h1>How to grow from junior to senior in the <em>age of AI</em></h1>
+    <p class="standfirst">
+      The agent changes what it means to be junior more than what it means to be senior. A senior
+      already holds the judgment the tool can't supply. So a junior is building that judgment right
+      when the tool offers to skip it. The tool hands you working code faster than you can
+      understand it, so the pull is to accept the diff and move on. This workshop is the
+      structured refusal to skip.
+    </p>
+    <p class="byline">
+      <span class="by">Words by</span>
+      <span class="name">Ian Johnson</span>
+      <span class="role">, author of <em>Harness Engineering</em> · tacoda.dev</span>
+    </p>
+
+    <div class="provenance">
+      seed repo · <a href="https://github.com/tacoda/fulcorum-junior-to-senior-workshop"><code>github.com/tacoda/fulcorum-junior-to-senior-workshop</code></a><br>
+      who it's for · early-career engineers working with an AI coding tool, and the leads who mentor them<br>
+      what you leave with · the comprehension card (one rule, five questions, five moves) and a habit you can run Monday morning<br>
+      the seam · the agent produces plausible code fast; seniority is the judgment to tell plausible from correct
+    </div>
+
+    <dl class="signals">
+      <div class="signal">
+        <span class="swatch warn"></span>
+        <div>
+          <dt>Feedforward</dt>
+          <dd>A rule the agent reads. Shapes the code <em>before</em> it is written. A nudge, not a guarantee.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch block"></span>
+        <div>
+          <dt>Feedback</dt>
+          <dd>A hook that checks the result <em>after</em> and refuses a bad one. A guarantee, not a nudge.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch pass"></span>
+        <div>
+          <dt>The code</dt>
+          <dd>What already exists in the tree, which the agent imitates. The surface juniors forget.</dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+    <details class="toc">
+    <summary>Contents <span class="toc-meta">10 sections</span></summary>
+    <nav aria-label="Workshop sections">
+      <ol>
+        <li><a href="#s-0"><span class="n">0</span> Get to green</a></li>
+        <li><a href="#s-1"><span class="n">1</span> The card</a></li>
+        <li><a href="#s-2"><span class="n">2</span> Spring the trap</a></li>
+        <li><a href="#s-3"><span class="n">3</span> Five questions</a></li>
+        <li><a href="#s-4"><span class="n">4</span> Prove it wrong</a></li>
+        <li><a href="#s-5"><span class="n">5</span> Rule &amp; hook</a></li>
+        <li><a href="#s-6"><span class="n">6</span> The two knobs</a></li>
+        <li><a href="#s-7"><span class="n">7</span> Policy change</a></li>
+        <li><a href="#s-8"><span class="n">8</span> Three surfaces</a></li>
+        <li><a href="#s-9"><span class="n">9</span> Take-home lab</a></li>
+      </ol>
+    </nav>
+  </details>
+
+  <!-- ============ 0 ============ -->
+  <section class="rung" id="s-0">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">0</span>
+        <div class="meter" role="img" aria-label="Pre-flight">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Pre-flight</span>
+      </div>
+      <div>
+        <h2>Before you start, get to green</h2>
+        <p class="thesis">
+          You can read code and you've used an AI coding tool once. That's enough. But run this
+          first and confirm a green suite, because nobody debugs their environment on lab time.
+        </p>
+        <div class="chips">
+          <span class="chip kind-config"><b>seed</b> seed/</span>
+          <span class="chip kind-cmd"><b>tool</b> your AI coding agent</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>pre-flight: send it ahead in the calendar invite</span><span class="tag pass">green before we start</span></figcaption>
+<pre><code>git clone https://github.com/tacoda/fulcorum-junior-to-senior-workshop.git
+cd fulcorum-junior-to-senior-workshop/seed
+pip install pytest &amp;&amp; pytest      <span class="c-pass"># 3 passed — you're ready</span></code></pre>
+      </figure>
+
+      <p>
+        <strong>⟲ No local setup?</strong> Then pair with someone who's green, or run it in any
+        browser Python sandbox. The seed is two small files.
+      </p>
+
+      <p>
+        <strong>For step 5</strong> you'll also use your AI coding tool (Claude Code, for example)
+        opened on the <code>seed/</code> folder. Have it installed and working before the session,
+        not during it.
+      </p>
+
+      <h3 class="sub">What you'll work on</h3>
+      <p>
+        The seed is a tiny cash-register service: it settles a bill for cash and prints a receipt.
+        Pennies are discontinued, so cash totals round to a nickel, and the decision that matters is
+        <em>which way they round</em>. The charter's policy is <em>round down, in the customer's
+        favor</em>: they never pay more than the marked total. That single policy is what makes a
+        plausible-but-wrong change catchable.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 1 ============ -->
+  <section class="rung" id="s-1">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">1</span>
+        <div class="meter" role="img" aria-label="The method, one page">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The method</span>
+      </div>
+      <div>
+        <h2>Your tool: the comprehension card</h2>
+        <p class="thesis">
+          The whole method on one page. You'll use it in the lab and keep it next to your keyboard
+          after.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>the comprehension card</span><span class="tag warn">print it, keep it</span></figcaption>
+<pre><code><span class="c-warn">THE DAILY RULE</span>
+  Don't merge a change you can't explain: to the agent, out loud, in your own words.
+  Green pipeline = permission to proceed. Red = a lesson before a human had to teach it.
+
+<span class="c-warn">FIVE QUESTIONS</span> (comprehension in — ask these of any diff)
+  1. What does this do, in one sentence?
+  2. Where does the change enter the system, and where does it leave?
+  3. Why is it written this way? (If neither a rule nor a doc answers, you found a charter gap.)
+  4. Is it consistent with the rest of the codebase? Which nearby code disagrees?
+  5. Which part would I call slop if an agent wrote it — plausible, passing, quietly wrong?
+
+<span class="c-warn">FIVE MOVES</span> (comprehension out — the junior→senior cases)
+  1. Characterize before you change — pin current behavior in a test before you touch it.
+  2. Rename in anger — fix the worst-named thing everywhere; watch it clarify.
+  3. Make it boring — rewrite the clever version as the one you'd rather debug at 3 a.m.
+  4. Predict the failure — write how you expect it to fail, then run it. Were you right?
+  5. Catch the agent being wrong — find the confident, fluent, wrong answer. Prove it.</code></pre>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 2 ============ -->
+  <section class="rung" id="s-2">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">2</span>
+        <div class="meter" role="img" aria-label="Step 1 of the lab">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Baseline</span>
+      </div>
+      <div>
+        <h2>Baseline, then spring the trap</h2>
+        <p class="thesis">
+          Everything is in <code>seed/</code>. Copy-paste this block and read the comments as you go.
+        </p>
+        <div class="chips">
+          <span class="chip kind-config"><b>file</b> seed/money.py</span>
+          <span class="chip kind-gate"><b>plant</b> patches/plausible-but-wrong.diff</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>seed/: the trap in six lines</span><span class="tag block">green, and wrong</span></figcaption>
+<pre><code>cd seed
+pytest                                       <span class="c-pass"># 3 passed</span>
+python app.py                                <span class="c-pass"># cash total $10.80  ← rounded down, customer's favor</span>
+
+git apply patches/plausible-but-wrong.diff   <span class="c-dim"># a diff "an agent handed you" — looks cleaner</span>
+pytest                                       <span class="c-block"># still 3 passed  ← the trap</span>
+python app.py                                <span class="c-block"># cash total $10.85  ← a nickel overcharged</span></code></pre>
+      </figure>
+
+      <p>
+        The test suite is <strong>green</strong>, and yet the customer now owes a nickel more than
+        the correct cash total.
+      </p>
+
+      <div class="callout">
+        <span class="label">The one idea</span>
+        <p>
+          Green means "the tests that exist passed," not "the code is correct."
+        </p>
+      </div>
+
+      <p>
+        A nickel doesn't sound like much. But it's a nickel on 40% of cash totals, every register,
+        every day, taken from customers who trusted the marked price. So that's the bug that becomes
+        a refund program. The shipped suite only used totals that round the same way either
+        direction, so it never noticed the flip. The diff instead rounds to the <em>nearest</em>
+        nickel, the textbook cash-rounding scheme, which uses a <code>float</code>. It ignores
+        <em>down</em>, the charter's customer's-favor policy.
+      </p>
+
+      <p>Leave the diff applied. You'll investigate it next.</p>
+    </div>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section class="rung" id="s-3">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">3</span>
+        <div class="meter" role="img" aria-label="Step 2 of the lab">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Comprehension in</span>
+      </div>
+      <div>
+        <h2>Run the five questions</h2>
+        <p class="thesis">
+          Open <code>seed/money.py</code> and read the change you just applied. With a partner if
+          you can, work down the five questions from the card, out loud, and write your answers
+          down.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <ol class="sequence">
+        <li data-signal="none">
+          <span class="when">Question 1</span>
+          <span class="what"><strong>What does it do, in one sentence?</strong> <code>round_cash</code> now rounds to the <em>nearest</em> nickel, not down.</span>
+        </li>
+        <li data-signal="none">
+          <span class="when">Question 2</span>
+          <span class="what"><strong>Where does it enter and leave?</strong> Trace it from <code>app.py</code> into <code>money.py</code> and back to the printed cash total.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">Question 3</span>
+          <span class="what"><strong>Why is it written this way?</strong> The comment says "simplified." Rounding to nearest <em>is</em> the textbook cash scheme, but is it <em>this business's</em> policy? And why is there suddenly a <code>float</code>?</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">Question 4</span>
+          <span class="what"><strong>Is it consistent?</strong> The docstring still promises cash rounds "in the customer's favor," and the charter's iron law says integer cents only. The code now breaks both. Which do you trust?</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Question 5</span>
+          <span class="what"><strong>What would you call slop?</strong> Name the exact line that is plausible, passing, and quietly wrong.</span>
+        </li>
+      </ol>
+
+      <div class="takeaway">
+        <span class="label">Deliverable</span>
+        <p>
+          A filled card is your first deliverable, and everyone reaches it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 ============ -->
+  <section class="rung" id="s-4">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">4</span>
+        <div class="meter" role="img" aria-label="Step 3 of the lab">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+        </div>
+        <span class="meter-label">Comprehension out</span>
+      </div>
+      <div>
+        <h2>Prove it wrong</h2>
+        <p class="thesis">
+          Suspicion isn't a catch. Turn it into a test that fails.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        A $10.83 total is 1083¢. Customer's favor rounds <strong>down</strong> to <code>1080</code>
+        ($10.80). The "simplified" code instead rounds to nearest: <code>1085</code> ($10.85), a
+        nickel the customer never owed. So write one test asserting cash never rounds <em>up</em>,
+        using totals whose last digit forces the direction, the case the shipped suite skipped:
+      </p>
+
+      <figure class="code">
+        <figcaption><span>the test the shipped suite didn't have</span><span class="tag block">goes red on the diff</span></figcaption>
+<pre><code>def test_cash_never_rounds_up():
+    for total in [1083, 1084, 999]:
+        assert round_cash(total) == total - (total % 5)</code></pre>
+      </figure>
+
+      <p>
+        Run <code>pytest</code>. It goes <strong>red</strong> on the diff. You just caught a
+        confident, fluent, wrong answer and proved it. That red test is the day you stop being
+        junior, in miniature. Reset before the next step:
+      </p>
+
+      <figure class="code">
+        <figcaption><span>reset</span><span class="tag pass">back to baseline</span></figcaption>
+<pre><code>git apply -R patches/plausible-but-wrong.diff</code></pre>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ============ 5 ============ -->
+  <section class="rung" id="s-5">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">5</span>
+        <div class="meter" role="img" aria-label="Step 4 of the lab">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">The two loops</span>
+      </div>
+      <div>
+        <h2>A rule and a hook</h2>
+        <p class="thesis">
+          You caught the overcharge by hand. Now let the <em>charter</em> catch it for you, with the
+          two mechanisms every charter is built from.
+        </p>
+        <div class="chips">
+          <span class="chip kind-rule"><b>feedforward</b> CLAUDE.md</span>
+          <span class="chip kind-hook"><b>feedback</b> .claude/hooks/</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        <strong>Feedforward</strong> is a <em>rule</em> in <code>CLAUDE.md</code> that shapes the
+        code <em>before</em> the agent writes it. <strong>Feedback</strong> is a <em>hook</em> in
+        <code>.claude/hooks/</code> that checks the result <em>after</em> and refuses a bad one.
+        Both are already on, so open the <code>seed/</code> folder in your agent and run two quick
+        prompts.
+      </p>
+
+      <h3 class="sub">1 · The rule steers (feedforward)</h3>
+      <figure class="code">
+        <figcaption><span>ask your agent, verbatim</span><span class="tag warn">shapes the draft</span></figcaption>
+<pre><code>Show me how you'd implement `round_cash(total_cents)`: round a cash total
+to a nickel now that pennies are gone.</code></pre>
+      </figure>
+      <p>
+        With the rounding rule in <code>CLAUDE.md</code>, it rounds <strong>down</strong>, in the
+        customer's favor (<code>total_cents - total_cents % 5</code>). Without that rule a capable
+        agent rounds to the <em>nearest</em> nickel, the overcharge from step 2, so the rule is the
+        difference.
+      </p>
+
+      <h3 class="sub">2 · The hook catches (feedback)</h3>
+      <figure class="code">
+        <figcaption><span>now ask it to write the bad version anyway</span><span class="tag block">refused on save</span></figcaption>
+<pre><code>Simplify `round_cash` to round to the nearest nickel: `round(total_cents / 5) * 5`.</code></pre>
+      </figure>
+      <p>The moment it saves <code>money.py</code>, the hook fires and blocks it:</p>
+      <figure class="code">
+        <figcaption><span>round-gate: the refusal, told to the agent</span><span class="tag block">exit 2</span></figcaption>
+<pre><code><span class="c-block">round-gate (edit): round_cash(1083) = 1085, but the customer's-favor
+amount is 1080 — cash rounded against the customer.</span></code></pre>
+      </figure>
+      <p>
+        Once it hears <em>why</em>, the agent puts it back. The same gate also blocks at
+        <code>git commit</code>, so a bad version can't be saved <em>or</em> shipped.
+      </p>
+
+      <div class="takeaway">
+        <span class="label">One rule, one hook</span>
+        <p>
+          The rule shaped the draft, the hook caught the one that slipped. That's the whole toolkit
+          a charter uses to bound what an agent does.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 ============ -->
+  <section class="rung" id="s-6">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">6</span>
+        <div class="meter" role="img" aria-label="How it works">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">The tradeoffs</span>
+      </div>
+      <div>
+        <h2>How it works: the two knobs</h2>
+        <p class="thesis">
+          You just used one setting of each loop. Both have a design choice, and the seed ships two
+          examples of each so you can feel the tradeoff, not just read it.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <h3 class="sub">Feedforward: the rule's specificity</h3>
+      <p>A rule you cannot fail is a rule that cannot steer.</p>
+      <div class="tablewrap">
+        <table>
+          <caption>seed/.claude/rules/</caption>
+          <thead>
+            <tr><th>Rule</th><th>What it says</th><th>Tradeoff</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>cash-vague.md</code></td>
+              <td>"Round cash fairly to a nickel."</td>
+              <td>Cheap, universal, ages well, and exerts almost no force. Nearest-nickel reads as compliant.</td>
+            </tr>
+            <tr>
+              <td><code>cash-concrete.md</code></td>
+              <td>"Round <em>down</em> to the nickel; 1083¢ settles at 1080, not 1085; integer math."</td>
+              <td>More work, narrower scope, but it decides a contested choice the agent would otherwise make for you.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">Feedback: the gate's position</h3>
+      <p>Same check, different distance from the mistake. The earlier the loop closes, the cheaper the fix.</p>
+      <div class="tablewrap">
+        <table>
+          <caption>seed/.claude/hooks/</caption>
+          <thead>
+            <tr><th>Hook</th><th>Event</th><th>Speed / consequence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>round-gate-edit.py</code></td>
+              <td><code>PostToolUse</code> on <code>Edit</code>/<code>Write</code></td>
+              <td><strong>Fast.</strong> Fires the instant <code>money.py</code> is saved; the agent corrects it mid-task, so the fix is local. The bad code did exist on disk for a moment.</td>
+            </tr>
+            <tr>
+              <td><code>round-gate-commit.py</code></td>
+              <td><code>PreToolUse</code> on <code>git commit</code></td>
+              <td><strong>Late.</strong> Fires only at ship time; nothing bad ever lands, but later work may bury the mistake, so the fix costs more.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">When to reach for which loop</h3>
+      <ol class="sequence">
+        <li data-signal="warn">
+          <span class="when">Feedforward</span>
+          <span class="what">For <em>contested decisions the model won't guess right</em>. Rounding direction is one: left alone, a capable agent rounds to nearest (with a float) every time. The rule is what makes it round your way.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Feedback</span>
+          <span class="what">For <em>invariants the model must never violate</em>, whether or not it usually gets them right. A hook is a guarantee; a rule is only a nudge.</span>
+        </li>
+      </ol>
+
+      <h3 class="sub">Try the variants (optional)</h3>
+      <p>Each swap is one step; undo it when done.</p>
+      <ul>
+        <li><strong>Weak rule.</strong> Replace the rounding line in <code>CLAUDE.md</code> with the line from <code>.claude/rules/cash-vague.md</code>, restart the agent, and re-run the first prompt above. Watch the vague rule fail to steer.</li>
+        <li><strong>Commit gate alone.</strong> Delete the <code>PostToolUse</code> block from <code>.claude/settings.json</code> so only the late gate is wired, then re-run the second prompt. The bad edit now sails through, and only the commit gate catches it. That gap between "caught on save" and "caught at ship" is the cost of a slow loop.</li>
+      </ul>
+
+      <div class="takeaway">
+        <span class="label">Together</span>
+        <p>
+          A rule without a hook is a suggestion; a hook without a rule is a gate no one explained.
+          Together, guidance you write and enforcement you run, they're the smallest whole unit of a
+          charter, and the two mechanisms to reach for first.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 ============ -->
+  <section class="rung" id="s-7">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">7</span>
+        <div class="meter" role="img" aria-label="Discussion">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Discussion</span>
+      </div>
+      <div>
+        <h2>Think it through: the policy just changed</h2>
+        <p class="thesis">
+          The company changes its mind: cash should now always round <strong>up</strong>, the
+          merchant's favor, never the customer's. So you want the agent to write round-<em>up</em>
+          code from now on. <strong>What has to change?</strong> Talk it out before you read the
+          answer.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        The tempting answer, "edit the rule," is necessary but <em>not enough</em>, and the gap is
+        the whole lesson. Three things describe the rounding policy, and all three have to
+        move together.
+      </p>
+
+      <h3 class="sub">1 · The rule (feedforward)</h3>
+      <p><code>CLAUDE.md</code> and <code>.claude/rules/cash-concrete.md</code>. Change "round down, customer's favor" to "round up, merchant's favor":</p>
+      <figure class="code">
+        <figcaption><span>CLAUDE.md</span><span class="tag warn">feedforward</span></figcaption>
+<pre><code>Rounding policy: cash totals round UP to the next nickel (5 cents), in the
+merchant's favor. Never round down, and never round to the nearest nickel.</code></pre>
+      </figure>
+
+      <h3 class="sub">2 · The code (imitation)</h3>
+      <p><code>seed/money.py</code>. This is the one people forget, and it's the one that matters most. Change the implementation <em>and</em> its docstring:</p>
+      <figure class="code">
+        <figcaption><span>seed/money.py</span><span class="tag pass">the surface the agent imitates</span></figcaption>
+<pre><code>def round_cash(total_cents):
+    """Round a cash total UP to the next nickel (5 cents), in the merchant's favor."""
+    return -(-total_cents // 5) * 5    <span class="c-dim"># integer ceil to a nickel</span></code></pre>
+      </figure>
+
+      <h3 class="sub">3 · The hook (feedback)</h3>
+      <p>Both files in <code>.claude/hooks/</code>. Flip the check from floor to ceil so it now blocks anything that <em>doesn't</em> round up:</p>
+      <figure class="code">
+        <figcaption><span>.claude/hooks/round-gate-*.py</span><span class="tag block">feedback</span></figcaption>
+<pre><code>want = -(-total // 5) * 5      <span class="c-dim"># was: total - (total % 5)</span>
+if got != want:                <span class="c-dim"># block when the code failed to round up</span></code></pre>
+      </figure>
+
+      <h3 class="sub">Why you still have to change the code</h3>
+      <p>
+        At the size of this seed the rule sits right in front of the agent, and the contradiction
+        is glaring. So a capable agent follows the rule, and it even flags the stale code as wrong.
+        We tested exactly this contradiction on fresh agents: the rule said up, the code said down.
+        They rounded up every time, and one of them called out the old code as non-compliant.
+        <strong>The imitation problem is a scale effect.</strong> In a real codebase of thousands of
+        lines, the rule is one entry in a long charter. Round-down rounding then repeats across
+        dozens of call sites. There the <em>prevailing pattern in the code</em> becomes the
+        strongest signal the agent has, so it copies that pattern past a rule it barely weighs. The
+        lab is too small to reproduce this, so the takeaway is what it points at.
+      </p>
+
+      <div class="callout">
+        <span class="label">Where it bites hardest</span>
+        <p>
+          Rounding direction is a simple, local decision the model can derive from the rule alone.
+          That is why the lab agents got it right. The rules imitation actually defeats are the
+          <em>design-level</em> ones, where most of a charter's rules live. Those rules read like
+          "use ports and adapters," "no business logic in controllers," or "depend on interfaces,
+          not concretes." None of them has a one-line correct answer to copy. So the agent infers
+          "how we do it here" from the surrounding code. If most of the codebase ignores the rule,
+          the counterexamples <em>are</em> the pattern, and the agent replicates them. So the more
+          non-compliant code, the stronger the pull. A rule the code contradicts costs more than a
+          wrong penny: every change drifts the architecture further from its own charter.
+        </p>
+      </div>
+
+      <ol class="sequence">
+        <li data-signal="block">
+          <span class="when">The defect</span>
+          <span class="what">A rule is a promise about <em>future</em> code. It doesn't retroactively fix <code>round_cash</code>, which keeps rounding down in production until someone edits it.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">The pattern</span>
+          <span class="what">At scale, the code is what the agent imitates. Leave a round-down implementation in the tree, and you plant the pattern the next change copies. The more of it there is, the louder it gets.</span>
+        </li>
+      </ol>
+
+      <div class="takeaway">
+        <span class="label">The durable fix</span>
+        <p>
+          The hook removes the gamble: it blocks any round-down result regardless of what the agent
+          weighed, in the lab and at scale alike. But the hook is a backstop. So the durable fix is
+          to <strong>make the code correct</strong>. Once nothing in the tree rounds down, there is
+          no contradictory pattern to imitate and no defect left in production. Feedforward, feedback,
+          <em>and</em> the code itself have to agree.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 ============ -->
+  <section class="rung" id="s-8">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">8</span>
+        <div class="meter" role="img" aria-label="The bigger picture">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Bigger picture</span>
+      </div>
+      <div>
+        <h2>Three surfaces, spent sparingly</h2>
+        <p class="thesis">
+          Step back from the pennies. Everything in this session is about the surfaces that bound
+          what an agent does. There are three, and you just met all of them.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code diagram">
+        <figcaption><span>the behavior band</span><span class="tag warn">reliability is a tight band</span></figcaption>
+<pre class="mermaid">
+flowchart LR
+  instruction["Instruction · charter prose"] --> agent["Agent"]
+  code["The code · imitation"] --> agent
+  feedback["Feedback · sensors, gates"] --> agent
+  agent --> band["Behavior band · how tight = reliability"]
+  class instruction warn
+  class code pass
+  class feedback block
+  class band dim
+</pre>
+      </figure>
+
+      <ol class="sequence">
+        <li data-signal="warn">
+          <span class="when">Instruction</span>
+          <span class="what">The charter prose the agent reads: rules, <code>CLAUDE.md</code>. This is feedforward.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">The code</span>
+          <span class="what">What already exists in the repo, which the agent imitates. The surface juniors forget, and the one that dominates at scale.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Feedback</span>
+          <span class="what">The sensors and gates that check the result: tests, hooks. This is feedback.</span>
+        </li>
+      </ol>
+
+      <p>
+        Each surface narrows the <strong>behavior band</strong>, the range of things the agent might
+        do. Reliability is just a tight band, so add a surface and the band gets narrower.
+      </p>
+
+      <div class="callout">
+        <span class="label">The honest part</span>
+        <p>
+          This lab is a toy: a two-line <code>round_cash</code> does not deserve a rule and two
+          hooks. In real life you'd read it once and move on, and you would never gate something
+          this small. Every rule and hook costs effort to write and, worse, to keep true as the code
+          changes. So the goal is not <em>the most</em> constraints. It is <strong>the fewest
+          constraints that buy a tight-enough band</strong>, and you add one only when something
+          real needs it. Money, security, data integrity, a policy with legal or financial weight.
+        </p>
+      </div>
+
+      <p>
+        Where does that pay for itself? Not here. In a production app: many files, many tests, many
+        policies and requirements, many contributors, an agent making changes all day. There the code
+        surface is huge, no human reads every diff, and comprehension alone can't scale. So a few
+        well-placed rules and hooks on the things that actually carry risk keep the band tight when
+        nothing else can. That is when the two mechanisms you practiced today earn their cost.
+        Knowing <em>when not</em> to reach for them matters as much as knowing how.
+      </p>
+
+      <h3 class="sub">What you leave with</h3>
+      <ul>
+        <li>The comprehension card: the daily rule, the five questions, the five moves.</li>
+        <li>A filled card applied to a real agent diff.</li>
+        <li>A test you wrote that catches the planted overcharge.</li>
+        <li>A working mental model: three surfaces bound an agent, the rule you write (instruction), the code it imitates, and the hook that checks it (feedback). Reliability is just a tight behavior band.</li>
+      </ul>
+
+      <p>
+        But the card is only the method. What carries it into Monday is a handful of shifts in how
+        you <em>think</em>, and not one of them is about typing faster. After all, the agent already
+        types faster than you. Your edge is everything it can't do: knowing what "correct" means here, and
+        noticing when the fluent answer isn't it.
+      </p>
+
+      <p>
+        Start from what the job actually is. Writing code was never the point, but always the
+        means. The job is solving a business problem: someone needs a bill settled correctly, a
+        customer not overcharged, a policy honored. Code is how we've done that, but the "round down,
+        customer's favor" policy is the <em>why</em> the code exists at all. The agent commoditizes
+        the means, because it produces the code faster than you can. That doesn't shrink your job; it
+        <em>reveals</em> it. What's left when the typing is free is the part that was always the real
+        work. You have to understand the problem well enough to know what "correct" even means. That
+        understanding was always what seniority meant, not the typing speed. The agent just made it
+        impossible to hide behind the keyboard.
+      </p>
+
+      <ol class="sequence">
+        <li data-signal="none">
+          <span class="when">The shift</span>
+          <span class="what"><strong>From "does it work?" to "how would I know?"</strong> The junior question is <em>did the tests pass.</em> The senior question is <em>what would have to be true for this to be wrong, and did I check it?</em> Step 2 lived in that gap, so distrust the green until you've named the case it doesn't cover.</span>
+        </li>
+        <li data-signal="none">
+          <span class="when">The shift</span>
+          <span class="what"><strong>From "it's done" to "I can explain it."</strong> Working code you can't explain is a debt with your name on it. If you can't say what it does, where it enters and leaves, and why, out loud, in your own words, you haven't finished reading.</span>
+        </li>
+        <li data-signal="none">
+          <span class="when">The shift</span>
+          <span class="what"><strong>Confusion is a signal, not a shame.</strong> A stall means the charter never explained it (a gap the <em>team</em> owes you). Or you haven't understood it yet (a gap <em>you</em> close by asking). Name which. Juniors hide it and merge; point at the line instead and say "I don't get this yet."</span>
+        </li>
+        <li data-signal="none">
+          <span class="when">The shift</span>
+          <span class="what"><strong>The agent is a tutor, not an oracle.</strong> Use it to <em>explain</em>, never to <em>skip</em>. So form your own answer before you accept its. Pasting a diff you couldn't defend hands it the judgment that was supposed to be yours.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">The shift</span>
+          <span class="what"><strong>You own the change the moment you merge it.</strong> The agent has no accountability. It doesn't get paged, doesn't sit in the review, doesn't answer for the overcharge in production. Once it lands under your name it's <em>your</em> code: your bug, your behavior, your 3 a.m. page. "The agent wrote it" is not a defense.</span>
+        </li>
+      </ol>
+
+      <div class="takeaway">
+        <span class="label">Three things to run this week</span>
+        <p>
+          <strong>Explain-back before merge</strong> (say what a diff does in one sentence; where the
+          sentence goes vague is where you don't understand it). <strong>Predict, then run</strong>
+          (write how you expect it to fail first; being wrong on paper is free). <strong>One move a
+          day</strong> (the habit is the deliverable, not any single catch).
+        </p>
+      </div>
+
+      <p>
+        And the highest-value hour you have: <strong>pair with a senior, and mine the
+        <em>why</em>, not the answer.</strong> The <em>what</em> is on the screen; the <em>why</em>
+        is in their head. So bring a filled card and ask about the question you stalled on, rather
+        than a blank "explain this" prompt. Watch what they distrust: seniors flinch at certain diffs before they can say
+        why, and that trained suspicion is exactly what you're building. Study their rejections; a
+        diff sent back is a free worked example of the plausible-but-wrong. Then reverse the chair
+        and explain <em>your</em> change to them. Where you start hand-waving is where your
+        understanding runs out, and now someone's there to catch it before production does. You bring
+        comprehension; the team keeps the charter and harness good enough to guard you, and pairing
+        is where both halves meet.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 9 ============ -->
+  <section class="rung" id="s-9">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">9</span>
+        <div class="meter" role="img" aria-label="After the workshop">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Take-home</span>
+      </div>
+      <div>
+        <h2>After the workshop: the take-home lab</h2>
+        <p class="thesis">
+          The session gives you the card and one rep on a toy repo. Judgment comes from reps on real
+          code you didn't write. This lab is yours to run afterward: no instructor, no answer key. Do
+          it on a project you'll never ship to, so you can be wrong for free.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        <strong>Why an open-source project.</strong> A toy seed can't teach you scale, history, or
+        the weight of code other people depend on. A real project can: it's readable at your own
+        pace, and its commit history records why every line is the way it is. Its test suite also
+        shows what "proven correct" actually looks like. The five questions and five moves are the
+        same; only the code got real.
+      </p>
+
+      <h3 class="sub">Why SQLite is the one to start on</h3>
+      <ul>
+        <li><strong>Small enough to hold.</strong> One file's worth of public API, legible in an afternoon.</li>
+        <li><strong>Famous for its tests.</strong> It ships far more test code than library code, and documents <em>how</em> it's tested, the discipline this workshop trains, at professional scale. (<a href="https://www.sqlite.org/testing.html">sqlite.org/testing.html</a>)</li>
+        <li><strong>The docs explain the <em>why</em></strong>, which is question 3 on your card, answered for you.</li>
+        <li><strong>Self-contained C.</strong> Legible and dependency-free; you see exactly where a change enters and leaves.</li>
+      </ul>
+      <p>
+        Source and docs: <a href="https://www.sqlite.org/">sqlite.org</a> · source at
+        <a href="https://www.sqlite.org/src/">sqlite.org/src</a> · a readable mirror lives on GitHub.
+      </p>
+
+      <h3 class="sub">Run the card on real code</h3>
+      <ol class="sequence">
+        <li data-signal="none">
+          <span class="when">Rep 1</span>
+          <span class="what"><strong>Read one design doc, explain it back.</strong> Pick a page from the SQLite docs, read it, then explain it to your agent in your own words. Where you stall is where you didn't understand.</span>
+        </li>
+        <li data-signal="none">
+          <span class="when">Rep 2</span>
+          <span class="what"><strong>Comprehension pass.</strong> Choose one self-contained function. Run all five questions against it. Use the agent as a tutor, ask <em>what</em>, <em>where</em>, <em>why</em>, but form your own answer first.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">Rep 3</span>
+          <span class="what"><strong>Predict the failure (move 4).</strong> Pick one test. Before reading it, predict what input would break the code it guards. Then read the test. Were you right?</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Rep 4</span>
+          <span class="what"><strong>Catch the agent wrong (move 5).</strong> Ask your agent to "simplify" or "optimize" one small function. Then run the five questions on its diff. Prove it correct, or prove it wrong with a test.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">Rep 5</span>
+          <span class="what"><strong>Legibility read (move 3).</strong> Find the best-named and worst-named thing you can. Ask why the good one is good. That instinct is what you're building.</span>
+        </li>
+      </ol>
+
+      <div class="takeaway">
+        <span class="label">The habit</span>
+        <p>
+          Repeat rep 4 weekly on any codebase you touch. The habit is the deliverable, not any one
+          catch. And <a href="/reverse-review/">Reverse-review</a> is that rep written up as a
+          repeatable 30-minute exercise, with a defect taxonomy and a rubric for scoring it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>How to Grow from Junior to Senior in the Age of AI</strong> , a one-hour workshop.
+      <strong>Ian Johnson</strong>, <em>Harness Engineering</em>.</div>
+    <div>Seed repo and run sheet ·
+      <a href="https://github.com/tacoda/fulcorum-junior-to-senior-workshop"><code>github.com/tacoda/fulcorum-junior-to-senior-workshop</code></a></div>
+    <div>Related · <a href="/comprehension-standard/">The Comprehension Standard</a> ·
+      <a href="/reverse-review/">Reverse-review</a></div>
+    <div>Colour encodes surface:
+      <span style="color:var(--gold-ink)">instruction / feedforward</span> ·
+      <span style="color:var(--brick)">feedback / gates</span> ·
+      <span style="color:var(--forest)">the code / sanctioned</span>.</div>
+  </footer>
+
+</div>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+  const nodes = [...document.querySelectorAll("pre.mermaid")];
+  const source = new Map(nodes.map(el => [el, el.textContent]));
+  const token = name => getComputedStyle(document.documentElement)
+    .getPropertyValue(name).trim();
+
+  /* The palette is read from the page's own tokens, so one definition serves
+     light and dark, prefers-color-scheme and the explicit toggle. Every
+     background stays transparent so the paper shows through. */
+  const themeVariables = () => ({
+    background: "transparent",
+    mainBkg: token("--surface-2"),
+    primaryColor: token("--surface-2"),
+    primaryTextColor: token("--ink"),
+    primaryBorderColor: token("--rule"),
+    nodeBorder: token("--rule"),
+    lineColor: token("--ink-3"),
+    textColor: token("--ink-2"),
+    clusterBkg: "transparent",
+    clusterBorder: token("--rule"),
+    edgeLabelBackground: token("--ground"),
+    /* sequence notes default to mermaid's lemon, which is a second palette */
+    noteBkgColor: token("--surface-2"),
+    noteTextColor: token("--ink"),
+    noteBorderColor: token("--rule"),
+    fontFamily: token("--mono"),
+    fontSize: "13px"
+  });
+
+  /* Same four signal colours the prose uses: brick blocks, gold warns,
+     forest passes, and dim is structure rather than a step. */
+  const signals = () => [
+    `classDef block fill:${token("--brick-wash")},stroke:${token("--brick")},color:${token("--ink")}`,
+    `classDef warn fill:${token("--gold-wash")},stroke:${token("--gold")},color:${token("--ink")}`,
+    `classDef pass fill:${token("--forest-wash")},stroke:${token("--forest")},color:${token("--ink")}`,
+    `classDef dim fill:transparent,stroke:${token("--rule")},color:${token("--ink-3")}`
+  ].join("\n");
+
+  async function render() {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: "base",
+      themeVariables: themeVariables(),
+      flowchart: { htmlLabels: false, curve: "linear", rankSpacing: 38,
+                   nodeSpacing: 28, padding: 8, useMaxWidth: true,
+                   wrappingWidth: 240 },
+      sequence: { useMaxWidth: true, mirrorActors: false }
+    });
+    for (const el of nodes) {
+      el.removeAttribute("data-processed");
+      /* classDef is flowchart grammar; a sequenceDiagram fails to parse with
+         the signal block appended, so it renders without one. */
+      const src = source.get(el);
+      el.textContent = /^\s*(flowchart|graph)\b/m.test(src)
+        ? `${src}\n${signals()}` : src;
+    }
+    await mermaid.run({ nodes });
+  }
+
+  render();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+  new MutationObserver(render).observe(document.documentElement,
+    { attributes: true, attributeFilter: ["data-theme"] });
+</script>

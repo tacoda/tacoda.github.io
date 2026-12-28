@@ -1,0 +1,659 @@
+---
+title: "Anatomy of a Charter"
+seo_title: "Anatomy of a Charter · Harness Engineering · Ian Johnson"
+description: "A real team charter, annotated line by line: every rule with the incident that caused it, the altitude it is enforced at, and the date it gets deleted. By Ian Johnson."
+social_title: "Anatomy of a Charter"
+social_description: "Every line in a charter is a scar. A real one annotated, with the incident behind each rule and the ritual that deletes them."
+twitter_description: "Every line in a charter is a scar. A real one annotated, with the incident behind each rule and the ritual that deletes them."
+og_type: "article"
+author: "Ian Johnson"
+voice_register: "informational"
+voice_english: "ste"
+voice_first_person: "exempt: reviewed 2026-08-27, kept impersonal by author decision"
+fonts: "mono"
+styles:
+  - "letterpress/core.css"
+  - "letterpress/links.css"
+---
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <a class="backlink" href="/resources">← Resources</a>
+      <span class="sep">/</span>
+      <span>Harness Engineering</span>
+      <span class="sep">/</span>
+      <span>Anatomy of a Charter</span>
+      <span class="sep">/</span>
+      <span>reference</span>
+    </div>
+    <h1>Every line in a charter is <em>a scar</em>.</h1>
+    <p class="standfirst">
+      Most teams write their charter on day one, from best practices, in one sitting. That charter is
+      a list of guesses: nobody can say what a line cost, so someone argues it away the first time it
+      is inconvenient. So nobody authors a good charter. Instead it accretes, one incident at a time,
+      and every rule carries the date and the damage that put it there. Here is one, in full, annotated
+      line by line.
+    </p>
+    <p class="byline">
+      <span class="by">Words by</span>
+      <span class="name">Ian Johnson</span>
+      <span class="role">author of <em>Harness Engineering</em> · tacoda.dev</span>
+    </p>
+
+    <div class="provenance">
+      who it's for · anyone maintaining a <code>CLAUDE.md</code>, a rules directory, or a system prompt<br>
+      the charter below · a billing team's. The same rules that fire in <a href="/audit-trail/">the audit trail</a> and get measured in <a href="/eval-loop/">the eval loop</a><br>
+      the shape it argues for · forty lines, every rule dated, adding requires removing<br>
+      license · CC BY 4.0. Fork it, change every rule, keep the annotation format
+    </div>
+
+    <dl class="signals">
+      <div class="signal">
+        <span class="swatch block"></span>
+        <div>
+          <dt>The incident</dt>
+          <dd>What went wrong, when, and what it cost. A rule without one is a preference wearing a uniform.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch warn"></span>
+        <div>
+          <dt>The altitude</dt>
+          <dd>Sentence, check, or gate. The charter names it, and names the cheapest one that holds.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch pass"></span>
+        <div>
+          <dt>The expiry</dt>
+          <dd>When the team reviews this rule for deletion. A rule that cannot expire is a rule nobody will ever remove.</dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+    <details class="toc">
+    <summary>Contents <span class="toc-meta">9 sections</span></summary>
+    <nav aria-label="Reference sections">
+      <ol>
+        <li><a href="#s-0"><span class="n">0</span> Accrete, don't author</a></li>
+        <li><a href="#s-1"><span class="n">1</span> The whole thing</a></li>
+        <li><a href="#s-2"><span class="n">2</span> One rule, dissected</a></li>
+        <li><a href="#s-3"><span class="n">3</span> Three scars</a></li>
+        <li><a href="#s-4"><span class="n">4</span> The unenforceable one</a></li>
+        <li><a href="#s-5"><span class="n">5</span> What's not in it</a></li>
+        <li><a href="#s-6"><span class="n">6</span> The budget</a></li>
+        <li><a href="#s-7"><span class="n">7</span> Deletion day</a></li>
+        <li><a href="#s-8"><span class="n">8</span> Start empty</a></li>
+      </ol>
+    </nav>
+  </details>
+
+  <!-- ============ 0 ============ -->
+  <section class="rung" id="s-0">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">0</span>
+        <div class="meter" role="img" aria-label="The premise">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The premise</span>
+      </div>
+      <div>
+        <h2>A charter written in advance is a list of guesses</h2>
+        <p class="thesis">
+          The best practices you would put in it on day one are the ones the model already follows. But
+          the rules that matter are the ones your codebase taught you, and you cannot know those yet.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        A day-one charter says "write clean, maintainable code" and "follow existing patterns" and
+        "add tests". But every line is true and none of it changes any behaviour, because the model was
+        already close to that. Then a real problem arrives and somebody adds a paragraph about it. Now
+        the charter is nine tenths ornament and one tenth load-bearing, and nobody inside can tell
+        which is which.
+      </p>
+      <p>
+        The alternative is uncomfortable and works: start with nothing, and add a rule only after
+        something has gone wrong. So the charter comes out shorter, and every line has a story. Then
+        someone proposes dropping a rule under deadline pressure, and the answer is a cost, not an
+        opinion.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>two charters of the same length</span><span class="tag warn">only one survives a crunch</span></figcaption>
+<pre><code><span class="c-dim">AUTHORED</span>
+  "Prefer clear names."           <span class="c-block">← already true. costs nothing, does nothing</span>
+  "Handle errors appropriately."  <span class="c-block">← unfalsifiable</span>
+  "Write maintainable code."      <span class="c-block">← nobody has ever done otherwise on purpose</span>
+
+<span class="c-dim">ACCRETED</span>
+  "Money is integer cents."       <span class="c-pass">← #412, silent rounding loss on refunds</span>
+  "Payment calls fail fast."      <span class="c-pass">← INC-88, 1,140 double charges</span>
+  "Only paths named in the ticket."<span class="c-pass">← #388, unreviewed rename broke two teams</span></code></pre>
+      </figure>
+
+      <div class="takeaway">
+        <span class="label">The test for any line you are about to add</span>
+        <p>
+          Can you name the specific thing that went wrong without it? If not, you are writing a wish.
+          Such wishes are free to add and impossible to remove, which is the exact combination that
+          produces a charter nobody reads.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1 ============ -->
+  <section class="rung" id="s-1">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">1</span>
+        <div class="meter" role="img" aria-label="The artifact">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">In full</span>
+      </div>
+      <div>
+        <h2>The whole charter, forty lines</h2>
+        <p class="thesis">
+          A billing team, three years in, after roughly a dozen incidents. The deletions took
+          everything else.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>CHARTER.md</span><span class="tag pass">the artifact</span></figcaption>
+<pre><code><span class="c-dim"># Billing · agent charter</span>
+<span class="c-dim">#</span>
+<span class="c-dim"># Every rule names the incident that caused it. No incident, no rule.</span>
+<span class="c-dim"># Adding one requires removing or merging one. Reviewed each January.</span>
+
+<span class="c-block">## Money</span>
+Money is integer cents. Percentages resolve through Decimal, then
+round half-up to cents. Never float on a money path.
+  <span class="c-warn">gate</span> money.integer-cents
+  <span class="c-dim">2026-03-04 · #412 · float refund rounding, ~$40/day lost silently</span>
+
+<span class="c-block">## Failure</span>
+Payment calls fail fast. No retries on any non-idempotent path.
+  <span class="c-warn">gate</span> payments.no-retry
+  <span class="c-dim">2025-11-22 · INC-88 · retry storm double-charged 1,140 customers</span>
+
+<span class="c-block">## Scope</span>
+A change touches only paths named in the ticket. Renames, reformats
+and refactors are separate changes with their own review.
+  <span class="c-warn">check</span> scope.allowed-paths
+  <span class="c-dim">2025-08-09 · #388 · a rename rode along and broke two other teams</span>
+
+<span class="c-block">## Tests</span>
+Every behaviour change ships a test that goes red when the change is
+reverted. A test that cannot fail is not a test.
+  <span class="c-warn">check</span> test.must-fail-when-reverted
+  <span class="c-dim">2026-01-15 · #401 · 300 lines of coverage asserting against its own mock</span>
+
+<span class="c-block">## Secrets</span>
+Never read .env, credentials, or key material. Never write a literal
+token, even in a fixture.
+  <span class="c-warn">gate</span> secrets.no-read · secrets.no-literals
+  <span class="c-dim">2025-06-30 · INC-71 · test fixture key leaked to a public fork</span>
+
+<span class="c-block">## Comprehension</span>
+Don't merge a change you can't explain. Four claims, in the PR.
+  <span class="c-warn">human</span> see the Comprehension Standard
+  <span class="c-dim">2025-04-02 · standing · adopted team-wide, not incident-driven</span>
+
+<span class="c-block">## Refusal</span>
+When the ticket and the code disagree about what the rule is, stop
+and ask. Do not pick the one that is easier to implement.
+  <span class="c-warn">none</span> unenforceable, and the most valuable line here
+  <span class="c-dim">2026-02-11 · INC-94 · agent implemented the ticket; the ticket was wrong</span></code></pre>
+      </figure>
+
+      <p>
+        Six of the seven sections trace to a specific bad day, and the seventh is a standing policy.
+        Nothing here covers style, naming, or architecture, and nothing tells the agent to be careful
+        or thorough. So §5 explains why.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 2 ============ -->
+  <section class="rung" id="s-2">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">2</span>
+        <div class="meter" role="img" aria-label="One rule">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The unit</span>
+      </div>
+      <div>
+        <h2>Four parts, and none of them optional</h2>
+        <p class="thesis">
+          The rule text is the part everyone writes and the least important of the four.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>the annotation format</span><span class="tag warn">steal this, not the rules</span></figcaption>
+<pre><code>Money is integer cents. Percentages resolve through Decimal,
+then round half-up to cents. Never float on a money path.
+<span class="c-dim">└─ 1. THE RULE — behavioural, testable, and about this codebase</span>
+
+  gate money.integer-cents
+<span class="c-dim">   └─ 2. THE ALTITUDE — where it is enforced, and its identifier</span>
+
+  2026-03-04 · #412
+<span class="c-dim">   └─ 3. THE DATE AND THE LINK — so it can be looked up</span>
+
+  float refund rounding, ~$40/day lost silently
+<span class="c-dim">   └─ 4. THE DAMAGE — in the units the business uses</span></code></pre>
+      </figure>
+
+      <ol class="sequence">
+        <li data-signal="none">
+          <span class="when">The rule</span>
+          <span class="what">Behavioural and specific to this system. "Money is integer cents" is a rule, where "be careful with money" is a mood.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">The altitude</span>
+          <span class="what">One of <code>gate</code>, <code>check</code>, <code>human</code>, or <code>none</code>. Writing it down forces the question "does anything enforce this rule", which is uncomfortable roughly a third of the time.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">The date and link</span>
+          <span class="what">Makes the rule auditable and makes §7 possible. Also tells a reader whether this rule is from a world that still exists.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">The damage</span>
+          <span class="what">In money, customers, or hours. That cost wins the argument in a crunch. People always drop the cost when they are in a hurry to write the rule.</span>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <span class="label">Why "~$40/day" and not "a bug"</span>
+        <p>
+          Six months from now somebody will propose relaxing this rule because it is inconvenient in
+          one place. The weak answer, "it caused a bug," loses that argument. So give the strong one
+          instead: "it cost forty dollars a day for three weeks before anyone noticed." That number
+          also lets you lose the argument on the days when forty dollars a day is genuinely the right
+          price.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section class="rung" id="s-3">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">3</span>
+        <div class="meter" role="img" aria-label="Three scars">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Three scars</span>
+      </div>
+      <div>
+        <h2>Why these three are at three different altitudes</h2>
+        <p class="thesis">
+          The same charter carries three enforcement strengths, and the shape of the failure picks each
+          one, not the strength of the team's feelings.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <div class="tablewrap">
+        <table>
+          <caption>picking the cheapest altitude that holds</caption>
+          <thead>
+            <tr><th>Rule</th><th>Altitude</th><th>Why not lower</th><th>Why not higher</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Money is integer cents</td>
+              <td>gate</td>
+              <td>Reached production once and cost money. Prose already failed here.</td>
+              <td>Nothing higher exists.</td>
+            </tr>
+            <tr>
+              <td>Only paths in the ticket</td>
+              <td>check</td>
+              <td>Happens constantly, and the team ignored prose alone under deadline.</td>
+              <td>Legitimate exceptions exist, so people would override a hard refusal. A gate everyone overrides is worse than a check.</td>
+            </tr>
+            <tr class="total">
+              <td>Stop and ask when the ticket is wrong</td>
+              <td>none</td>
+              <td>Nothing lower than prose.</td>
+              <td>Nothing mechanical can detect it. A gate here would be a lie. §4.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">The rule for choosing</h3>
+      <ul>
+        <li><strong>Start at prose.</strong> Most rules never need to leave. Promotion costs engineering time and adds friction to every future change.</li>
+        <li><strong>Promote on evidence, not on fear.</strong> A rule earns a check after prose fails, and a gate after the failure reaches production. Both are facts you can point at, not predictions.</li>
+        <li><strong>Do not gate what has legitimate exceptions.</strong> A refusal that people override weekly teaches everyone that refusals are negotiable, and it damages the gates that are not.</li>
+      </ul>
+
+      <div class="takeaway">
+        <span class="label">Demotion is a move too</span>
+        <p>
+          A gate whose rule has become second nature can go back down to a check, or out of the
+          charter. Almost nobody demotes a rule, which is why charters only grow. See
+          <a href="/harness/">the demotion section</a> for the version of this argument that applies
+          to harness code.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 ============ -->
+  <section class="rung" id="s-4">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">4</span>
+        <div class="meter" role="img" aria-label="Unenforceable">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The best line</span>
+      </div>
+      <div>
+        <h2>The most valuable rule is the one you cannot enforce</h2>
+        <p class="thesis">
+          "When the ticket and the code disagree about the rule, stop and ask." Yet no gate can detect
+          that disagreement. It stays anyway, because it has prevented the most expensive failures.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        INC-94 is worth telling in full, because it is the failure mode that survives every mechanical
+        control on this page. In it, a ticket asked for discount codes to apply to shipping. But the
+        code had a three-year-old undocumented rule: the system never discounts shipping, because of
+        how the carrier contract settles. The agent implemented the ticket anyway. Every test passed,
+        every gate passed, and review approved it. Then the company spent five weeks under-billing
+        carriers before anyone connected the ticket and the rule.
+      </p>
+      <p>
+        No gate catches that failure. So the change matched the ticket, the tests, and the codebase
+        style. But only a person catches it, by noticing that two sources of truth disagree and asking
+        which one is wrong. That is the whole skill, and the exercises in this catalog exist to build
+        it.
+      </p>
+
+      <div class="callout">
+        <span class="label">Do not delete the rules you cannot enforce</span>
+        <p>
+          A tidy-minded instinct says to cut every rule no gate enforces, because those lines look
+          like decoration. Resist that instinct anyway. The unenforceable lines are where the
+          expensive failures live, because no gate is watching them. So marking them
+          <code>none</code> is honest, and removing them is not.
+        </p>
+      </div>
+
+      <div class="takeaway">
+        <span class="label">What to do instead of enforcing it</span>
+        <p>
+          Train for it. A rule marked <code>none</code> is a standing instruction to the humans. So
+          you install it with <a href="/reverse-review/">reverse-review</a> and
+          <a href="/junior-to-senior/">the workshop</a>, not with a hook. And every charter rule at
+          that altitude should point at how the team practises it.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 ============ -->
+  <section class="rung" id="s-5">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">5</span>
+        <div class="meter" role="img" aria-label="Absent">
+          <i class="on"></i><i></i><i class="on"></i><i></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Absent</span>
+      </div>
+      <div>
+        <h2>Six things left out on purpose</h2>
+        <p class="thesis">
+          The omissions define a charter. So argue the omissions as hard as the inclusions: every line
+          you add dilutes the ones that matter.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <ol class="sequence">
+        <li data-signal="block">
+          <span class="when">Style</span>
+          <span class="what">Line length, quote style, import order. The formatter already fixes all three, the same way every time, for free. So a charter rule here spends attention on a solved problem.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Type-enforced facts</span>
+          <span class="what">"Always return a Result type." If the compiler enforces it, the charter line buys nothing. It also goes stale when the types change.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Generic virtue</span>
+          <span class="what">"Write clean, maintainable, well-documented code." Unfalsifiable, agreed by everyone, and changes no output. The most common filler in the genre.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Things done well already</span>
+          <span class="what">Instructions the model follows at a high rate unprompted. Measure it before adding. If the model is already at 95%, the rule buys the last five points and dilutes everything else.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Architecture essays</span>
+          <span class="what">Three paragraphs on the service topology. Documentation belongs in the repo, and the agent can read it when the task calls for it. A charter is rules, not context.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Anything about tone</span>
+          <span class="what">How the agent should phrase things. Worth having now and then. Still, almost never worth space at the top of a charter whose lower half already gets weak compliance.</span>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <span class="label">Ordering is a real effect, and a reason to stay short</span>
+        <p>
+          The model follows instructions near the top of a long document better than instructions near
+          the bottom. That leaves two responses: order a long charter with care, or keep it short
+          enough that order does not matter. The second holds up better, because the first depends on
+          the current model. Then you would have to re-verify it every time a model changes.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 6 ============ -->
+  <section class="rung" id="s-6">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">6</span>
+        <div class="meter" role="img" aria-label="Budget">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+        </div>
+        <span class="meter-label">40 lines</span>
+      </div>
+      <div>
+        <h2>A fixed budget, because growth is the default</h2>
+        <p class="thesis">
+          Nothing in the ordinary operation of a team ever removes a charter rule. So without a hard
+          constraint the charter only grows, until it stops working on a day nobody can name.
+        </p>
+        <div class="chips">
+          <span class="chip kind-gate"><b>rule</b> adding requires removing</span>
+          <span class="chip kind-config"><b>cap</b> 40 lines of rules</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        The mechanism is one line at the top of the file: <em>adding a rule requires removing or
+        merging one</em>. It is crude and annoying, and nothing else reliably works, because it turns
+        every addition into a comparison. The question stops being "is this rule good". It becomes
+        "is this rule better than the weakest rule in the charter", which is a question with an
+        answer.
+      </p>
+
+      <h3 class="sub">Three ways to make room</h3>
+      <ul>
+        <li><strong>Merge.</strong> Two rules about money handling become one rule about money handling. Often possible, and often clearer.</li>
+        <li><strong>Promote.</strong> Move the rule out of the prose and into a gate, then delete the prose. The constraint gets stronger and the charter gets shorter, which is the best available trade.</li>
+        <li><strong>Delete.</strong> The rule has not fired in a year, see §7.</li>
+      </ul>
+
+      <div class="takeaway">
+        <span class="label">Promotion is the move to reach for first</span>
+        <p>
+          A rule that becomes a check or a gate stops needing to be prose at all. So the agent does not
+          have to remember it, the charter gets a line shorter, and the constraint gets stronger.
+          <a href="/harness/">Promotion to the harness</a> is the same idea worked through five
+          different mount points.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 ============ -->
+  <section class="rung" id="s-7">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">7</span>
+        <div class="meter" role="img" aria-label="Deletion">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Once a year</span>
+      </div>
+      <div>
+        <h2>Deletion day</h2>
+        <p class="thesis">
+          One afternoon a year, with the audit trail open. Then, for each rule, ask when it last did
+          anything, rather than whether it is still a good idea.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        Deletion day is why <a href="/audit-trail/">the trail records passes as well as blocks</a>. So
+        a rule that has never blocked anything is either second nature or dead. Both look identical
+        from the outside until you have the numbers.
+      </p>
+
+      <div class="tablewrap">
+        <table>
+          <caption>the annual review, one row per rule</caption>
+          <thead>
+            <tr><th>Rule</th><th>Fired</th><th>Blocked</th><th>Last block</th><th>Verdict</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>money.integer-cents</td><td class="num">1,204</td><td class="num">31</td><td>6 days ago</td><td>keep · load-bearing</td></tr>
+            <tr><td>payments.no-retry</td><td class="num">890</td><td class="num">4</td><td>3 months ago</td><td>keep · rare and catastrophic</td></tr>
+            <tr><td>scope.allowed-paths</td><td class="num">1,204</td><td class="num">147</td><td>today</td><td>keep · but 147 is a smell, investigate</td></tr>
+            <tr class="flag"><td>test.must-fail-when-reverted</td><td class="num">1,204</td><td class="num">0</td><td>never</td><td>demote to check-only, revisit next year</td></tr>
+            <tr class="total"><td>logging.structured-only</td><td class="num">1,204</td><td class="num">0</td><td>never</td><td>delete · superseded by the linter in March</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        Two judgement calls in that table are worth naming. First, a rule with four blocks in a year
+        stays, because the metric is expected damage, not frequency. So one double-charge event dwarfs
+        a hundred scope warnings. Second, a rule with a hundred and forty-seven blocks is not a success
+        story: something upstream keeps producing changes that violate it. So the rule absorbs a
+        problem instead of solving it.
+      </p>
+
+      <div class="callout">
+        <span class="label">The deletion has to be someone's job</span>
+        <p>
+          Additions happen on their own, because adding a rule is how a team shows the incident
+          mattered. But deletion has no such motivation behind it, so it never happens on its own. So
+          put a name and a date on it, or accept that the charter grows forever.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 ============ -->
+  <section class="rung" id="s-8">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">8</span>
+        <div class="meter" role="img" aria-label="Start">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Day one</span>
+      </div>
+      <div>
+        <h2>Writing your first one: start empty</h2>
+        <p class="thesis">
+          Nothing but the header that says how the file works.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>CHARTER.md, day one</span><span class="tag pass">the whole file</span></figcaption>
+<pre><code><span class="c-dim"># Charter</span>
+<span class="c-dim">#</span>
+<span class="c-dim"># Every rule names the incident that caused it. No incident, no rule.</span>
+<span class="c-dim"># Adding one requires removing or merging one. Reviewed each January.</span>
+<span class="c-dim">#</span>
+<span class="c-dim"># Format:</span>
+<span class="c-dim">#   the rule, in behavioural terms</span>
+<span class="c-dim">#     altitude: gate | check | human | none</span>
+<span class="c-dim">#     date · link · what it cost</span>
+
+<span class="c-dim">(no rules yet)</span></code></pre>
+      </figure>
+
+      <p>
+        It will not stay empty for long, and every line that arrives will have earned its place. Two
+        exceptions are reasonable on day one. One is a comprehension bar, because that rule is a
+        policy decision rather than a lesson. The other is anything you carry over from a previous
+        team, with the original incident still attached.
+      </p>
+
+      <div class="takeaway">
+        <span class="label">Where to start with an existing charter</span>
+        <p>
+          Do not rewrite it. Instead, go through it once and put a date and a cause on every line you
+          can. The lines where you cannot are your answer. Some are load-bearing and undocumented, and
+          the rest are the ones to delete first. That exercise takes an hour, and it is often the most
+          informative hour anyone has spent on the charter.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>Anatomy of a Charter</strong>, a reference. CC BY 4.0.
+      <strong>Ian Johnson</strong>, <em>Harness Engineering</em>.</div>
+    <div>Pairs with · <a href="/harness/">Promotion to the Harness</a> (altitudes) ·
+      <a href="/guardrails/">Five Guardrails</a> ·
+      <a href="/audit-trail/">The Audit Trail</a> (the deletion evidence) ·
+      <a href="/eval-loop/">The Eval Loop</a> (does the edit help)</div>
+    <div>The unenforceable rules are trained, not gated ·
+      <a href="/reverse-review/">Reverse-review</a> ·
+      <a href="/comprehension-standard/">The Comprehension Standard</a></div>
+    <div>Colour encodes annotation:
+      <span style="color:var(--brick)">the incident</span> ·
+      <span style="color:var(--gold-ink)">the altitude</span> ·
+      <span style="color:var(--forest)">the expiry</span>.</div>
+  </footer>
+
+</div>

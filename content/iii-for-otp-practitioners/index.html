@@ -1,0 +1,673 @@
+---
+title: "Actors and Supervision for Agents"
+seo_title: "Actors and Supervision for Agents · Harness Engineering · Ian Johnson"
+description: "OTP built twice , as iii configuration and from scratch. Half of it ports as pure config, half dissolves, and the part you actually lose is the mailbox. By Ian Johnson."
+social_title: "Actors and Supervision for Agents"
+social_description: "A GenServer with no source file, and a supervisor that works perfectly while the work never finishes."
+twitter_description: "Half of OTP does not port. It dissolves. Built twice to find out which half."
+og_type: "article"
+author: "Ian Johnson"
+voice_register: "informational"
+voice_english: "ste"
+fonts: "mono"
+styles:
+  - "letterpress/core-diagrams.css"
+  - "letterpress/links.css"
+  - "letterpress/iii-links.css"
+---
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <a class="backlink" href="/resources">← Resources</a>
+      <span class="sep">/</span>
+      <span>Harness Engineering</span>
+      <span class="sep">/</span>
+      <span>One workflow, three architectures</span>
+      <span class="sep">/</span>
+      <span>1 of 3 · Actors &amp; supervision</span>
+    </div>
+    <h1>Half of OTP does not port. It <em>dissolves</em>.</h1>
+    <p class="standfirst">
+      If you have written Elixir, you carry a supervision tree in your head. Processes hold state,
+      die, and get restarted. But a durable-queue system models the same territory differently.
+      There, state outlives the thing computing it, so failure belongs to a message and not to a
+      process. Most of OTP survives that translation as pure configuration. The parts that do not
+      are more interesting, because they answered a question the other architecture never asks.
+    </p>
+    <p class="byline">
+      <span class="by">Words by</span>
+      <span class="name">Ian Johnson</span>
+      <span class="role">author of <em>Harness Engineering</em> · tacoda.dev</span>
+    </p>
+
+    <div class="provenance">
+      companion repo · <a href="https://github.com/tacoda/iii-otp"><code>github.com/tacoda/iii-otp</code></a><br>
+      built twice · once as <a href="https://iii.dev">iii</a> configuration, once from scratch in stdlib Python<br>
+      the workload · the same incident analysis all three repos run : extract claims, propose an explanation, score it, accept<br>
+      verification · every iii command shown was executed against a live engine (0.22.0) before it was written down<br>
+      tests · <code>10 passed</code>, offline and deterministic
+    </div>
+
+    <dl class="signals">
+      <div class="signal">
+        <span class="swatch warn"></span>
+        <div>
+          <dt>Ports as config</dt>
+          <dd>The OTP concept has a direct iii equivalent, reachable with a YAML entry or a trigger binding.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch pass"></span>
+        <div>
+          <dt>Dissolves</dt>
+          <dd>The concept has no referent here. No feature is missing, because the problem it solved does not arise.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch block"></span>
+        <div>
+          <dt>Genuine gap</dt>
+          <dd>OTP gives you something real that this architecture does not, and no configuration closes it.</dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+    <details class="toc">
+    <summary>Contents <span class="toc-meta">7 sections</span></summary>
+    <nav aria-label="Contents">
+      <ol>
+        <li><a href="#rung-0"><span class="n">0</span> Two lenses</a></li>
+        <li><a href="#rung-1"><span class="n">1</span> On iii</a></li>
+        <li><a href="#rung-2"><span class="n">2</span> The translation</a></li>
+        <li><a href="#rung-3"><span class="n">3</span> From scratch</a></li>
+        <li><a href="#rung-4"><span class="n">4</span> What dissolves</a></li>
+        <li><a href="#rung-5"><span class="n">5</span> What doesn't</a></li>
+        <li><a href="#takeaway"><span class="n">6</span> Takeaway</a></li>
+      </ol>
+    </nav>
+  </details>
+
+  <!-- ============ RUNG 0 ============ -->
+  <section class="rung" id="rung-0">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">0</span>
+        <div class="meter" role="img" aria-label="Two lenses">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Two lenses</span>
+      </div>
+      <div>
+        <h2>Who owns this state, versus what happened to it</h2>
+        <p class="thesis">
+          Actors and durable queues are two answers to the same question. They diverge on one
+          decision, and everything else follows from it.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        The actor model puts state inside a process. The process is the unit of identity, the unit
+        of concurrency, and the unit of failure, all at once. That bundling is what makes OTP
+        elegant: because the three coincide, one mechanism, supervision, handles all three.
+      </p>
+      <p>
+        A durable-queue system unbundles them: identity is a key, concurrency is a queue lane, and
+        failure is a message delivery. Because they no longer coincide, no single mechanism covers
+        all three. But each one gets a mechanism better suited to it than a supervision tree was.
+      </p>
+
+      <div class="tablewrap">
+        <table>
+          <caption>the same system, asked two different questions</caption>
+          <thead>
+            <tr><th>&nbsp;</th><th>Actor lens</th><th>Durable-queue lens</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Primary question</td><td>Who owns this state and who restarts it?</td><td>What happened, and can I replay it?</td></tr>
+            <tr><td>Identity</td><td>A pid, ephemeral</td><td>A key, permanent</td></tr>
+            <tr><td>State lives</td><td>In RAM, inside the process</td><td>In a store, outside anything</td></tr>
+            <tr><td>Unit of failure</td><td>The process</td><td>The message</td></tr>
+            <tr><td>Recovery</td><td>Restart and rebuild</td><td>Retry; the state never left</td></tr>
+            <tr><td>Ordering</td><td><strong>Guaranteed between two processes</strong></td><td>Best effort; breaks under retry</td></tr>
+            <tr><td>Delivery</td><td>At-most-once, never duplicated</td><td>At-least-once; be idempotent</td></tr>
+            <tr><td>Back-pressure</td><td>None (mailboxes grow until the node dies)</td><td><strong>Queue depth, concurrency caps, DLQ</strong></td></tr>
+            <tr class="flag"><td>Audit trail</td><td>Whatever you logged</td><td>The log <em>is</em> the system</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <span class="label">Read the last three rows together</span>
+        <p>
+          This is not a scoreboard where one column wins. BEAM gives you ordering and exactly-once
+          local delivery, and those are real guarantees you will miss. The queue gives you
+          back-pressure and durable history, and OTP practitioners have hand-rolled both more than
+          once. So the trade is legible, and that is the most you can ask of an architectural choice.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 1 ============ -->
+  <section class="rung" id="rung-1">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">1</span>
+        <div class="meter" role="img" aria-label="Step 1 of 6">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">On iii</span>
+      </div>
+      <div>
+        <h2>Three declarations, no source file</h2>
+        <p class="thesis">
+          Building a GenServer this way raises no eyebrows. The callback module does: the thing you would assume has to be code turns out to be data.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        Start with the mailbox: a named FIFO queue whose <code>message_group_field</code> is the
+        actor id. Messages that share a group value run in order, and different groups run
+        concurrently. That one field is the difference between a mailbox and a work pool.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>the mailbox</span><span class="tag warn">ports as config</span></figcaption>
+<pre><code>iii trigger queue::define queue=otp-genserver config='{
+  <span class="c-warn">"type": "fifo"</span>,
+  <span class="c-warn">"message_group_field": "actor_id"</span>,
+  "concurrency": 10,
+  "max_retries": 3,
+  "backoff_ms": 1000
+}'
+
+<span class="c-dim">{ "changed": true, "queue": "otp-genserver" }</span></code></pre>
+      </figure>
+
+      <p>
+        Now the callback. <code>state::update</code> takes an ordered list of atomic operations and
+        applies them to a <code>(scope, key)</code>. It returns both the old value and the new one.
+        That pair is <code>handle_call/3</code>: a state transition and a reply, written as data
+        rather than as a function body.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>GenServer.cast/2</span><span class="tag block">durable · serialized · retried</span></figcaption>
+<pre><code>iii trigger engine::queue::enqueue \
+  queue=otp-genserver function_id=state::update \
+  messageReceiptId=msg-001 \
+  data='{ <span class="c-warn">"actor_id": "c1"</span>,
+          "scope": "otp:counter", "key": "c1",
+          "ops": [{"type":"increment","path":"n","by":100}] }'
+
+<span class="c-dim">$ iii trigger state::get scope=otp:counter key=c1
+{ "n": 106 }</span></code></pre>
+      </figure>
+
+      <p>
+        That one command is a durable, per-actor-serialized, retry-backed, idempotency-keyed
+        message send into a persistent state machine. Still, no source file appears anywhere in it.
+        The supervisor is a <code>worker-compose.yaml</code> dependency graph, monitors are trigger
+        bindings, and restart intensity is <code>max_retries</code> plus a dead-letter queue.
+      </p>
+
+      <div class="callout">
+        <span class="label">Three functions that are in no README</span>
+        <p>
+          <code>state::compare-and-set</code> exists and works, returning
+          <code>{"swapped": false, "current": …}</code> on conflict. The correction matters, because
+          the <code>workflow</code> worker's own documentation states there is no CAS. It tells you
+          to file an engine feature request instead. That guidance is out of date as of state 0.22.2.
+          <code>state::barrier</code> (a fan-in condition for trigger bindings) and
+          <code>state::claim-namespace</code> (singleton election over a function prefix) are
+          likewise undocumented. Enumerate <code>engine::functions::list</code> before believing any
+          prose about what is missing, including this page.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 2 ============ -->
+  <section class="rung" id="rung-2">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">2</span>
+        <div class="meter" role="img" aria-label="Step 2 of 6">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The translation</span>
+      </div>
+      <div>
+        <h2>The whole mapping, with the honest column</h2>
+        <p class="thesis">
+          Most rows are unremarkable, so focus on the last six.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <div class="tablewrap">
+        <table>
+          <caption>OTP to iii, and what the translation costs</caption>
+          <thead>
+            <tr><th>OTP</th><th>iii</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>GenServer process</td><td><code>(scope, key)</code> in <code>state</code></td><td>config</td></tr>
+            <tr><td>Process state</td><td>The value at that key</td><td>config</td></tr>
+            <tr><td><code>handle_cast</code></td><td><code>state::update</code> op-list</td><td>config</td></tr>
+            <tr><td><code>handle_call</code> reply</td><td><code>{old_value, new_value}</code></td><td>config</td></tr>
+            <tr><td>Mailbox</td><td>FIFO queue, <code>message_group_field</code></td><td>config</td></tr>
+            <tr><td><code>GenServer.cast</code></td><td><code>engine::queue::enqueue</code></td><td>config</td></tr>
+            <tr><td><code>call</code> timeout</td><td><code>timeout_ms</code>, default 30 min</td><td>config</td></tr>
+            <tr><td>Optimistic concurrency</td><td><code>state::compare-and-set</code></td><td>config</td></tr>
+            <tr><td>Supervisor tree</td><td><code>worker-compose.yaml</code> <code>depends_on</code></td><td>config</td></tr>
+            <tr><td><code>init/1</code> → <code>{:ok, _}</code></td><td>Readiness = registration on the engine</td><td>config</td></tr>
+            <tr><td><code>rest_for_one</code></td><td>Cascading stop, reverse dependency order</td><td>config</td></tr>
+            <tr><td><code>max_restarts</code></td><td><code>max_retries</code> + backoff → DLQ</td><td>config</td></tr>
+            <tr><td><code>send_interval</code></td><td><code>cron</code> binding</td><td>config</td></tr>
+            <tr><td><code>monitor</code></td><td><code>state</code> trigger on the scope</td><td>config</td></tr>
+            <tr><td><code>pg</code> groups</td><td><code>pubsub</code> topics</td><td>config</td></tr>
+            <tr><td>ETS</td><td><code>state</code> scopes</td><td>config</td></tr>
+            <tr><td><code>which_children</code></td><td><code>state::list_keys</code></td><td>config</td></tr>
+            <tr><td>Barrier / join</td><td><code>state::barrier</code> as a condition</td><td>config</td></tr>
+            <tr><td>Hot code upgrade</td><td>Callbacks are config; config hot-reloads</td><td><strong>free</strong></td></tr>
+            <tr class="flag"><td>Restarting a crashed actor</td><td>—</td><td><strong>dissolves</strong></td></tr>
+            <tr class="flag"><td>Restart intensity windows</td><td>—</td><td><strong>dissolves</strong></td></tr>
+            <tr class="flag"><td>Process registry (name → pid)</td><td>—</td><td><strong>dissolves</strong></td></tr>
+            <tr class="flag"><td>Links / EXIT propagation</td><td>—</td><td><strong>dissolves</strong></td></tr>
+            <tr class="flag"><td>Mailbox ordering under retry</td><td>—</td><td><strong>gap</strong></td></tr>
+            <tr class="flag"><td>Delayed / one-shot send</td><td>—</td><td><strong>gap</strong></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        OTP is famous for making hot code upgrade possible and notorious for making it painful:
+        <code>code_change/3</code>, appups, relups. Here the callback is a list of operations in a
+        config entry, and config hot-reloads, which is the capability the table marks
+        <em>free</em>. You get it by accident, because you gave up expressing the callback as code.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 3 ============ -->
+  <section class="rung" id="rung-3">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">3</span>
+        <div class="meter" role="img" aria-label="Step 3 of 6">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        </div>
+        <span class="meter-label">From scratch</span>
+      </div>
+      <div>
+        <h2>The supervisor works perfectly and the work never finishes</h2>
+        <p class="thesis">
+          Writing OTP by hand makes the "dissolves" column legible. It also surfaces the one
+          property the translation genuinely costs you.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        The from-scratch half is three classes: a <code>Mailbox</code> (strict FIFO), a
+        <code>GenServer</code> (state plus a serialized loop), and a <code>Supervisor</code>. That
+        supervisor carries <code>one_for_one</code>, <code>rest_for_one</code>, and a real
+        restart-intensity window. Restart intensity is about fifteen lines, and it is the thing
+        everyone forgets. Without that window, a crash loop looks the same as a busy system.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>scratch/otp.py</span><span class="tag pass">why "restart" dissolves on iii</span></figcaption>
+<pre><code>def restart(self) -&gt; None:
+    self.state = self._init()   <span class="c-pass"># state is gone; this is the cost</span>
+    self.mailbox = Mailbox()    <span class="c-block"># so is anything still queued</span>
+    self.starts += 1</code></pre>
+      </figure>
+
+      <p>
+        Once you have written <em>that</em> line, the mapping table stops being a claim and starts
+        being obvious. On iii there is no such line to write, because the state was never in the
+        process. So nothing needs rebuilding.
+      </p>
+
+      <p>
+        The demo runs the shared workflow with one injected provider failure, and the supervisor
+        does its job:
+      </p>
+
+      <figure class="code">
+        <figcaption><span>one transient model failure</span><span class="tag block">everything healthy, nothing delivered</span></figcaption>
+<pre><code>supervisor log:
+  <span class="c-warn">score crashed: provider error</span>
+  score restarted (start #2)
+  accept restarted (start #2)          <span class="c-dim">← rest_for_one cascade</span>
+
+final state per child:
+  extract   starts=1  {"claims": [...]}
+  propose   starts=1  {"hypothesis": "..."}
+  score     starts=2  {}
+  accept    starts=2  <span class="c-block">{"accepted": null}</span>          <span class="c-block">← the work never completed</span></code></pre>
+      </figure>
+
+      <p>
+        Every process is healthy, and the cascade was correct. Still, the run produced nothing,
+        because the restart cleared the mailbox for <code>score</code>. That mailbox held the
+        message that caused the crash, so <strong>the restart restored the process and discarded
+        the message</strong>.
+      </p>
+
+      <div class="callout">
+        <span class="label">This behavior is OTP, not a bug</span>
+        <p>
+          In BEAM the answer is that the sender retries. That sender is usually another supervised
+          process a microsecond away, so nobody notices the cost. With an agentic stage, the sender
+          is a model call you already paid for. Then losing the in-flight message costs a few cents
+          and several seconds to replay. So move the unit of failure off the process and onto the
+          message. That move is the strongest practical argument for the durable-queue translation.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 4 ============ -->
+  <section class="rung" id="rung-4">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">4</span>
+        <div class="meter" role="img" aria-label="Step 4 of 6">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+        </div>
+        <span class="meter-label">What dissolves</span>
+      </div>
+      <div>
+        <h2>Four features that were answers to one question</h2>
+        <p class="thesis">
+          OTP's machinery cascades from a single fact. Remove the fact and the cascade has nothing
+          to hold onto.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        <strong>State lives in volatile memory inside something that can
+        die.</strong> Supervision exists to restart that thing, and restart intensity exists to
+        stop supervision from looping forever. Links exist to stop collaborators from acting on
+        state that died with its owner. The registry exists for one more reason: pids are ephemeral
+        and unroutable.
+      </p>
+
+      <figure class="code diagram">
+        <figcaption><span>the cascade, and where it stops</span><span class="tag pass">dissolves</span></figcaption>
+<pre class="mermaid">
+flowchart LR
+  ram["state in volatile RAM"] --> die["process can die with state"]
+  ram --> pid["pid is ephemeral"]
+  die --> sup["supervision to restart it"]
+  sup --> intensity["restart intensity to bound the loop"]
+  die --> links["links so peers don't read stale state"]
+  pid --> registry["registry for stable names"]
+  durable["state in a durable store"] --> subject["nothing above has a subject"]
+  class sup,intensity,links,registry pass
+  class durable,subject dim
+</pre>
+      </figure>
+
+      <ul>
+        <li>
+          <strong>Restart.</strong> No process owns the state, so there is nothing to restart: the
+          state is already there. The unit of failure moved to the message, and retries already
+          handle message failure.
+        </li>
+        <li>
+          <strong>Restart intensity.</strong> Three retries with exponential backoff, then
+          dead-letter. The dead-letter queue does the same job better: it keeps the poison message
+          and lets you inspect it. Redrive it with <code>iii::queue::redrive</code> once you fix the cause.
+          OTP escalates instead and loses the message.
+        </li>
+        <li>
+          <strong>Registry.</strong> A registry maps a stable name onto an unstable pid. Here the
+          address <em>is</em> the name. <code>(scope, key)</code> never goes stale.
+        </li>
+        <li>
+          <strong>Links and EXIT.</strong> Links protect collaborators from acting on state that
+          died. But no stale memory exists here to protect against. What survives is cascade for
+          genuine <em>data</em> dependencies, which the compose daemon already does.
+        </li>
+      </ul>
+
+      <div class="callout">
+        <span class="label">Change the question instead</span>
+        <p>
+          It is tempting to score this as "iii is missing supervision," but that reading is
+          backwards. Supervision is a solution, not a requirement, and solutions stop looking
+          necessary once you change the problem. So ask what a substrate does with state, and what
+          follows from that answer.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 5 ============ -->
+  <section class="rung" id="rung-5">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">5</span>
+        <div class="meter" role="img" aria-label="Step 5 of 6">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">What doesn't</span>
+      </div>
+      <div>
+        <h2>Two things you will actually miss</h2>
+        <p class="thesis">
+          One is inherent to the architecture. The other is a missing feature wearing an
+          actor-model costume.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        <strong>Ordering under retry.</strong> A BEAM mailbox keeps order: two messages sent from A
+        to B arrive in send order, always. The queue worker documents its own divergence: a failed
+        FIFO message goes back on the queue via <code>nack</code>. That nack keeps the poller
+        running, so a message enqueued <em>after</em> the failure can arrive before the retried one.
+      </p>
+
+      <figure class="code diagram">
+        <figcaption><span>the reordering window</span><span class="tag block">genuine gap</span></figcaption>
+<pre class="mermaid">
+sequenceDiagram
+  participant P as producer
+  participant Q as queue
+  participant W as worker
+  P->>Q: enqueue A
+  Q->>W: deliver A
+  W--xW: A fails
+  W->>Q: nack, backoff 1000ms
+  P->>Q: enqueue B
+  Q->>W: deliver B
+  Note over W: B lands first
+  Q-->>Q: retry A
+  Q->>W: deliver A
+  Note over P,W: BEAM: A then B, always.
+  Note over P,W: queue: A then B, unless A stumbles.
+</pre>
+      </figure>
+
+      <p>
+        No configuration closes that gap. Handlers have to be order-independent, or carry sequence
+        numbers and park what arrives early. If your domain has genuine causal chains, that
+        constraint shapes your design, and it is also the strongest argument for staying on BEAM.
+      </p>
+
+      <p>
+        <strong>Delayed delivery.</strong> iii has no <code>Process.send_after</code>. The queue
+        accepts <code>delaySeconds</code> and <code>visibilityTimeout</code> "for parity" and
+        ignores both. But <code>send_after</code> does four jobs, and three of them already have
+        cover. Call timeouts go to <code>timeout_ms</code>, periodic work goes to
+        <code>cron</code>, and the queue handles retry backoff natively. That leaves business-time
+        scheduling: a scheduling feature, not a hole in the actor model.
+      </p>
+
+      <div class="callout">
+        <span class="label">One landmine that is neither</span>
+        <p>
+          Grouped FIFO only applies to <em>named</em> queues created through
+          <code>queue::define</code>. A plain <code>durable:subscriber</code> binding stays globally
+          serial: one actor at a time across the entire system. Same code, same config file,
+          silently 1x instead of 10x. Assert your engine version at boot, the way the harness worker
+          does. That worker refuses to start unless it can ensure its queue.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ TAKEAWAY ============ -->
+  <section class="rung" id="takeaway">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">6</span>
+        <div class="meter" role="img" aria-label="Takeaway">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Takeaway</span>
+      </div>
+      <div>
+        <h2>Pseudo-OTP is the point, not the consolation prize</h2>
+        <p class="thesis">
+          You can build most of OTP out of queue definitions and state operations. You should
+          probably build less of it than you can.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <div class="takeaway">
+        <p>
+          <strong>The translation is real but partial, and the partiality is informative.</strong>
+          A GenServer falls out of three declarations, and a supervision tree falls out of a
+          <code>depends_on</code> graph. Then monitors, timers, process groups, ETS and barriers are
+          all trigger bindings or state scopes. But restart, restart intensity, the registry and
+          links have no referent at all. That leaves ordering under retry and delayed delivery, the
+          two places you give something up.
+        </p>
+        <p>
+          <strong>The mailbox is what you lose.</strong> Going in, the interesting gap looked like
+          supervision, and supervision dissolves. What you actually lose is strict FIFO between two
+          endpoints. The durable-queue translation cannot give it back, because its own retry
+          mechanism breaks the order.
+        </p>
+        <p>
+          <strong>Then ask whether actors were the right lens at all.</strong> Supervision assumes
+          failure is crash-stop and detectable. But a confident wrong answer exits zero and returns
+          a well-formed payload. Nothing in the from-scratch implementation would notice it, and
+          nothing in the iii translation would either. OTP offers superb machinery for the failure
+          mode agents mostly do not have.
+        </p>
+      </div>
+
+      <p>
+        That last point is why this is a series rather than an essay. The same incident-analysis
+        workflow runs over a <a href="/iii-blackboard/">blackboard</a>, where control is
+        opportunistic and partial results are a legitimate outcome. It also runs over an
+        <a href="/iii-event-sourcing/">event log</a>, where history is the system and replay is the
+        debugging surface. Both answer pressures that agent systems really do have. Read them next.
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>Actors and Supervision for Agents</strong>, a GenServer with no source file.
+      <strong>Ian Johnson</strong>, <em>Harness Engineering</em>.</div>
+    <div>Companion repo ·
+      <a href="https://github.com/tacoda/iii-otp"><code>github.com/tacoda/iii-otp</code></a></div>
+    <div>One workflow, three architectures ·
+      <strong>Actors &amp; supervision</strong> ·
+      <a href="/iii-blackboard/">Blackboard</a> ·
+      <a href="/iii-event-sourcing/">Event sourcing</a></div>
+    <div>Colour encodes the verdict:
+      <span style="color:var(--gold-ink)">ports as config</span> ·
+      <span style="color:var(--forest)">dissolves</span> ·
+      <span style="color:var(--brick)">genuine gap</span>.</div>
+  </footer>
+
+</div>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+  const nodes = [...document.querySelectorAll("pre.mermaid")];
+  const source = new Map(nodes.map(el => [el, el.textContent]));
+  const token = name => getComputedStyle(document.documentElement)
+    .getPropertyValue(name).trim();
+
+  /* The palette is read from the page's own tokens, so one definition serves
+     light and dark, prefers-color-scheme and the explicit toggle. Every
+     background stays transparent so the paper shows through. */
+  const themeVariables = () => ({
+    background: "transparent",
+    mainBkg: token("--surface-2"),
+    primaryColor: token("--surface-2"),
+    primaryTextColor: token("--ink"),
+    primaryBorderColor: token("--rule"),
+    nodeBorder: token("--rule"),
+    lineColor: token("--ink-3"),
+    textColor: token("--ink-2"),
+    clusterBkg: "transparent",
+    clusterBorder: token("--rule"),
+    edgeLabelBackground: token("--ground"),
+    /* sequence notes default to mermaid's lemon, which is a second palette */
+    noteBkgColor: token("--surface-2"),
+    noteTextColor: token("--ink"),
+    noteBorderColor: token("--rule"),
+    fontFamily: token("--mono"),
+    fontSize: "13px"
+  });
+
+  /* Same four signal colours the prose uses: brick blocks, gold warns,
+     forest passes, and dim is structure rather than a step. */
+  const signals = () => [
+    `classDef block fill:${token("--brick-wash")},stroke:${token("--brick")},color:${token("--ink")}`,
+    `classDef warn fill:${token("--gold-wash")},stroke:${token("--gold")},color:${token("--ink")}`,
+    `classDef pass fill:${token("--forest-wash")},stroke:${token("--forest")},color:${token("--ink")}`,
+    `classDef dim fill:transparent,stroke:${token("--rule")},color:${token("--ink-3")}`
+  ].join("\n");
+
+  async function render() {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: "base",
+      themeVariables: themeVariables(),
+      flowchart: { htmlLabels: false, curve: "linear", rankSpacing: 38,
+                   nodeSpacing: 28, padding: 8, useMaxWidth: true,
+                   wrappingWidth: 240 },
+      sequence: { useMaxWidth: true, mirrorActors: false }
+    });
+    for (const el of nodes) {
+      el.removeAttribute("data-processed");
+      /* classDef is flowchart grammar; a sequenceDiagram fails to parse with
+         the signal block appended, so it renders without one. */
+      const src = source.get(el);
+      el.textContent = /^\s*(flowchart|graph)\b/m.test(src)
+        ? `${src}\n${signals()}` : src;
+    }
+    await mermaid.run({ nodes });
+  }
+
+  render();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+  new MutationObserver(render).observe(document.documentElement,
+    { attributes: true, attributeFilter: ["data-theme"] });
+</script>

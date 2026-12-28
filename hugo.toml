@@ -1,0 +1,11 @@
+baseURL = "https://www.tacoda.dev/"
+title = "Ian Johnson, AI Engineering"
+theme = "tacoda-hugo-theme"
+disableKinds = ["taxonomy", "term", "RSS", "sitemap", "robotsTXT"]
+disableHugoGeneratorInject = true
+
+[params]
+  site_name = "tacoda.dev"
+
+[security]
+  allowContent = ['^text/html$']

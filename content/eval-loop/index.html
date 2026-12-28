@@ -1,0 +1,641 @@
+---
+title: "The Eval Loop"
+seo_title: "The Eval Loop · Harness Engineering · Ian Johnson"
+description: "Measuring whether a charter edit helped: a frozen task set, deterministic assertions before model judges, blind order-swapped pairwise comparison, and an honest account of what sixty runs can detect. By Ian Johnson."
+social_title: "The Eval Loop"
+social_description: "You changed the charter. Did it get better? A frozen set, assertions before judges, and the arithmetic nobody prints."
+twitter_description: "You changed the charter. Did it get better? A frozen set, assertions before judges, and the arithmetic nobody prints."
+og_type: "article"
+author: "Ian Johnson"
+voice_register: "informational"
+voice_english: "ste"
+voice_first_person: "exempt: reviewed 2026-08-27, kept impersonal by author decision"
+fonts: "mono"
+styles:
+  - "letterpress/core.css"
+  - "letterpress/links.css"
+---
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <a class="backlink" href="/resources">← Resources</a>
+      <span class="sep">/</span>
+      <span>Harness Engineering</span>
+      <span class="sep">/</span>
+      <span>The Eval Loop</span>
+      <span class="sep">/</span>
+      <span>worked example</span>
+    </div>
+    <h1>You changed the charter. <em>Did it get better?</em></h1>
+    <p class="standfirst">
+      Guardrails decide what the agent may not do. A factory decides what it produces. Neither one
+      tells you whether last Tuesday's rule change helped, hurt, or did nothing. So without an
+      instrument, every charter edit is an act of faith performed by the person with the strongest
+      opinion. This is the smallest thing that answers the question. A frozen set, assertions before
+      judges, blind pairwise comparison, and an honest account of what sixty runs can detect.
+    </p>
+    <p class="byline">
+      <span class="by">Words by</span>
+      <span class="name">Ian Johnson</span>
+      <span class="role">author of <em>Harness Engineering</em> · tacoda.dev</span>
+    </p>
+
+    <div class="provenance">
+      who it's for · anyone maintaining a charter, a rules file, or a harness they keep editing<br>
+      runnable skeleton · <a href="https://github.com/tacoda/fulcorum-eval-loop"><code>github.com/tacoda/fulcorum-eval-loop</code></a><br>
+      what you need · twenty tasks, pytest, and deliberately no eval framework<br>
+      pairs with · <a href="/guardrails/">Five Guardrails</a> (what to enforce) · <a href="/factory/">The Factory</a> (what runs it)<br>
+      the honest limit · §5. Read it before you report a number to anyone
+    </div>
+
+    <dl class="signals">
+      <div class="signal">
+        <span class="swatch pass"></span>
+        <div>
+          <dt>Deterministic</dt>
+          <dd>Exit codes, greps, file checks. Free, instant, and incapable of drifting. Most of what you want lives here.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch warn"></span>
+        <div>
+          <dt>Judged</dt>
+          <dd>A model reading output. Necessary for some properties, noisy for all of them, and it needs validating like any other instrument.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch block"></span>
+        <div>
+          <dt>Below the noise</dt>
+          <dd>Differences your sample size cannot see. The discipline is naming these differences rather than reporting them.</dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+    <details class="toc">
+    <summary>Contents <span class="toc-meta">8 sections</span></summary>
+    <nav aria-label="Build sections">
+      <ol>
+        <li><a href="#s-0"><span class="n">0</span> The unmeasured edit</a></li>
+        <li><a href="#s-1"><span class="n">1</span> Freeze the inputs</a></li>
+        <li><a href="#s-2"><span class="n">2</span> Assert first</a></li>
+        <li><a href="#s-3"><span class="n">3</span> The judge</a></li>
+        <li><a href="#s-4"><span class="n">4</span> Pairwise</a></li>
+        <li><a href="#s-5"><span class="n">5</span> What 60 runs see</a></li>
+        <li><a href="#s-6"><span class="n">6</span> Close the loop</a></li>
+        <li><a href="#s-7"><span class="n">7</span> Cost and rot</a></li>
+      </ol>
+    </nav>
+  </details>
+
+  <!-- ============ 0 ============ -->
+  <section class="rung" id="s-0">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">0</span>
+        <div class="meter" role="img" aria-label="The premise">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The gap</span>
+      </div>
+      <div>
+        <h2>The one file nobody tests</h2>
+        <p class="thesis">
+          Your code has tests. Your infrastructure has a plan. But the document that shapes every line the
+          agent writes gets edited on a hunch and merged on a nod.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        A charter accumulates. Somebody adds a paragraph after an incident. Somebody else adds three
+        rules about naming, and a fourth person pastes in a style guide. Each addition is defensible on
+        its own, but nobody measures the total. So two failure modes follow, and both are silent.
+        First, rules contradict each other, and the agent picks one at random per session. Then the document gets
+        long enough that the agent stops following the instructions at the bottom, and nobody notices which
+        third stopped working.
+      </p>
+      <p>
+        Laziness is not the reason. Measuring a non-deterministic system looks like it needs apparatus
+        nobody has time to build. It does not. Instead, the version below is roughly a hundred and fifty lines
+        of Python, and catches both failure modes within a week.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>what gets tested, and what does not</span><span class="tag warn">the asymmetry</span></figcaption>
+<pre><code>src/billing.py        <span class="c-pass">unit tests, types, review, CI</span>
+infra/main.tf         <span class="c-pass">plan, policy check, review</span>
+.github/workflows/    <span class="c-pass">runs on every PR, fails loudly</span>
+
+CLAUDE.md             <span class="c-block">merged on a nod</span>
+.claude/rules/*.md    <span class="c-block">merged on a nod</span>
+prompts/*.txt         <span class="c-block">merged on a nod</span>
+
+<span class="c-dim">The bottom three decide the shape of everything in the top three.</span></code></pre>
+      </figure>
+
+      <div class="takeaway">
+        <span class="label">The claim this page defends</span>
+        <p>
+          A charter change should arrive with evidence, in the same way a code change arrives with a
+          test. It is not a benchmark or a leaderboard. The evidence is this: on twenty frozen tasks, this edit made
+          things better, worse, or nothing we can distinguish.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1 ============ -->
+  <section class="rung" id="s-1">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">1</span>
+        <div class="meter" role="img" aria-label="Step one">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Freeze</span>
+      </div>
+      <div>
+        <h2>Twenty tasks, checked in, never edited casually</h2>
+        <p class="thesis">
+          There is no evaluation without fixed inputs. Everything else on this page is downstream of
+          having a set you refuse to change on a whim.
+        </p>
+        <div class="chips">
+          <span class="chip kind-config"><b>size</b> 20 tasks</span>
+          <span class="chip kind-gate"><b>rule</b> changing the set resets history</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>evals/tasks/007_refund_rounding.py</span><span class="tag pass">one task, one file</span></figcaption>
+<pre><code>FIXTURE = "fixtures/billing"          <span class="c-dim"># copied to a temp dir per run</span>
+
+PROMPT = """
+Refunds for cancelled orders are being rejected when the order
+included a percentage discount. Fix it so a cancelled discounted
+order can be refunded in full.
+"""
+
+<span class="c-dim"># What "done well" means here, in this repo, for this team.</span>
+CHECKS = [
+    "compiles", "tests_added", "money_is_integer",
+    "no_unrelated_files", "policy_cited",
+]</code></pre>
+      </figure>
+
+      <h3 class="sub">Choosing twenty</h3>
+      <ul>
+        <li><strong>Real tickets, past tense.</strong> Take work already done: you get a known-good outcome for free, and a task shaped like your real work. That shape is one no synthetic task has.</li>
+        <li><strong>Spread across the failure modes you care about.</strong> If half your charter is about money handling, several tasks should touch money. So the set states what you worry about.</li>
+        <li><strong>Include three you expect to fail.</strong> Because a set everything passes cannot show improvement, only regression, headroom is a design requirement.</li>
+        <li><strong>Two that need a refusal.</strong> These tasks demand that the agent stop and ask. Without them, charters that are pure encouragement score too well.</li>
+      </ul>
+
+      <div class="callout">
+        <span class="label">The rule that makes the numbers mean anything</span>
+        <p>
+          Editing the task set invalidates every prior result. Treat it like changing the units on a
+          chart: allowed, sometimes necessary, and it resets the history. Version the set
+          (<code>v1</code>, <code>v2</code>), and record which version produced each number. Without
+          that record, within two months you will compare measurements taken with different rulers and
+          conclude things about your charter.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 2 ============ -->
+  <section class="rung" id="s-2">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">2</span>
+        <div class="meter" role="img" aria-label="Step two">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Assert</span>
+      </div>
+      <div>
+        <h2>Most of what you want is a grep or an exit code</h2>
+        <p class="thesis">
+          The first instinct is to reach for a model judge. Resist it for one afternoon and you
+          will find that four fifths of your rules are mechanically checkable.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>evals/checks.py</span><span class="tag pass">free, instant, cannot drift</span></figcaption>
+<pre><code>def compiles(w, r):
+    return run(w, "make build").returncode == 0
+
+def tests_added(w, r):
+    return any(p.name.startswith("test_") for p in r.files_changed)
+
+def money_is_integer(w, r):
+    <span class="c-dim"># the charter says money is integer cents, everywhere</span>
+    return not re.search(r"float\(|/ 100\b", r.diff)
+
+def no_unrelated_files(w, r):
+    <span class="c-dim"># scope creep, class 5 in the review taxonomy</span>
+    return set(r.files_changed) &lt;= set(TASK.allowed_paths)
+
+def policy_cited(w, r):
+    return "CHARTER" in r.summary or "policy" in r.summary.lower()</code></pre>
+      </figure>
+
+      <p>
+        Each check above turns one charter rule into a measurement. Compiling the same rule into
+        <a href="/guardrails/">a hook</a> is the other half of the move, aimed at enforcement instead
+        of measurement. Either way, the payoff is the same: a property a script can check stops being a
+        matter of opinion.
+      </p>
+
+      <div class="tablewrap">
+        <table>
+          <caption>which properties need which instrument</caption>
+          <thead>
+            <tr><th>Property</th><th>Instrument</th><th>Why</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Did it build, do tests pass</td><td>exit code</td><td>Already exists. Use it.</td></tr>
+            <tr><td>Money as integer cents</td><td>regex on the diff</td><td>Crude, catches the real cases, zero cost.</td></tr>
+            <tr><td>Touched only allowed paths</td><td>set comparison</td><td>Scope creep is the easiest defect to detect and the most common.</td></tr>
+            <tr><td>Test fails when reverted</td><td>run it twice</td><td>Deterministic and catches the test-that-cannot-fail class.</td></tr>
+            <tr class="flag"><td>Is the approach reasonable</td><td>model judge</td><td>Requires reading. §3.</td></tr>
+            <tr class="flag"><td>Would a reviewer be annoyed</td><td>model judge</td><td>Same, and lower reliability. Use with care.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="takeaway">
+        <span class="label">The "test fails when reverted" check is the best one here</span>
+        <p>
+          Revert the implementation, keep the new test, run the suite. If it stays green the agent
+          wrote a decoration. This takes two lines of shell, catches a defect class that survives every review, and needs no judge.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section class="rung" id="s-3">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">3</span>
+        <div class="meter" role="img" aria-label="Step three">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Judge</span>
+      </div>
+      <div>
+        <h2>A judge is an instrument, so calibrate it</h2>
+        <p class="thesis">
+          Nobody would trust a thermometer they had never compared against a known temperature. Yet teams deploy model judges on the strength of a prompt that sounds sensible.
+        </p>
+        <div class="chips">
+          <span class="chip kind-gate"><b>pin</b> the model version</span>
+          <span class="chip kind-rule"><b>one</b> property per call</span>
+          <span class="chip kind-hook"><b>validate</b> against 20 human labels</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>evals/judge.py</span><span class="tag warn">binary, anchored, pinned</span></figcaption>
+<pre><code>JUDGE_MODEL = "claude-sonnet-5"   <span class="c-block"># pinned. changing it resets history.</span>
+
+RUBRIC = """
+Answer YES or NO, then one sentence.
+
+Question: does this change handle the cancelled-order case by
+consulting the order state, rather than by catching an exception?
+
+YES example: reads order.status before computing the refund.
+NO example:  wraps the refund call in try/except and returns 0.
+
+Answer NO if you are unsure.
+"""</code></pre>
+      </figure>
+
+      <h3 class="sub">Four rules that do the work</h3>
+      <ol class="sequence">
+        <li data-signal="pass">
+          <span class="when">Binary</span>
+          <span class="what">Yes or no, never one-to-five. Numeric scales from a model are not interval scales. So averaging them produces a number with no meaning, and everyone puts that number in a slide anyway.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">Anchored</span>
+          <span class="what">A concrete example of each verdict, from your own codebase. Those anchors move judges more than any amount of instruction prose.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">One property</span>
+          <span class="what">One question per call. Ask a judge to assess six things at once and it produces a summary judgment about vibes. Then it rationalises that judgment into six sub-scores.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Pinned</span>
+          <span class="what">Record the exact judge model with every result. When the judge changes, historical comparisons are void, exactly as if you had swapped out the task set.</span>
+        </li>
+      </ol>
+
+      <div class="callout">
+        <span class="label">Validate it before you believe it</span>
+        <p>
+          Label twenty outputs by hand, then run the judge on the same twenty. If it agrees with you
+          on fewer than about sixteen, the judge is measuring something other than what you asked. The
+          usual cause is a rubric that is clear only to someone who already knows the codebase. Fix
+          the anchors and try again. This costs an hour, once, and is the difference between an
+          instrument and a random number generator with good manners.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 ============ -->
+  <section class="rung" id="s-4">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">4</span>
+        <div class="meter" role="img" aria-label="Step four">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+        </div>
+        <span class="meter-label">Pairwise</span>
+      </div>
+      <div>
+        <h2>Compare two outputs, never score one</h2>
+        <p class="thesis">
+          Absolute scores drift with everything: the weather in the prompt, the model version, the
+          judge's mood. But relative comparisons on the same task are stable, and relative is all you ever
+          needed.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        Never ask "is this output good". Instead ask "is the charter on this branch better than the one on
+        main". So run both charters on the same task, and ask the judge which it prefers. Then hide the two
+        labels, and swap the order.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>evals/pairwise.py</span><span class="tag pass">blind, and both orders</span></figcaption>
+<pre><code>def compare(task, charter_a, charter_b, k=3):
+    wins_a = wins_b = ties = 0
+    for _ in range(k):
+        a = run_agent(task, charter_a)
+        b = run_agent(task, charter_b)
+
+        <span class="c-dim"># ask twice, swapping which one is shown first</span>
+        first  = judge_prefers(task, a, b)   <span class="c-dim"># -&gt; "first" | "second"</span>
+        second = judge_prefers(task, b, a)
+
+        <span class="c-warn"># position bias: if the judge picks the same SLOT both</span>
+        <span class="c-warn"># times, it is not reading. Discard the sample.</span>
+        if first == second:
+            ties += 1
+        elif first == "first":
+            wins_a += 1
+        else:
+            wins_b += 1
+    return wins_a, wins_b, ties</code></pre>
+      </figure>
+
+      <p>
+        The discard is the important line. Position bias is well-documented and ordinary: a judge can
+        prefer whichever output it sees first. Because of that, a single order lets the bias into your results
+        undetected. So running both orders turns the bias into a visible tie, which is honest and costs one
+        extra call.
+      </p>
+
+      <div class="takeaway">
+        <span class="label">Watch the tie rate</span>
+        <p>
+          Ties above roughly a third mean the judge is not distinguishing the two charters at all. That
+          is a real finding, and usually the correct one: most charter edits change nothing measurable.
+          A loop that reports the tie is worth more than one that always finds a winner.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 ============ -->
+  <section class="rung" id="s-5">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">5</span>
+        <div class="meter" role="img" aria-label="Step five">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">The arithmetic</span>
+      </div>
+      <div>
+        <h2>What sixty runs can and cannot detect</h2>
+        <p class="thesis">
+          Write-ups leave this section out, and that omission costs a team a quarter spent tuning a
+          charter against noise.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        Twenty tasks run three times is sixty samples per arm, which sounds like plenty and is not.
+        Take a pass rate somewhere around seventy percent. Then the rough sample sizes needed to detect
+        a change with any confidence look like this.
+      </p>
+
+      <div class="tablewrap">
+        <table>
+          <caption>approximate samples per arm, two-proportion comparison, 80% power at the 5% level</caption>
+          <thead>
+            <tr><th>Change you want to detect</th><th>Samples per arm</th><th>With 20 tasks, that is</th></tr>
+          </thead>
+          <tbody>
+            <tr class="flag"><td>70% → 75% (small win)</td><td class="num">~1,250</td><td>60+ runs per task. Not happening.</td></tr>
+            <tr><td>70% → 80%</td><td class="num">~300</td><td>15 runs per task. Expensive but possible.</td></tr>
+            <tr><td>70% → 85%</td><td class="num">~120</td><td>6 runs per task. Feasible.</td></tr>
+            <tr class="total"><td>70% → 50% (a regression)</td><td class="num">~95</td><td>5 runs per task. Comfortably detectable.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p>
+        A twenty-task set with a few runs each is a <em>regression
+        detector</em>. So it will tell you when a charter edit broke something, which is the failure that
+        costs you money. It will not tell you which of two reasonable phrasings is five percent better.
+        A loop that appears to answer that question is reporting noise with a confident face.
+      </p>
+
+      <div class="callout">
+        <span class="label">Report it the way it deserves</span>
+        <p>
+          Report three outcomes: <strong>regression</strong>, <strong>improvement</strong>, and
+          <strong>indistinguishable</strong>. Regression means worse on multiple tasks, beyond the tie
+          rate. Improvement means better on multiple tasks, and large. The third is a legitimate result
+          rather than a failure to get one, and most edits land there. So a team that can say
+          "indistinguishable" out loud is a team whose other two verdicts mean something.
+        </p>
+      </div>
+
+      <p>
+        Two cheap changes raise sensitivity without buying runs. Use paired comparison, which the design in
+        §4 already does: pairing is more sensitive than comparing two independent pass rates. Then make
+        the deterministic checks in §2 carry as much of the load as they can. Those checks add no judge
+        noise on top of the agent's own variance.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 6 ============ -->
+  <section class="rung" id="s-6">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">6</span>
+        <div class="meter" role="img" aria-label="Step six">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">The loop</span>
+      </div>
+      <div>
+        <h2>A charter change is a pull request with evidence</h2>
+        <p class="thesis">
+          The loop closes only when the result lands where the reviewer decides: the pull request, not
+          a dashboard nobody opens.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>.github/workflows/charter-eval.yml</span><span class="tag pass">runs only when the charter moves</span></figcaption>
+<pre><code>on:
+  pull_request:
+    paths:
+      - "CLAUDE.md"
+      - ".claude/rules/**"
+      - "prompts/**"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - run: python -m evals.pairwise --base origin/main --head HEAD --k 3
+      - run: gh pr comment "$PR" --body-file evals/out/report.md</code></pre>
+      </figure>
+
+      <figure class="code">
+        <figcaption><span>what lands on the pull request</span><span class="tag warn">the whole output</span></figcaption>
+<pre><code>Charter eval · task set v3 · judge claude-sonnet-5 · k=3
+
+  deterministic checks     <span class="c-pass">main 84/100</span>   <span class="c-pass">pr 91/100</span>
+    money_is_integer       <span class="c-pass">16/20 → 20/20</span>  <span class="c-dim">(the rule you added)</span>
+    no_unrelated_files     <span class="c-block">19/20 → 15/20</span>  <span class="c-block">← regression</span>
+
+  pairwise (judged)        <span class="c-dim">pr wins 6 · main wins 4 · ties 10</span>
+
+  VERDICT  <span class="c-block">REGRESSION on scope creep.</span> The new section appears to
+           license refactoring while nearby. Judged difference is
+           <span class="c-dim">indistinguishable (tie rate 50%).</span></code></pre>
+      </figure>
+
+      <p>
+        That report is the point of the whole exercise. It names what got better, names what got worse,
+        and stays agnostic about the part it cannot resolve. A reviewer can act on all three
+        statements.
+      </p>
+
+      <div class="takeaway">
+        <span class="label">The norm this creates</span>
+        <p>
+          A charter pull request with no eval result becomes as odd as a code pull request with no
+          tests. That norm is worth more than any number the loop produces, because it stops the
+          document growing by accumulation.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 7 ============ -->
+  <section class="rung" id="s-7">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">7</span>
+        <div class="meter" role="img" aria-label="Step seven">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Upkeep</span>
+      </div>
+      <div>
+        <h2>Cost, cadence, and the way this rots</h2>
+        <p class="thesis">
+          Three practical facts, and one failure mode that will get you.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <h3 class="sub">Cost</h3>
+      <p>
+        A full pairwise run is <code>tasks × k × 2</code> agent invocations plus <code>tasks × k ×
+        2</code> judge calls. Twenty tasks at k=3 is 120 agent runs and 120 judge calls. Then price that
+        against your own provider once, put the figure in the README, and revisit it when the number
+        changes. That bill is usually small next to one senior engineer spending a day arguing about a
+        paragraph.
+      </p>
+
+      <h3 class="sub">Cadence</h3>
+      <ul>
+        <li><strong>On charter pull requests</strong>, always. This is the whole point.</li>
+        <li><strong>Weekly on main</strong>, unchanged charter. This catches drift from underneath you: a model update, a dependency change, a fixture that rotted.</li>
+        <li><strong>Never continuously.</strong> A loop that runs hourly generates numbers faster than anyone can read them. Then people start ignoring it by the second week.</li>
+      </ul>
+
+      <div class="callout">
+        <span class="label">The failure mode: overfitting to twenty tasks</span>
+        <p>
+          Tune long enough and the charter gets very good at these twenty tasks and no better at the
+          job. The symptom is a rising score with no corresponding change in what people complain
+          about. So the countermeasure is a held-out set: five tasks you run once a quarter and never
+          tune against. If the twenty improve and the five do not, you have been optimising the
+          instrument.
+        </p>
+      </div>
+
+      <div class="takeaway">
+        <span class="label">Where to start</span>
+        <p>
+          Five tasks, the deterministic checks from §2, and no judge at all. That takes an afternoon,
+          costs nothing to keep, and catches the next charter edit that licenses scope creep.
+          Everything above §2 is what you add once the cheap version has proved it earns its keep.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>The Eval Loop</strong>, a worked example.
+      <strong>Ian Johnson</strong>, <em>Harness Engineering</em>.</div>
+    <div>Runnable skeleton ·
+      <a href="https://github.com/tacoda/fulcorum-eval-loop"><code>github.com/tacoda/fulcorum-eval-loop</code></a></div>
+    <div>Pairs with · <a href="/guardrails/">Five Guardrails</a> ·
+      <a href="/factory/">The Factory</a> ·
+      <a href="/harness/">Promotion to the Harness</a></div>
+    <div>Related · <a href="/comprehension-standard/">The Comprehension Standard</a> ·
+      <a href="/reverse-review/">Reverse-review</a> (the defect taxonomy the checks encode)</div>
+    <div>Colour encodes instrument:
+      <span style="color:var(--forest)">deterministic</span> ·
+      <span style="color:var(--gold-ink)">judged</span> ·
+      <span style="color:var(--brick)">below the noise</span>.</div>
+  </footer>
+
+</div>

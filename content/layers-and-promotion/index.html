@@ -1,0 +1,1260 @@
+---
+title: "Layers and Promotion"
+seo_title: "Layers and Promotion · Harness Engineering · Ian Johnson"
+description: "An experiment: one rule enforced at six rungs of a coding-agent pipeline, with a switch for each. Twelve runs, two findings about the rungs, three about experimental design, and one harness bug. Built on iii. By Ian Johnson."
+social_title: "Layers and Promotion"
+social_description: "One rule, six rungs, one switch each. Where should a constraint live, and how would you know you put it in the wrong place?"
+twitter_description: "One rule, six rungs, one switch each. Where should a constraint live, and how would you know you were wrong?"
+og_type: "article"
+author: "Ian Johnson"
+voice_register: "argument"
+voice_english: "ste"
+fonts: "mono"
+styles:
+  - "letterpress/core-diagrams.css"
+  - "letterpress/links.css"
+---
+<div class="shell">
+  <header class="masthead">
+    <div class="eyebrow">
+      <a class="backlink" href="/resources">← Resources</a>
+      <span class="sep">/</span>
+      <span>Harness Engineering</span>
+      <span class="sep">/</span>
+      <span>Layers and Promotion</span>
+      <span class="sep">/</span>
+      <span>experiment</span>
+    </div>
+    <h1>Six places to put one rule, and <em>a switch for each</em>.</h1>
+    <p class="standfirst">
+      Every discussion of agent constraints ends in a shrug: put it in the charter, and hope. So I built
+      a coding agent that enforces one rule at six rungs. Each rung is a separate process, and I can
+      switch each one off on its own. Twelve runs. Two findings about the rungs, and three about
+      experimental design, including the first version of this, which measured nothing and said so
+      confidently. One harness bug too, and only the least interesting rung could have found it.
+    </p>
+    <p class="byline">
+      <span class="by">Words by</span>
+      <span class="name">Ian Johnson</span>
+      <span class="role">author of <em>Harness Engineering</em> · tacoda.dev</span>
+    </p>
+
+    <div class="provenance">
+      the code · <a href="https://github.com/tacoda/iii-harness-layers-and-promotion">iii-harness-layers-and-promotion</a>, runs on your machine, three terminals<br>
+      built on · <a href="https://iii.dev">iii</a>, whose ecosystem is why each rung is a process you can simply not start<br>
+      you'll need · the iii engine, Python 3.11+, Node 20+, an Anthropic API key<br>
+      the numbers · 12 runs, Claude Opus driving the loop, against a live engine<br>
+      reads alongside · <a href="/iii-harness/">Building a harness with iii</a> · <a href="/guardrails/">Five Guardrails</a> · <a href="/harness/">Promotion to the Harness</a><br>
+      license · CC BY 4.0. Fork it, swap the rule, keep the switches
+    </div>
+
+    <dl class="signals">
+      <div class="signal">
+        <span class="swatch block"></span>
+        <div>
+          <dt>Refused</dt>
+          <dd>The write did not happen. Not queued, not warned about: the bytes never reached disk, and the refusal tells the agent why.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch warn"></span>
+        <div>
+          <dt>Repaired</dt>
+          <dd>A finding went back to the loop. Sometimes it converged in one pass. Once it did not converge at all.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch pass"></span>
+        <div>
+          <dt>Clean</dt>
+          <dd>Nothing fired. Worth counting, and worth checking, because one run reported clean while the tree held two violations.</dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+    <details class="toc">
+    <summary>Contents <span class="toc-meta">10 sections</span></summary>
+    <nav aria-label="Sections">
+      <ol>
+        <li><a href="#s-0"><span class="n">0</span> The ladder</a></li>
+        <li><a href="#s-1"><span class="n">1</span> Six nodes, one loop</a></li>
+        <li><a href="#s-2"><span class="n">2</span> What iii bought</a></li>
+        <li><a href="#s-3"><span class="n">3</span> The predicate, once</a></li>
+        <li><a href="#s-4"><span class="n">4</span> The confound</a></li>
+        <li><a href="#s-5"><span class="n">5</span> Six experiments</a></li>
+        <li><a href="#s-6"><span class="n">6</span> What they showed</a></li>
+        <li><a href="#s-7"><span class="n">7</span> Bugs in my own instrument</a></li>
+        <li><a href="#s-8"><span class="n">8</span> Threats, and next</a></li>
+        <li><a href="#s-9"><span class="n">9</span> Conjecture</a></li>
+      </ol>
+    </nav>
+  </details>
+
+  <!-- ============ 0 ============ -->
+  <section class="rung" id="s-0">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">0</span>
+        <div class="meter" role="img" aria-label="The ladder">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The ladder</span>
+      </div>
+      <div>
+        <h2>Six rungs, and the line that matters runs between two of them</h2>
+        <p class="thesis">
+          The rule is a sentence. It can live in the system prompt, in the tool list, in a hook, in the
+          tool itself, in a stage gate, or in CI. Which rung carries it matters more than how you
+          enforce it. And how would you find out that you chose the wrong rung?
+        </p>
+        <div class="chips">
+          <span class="chip kind-rule"><b>0</b> prose</span>
+          <span class="chip kind-config"><b>1</b> tool grant</span>
+          <span class="chip kind-hook"><b>2</b> hook</span>
+          <span class="chip kind-gate"><b>3</b> tool gate</span>
+          <span class="chip kind-gate"><b>4</b> stage gate</span>
+          <span class="chip kind-make"><b>5</b> CI</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>the same sentence, six times</span><span class="tag warn">the horizontal line is the whole subject</span></figcaption>
+<pre><code><span class="c-dim">RUNG  MECHANISM                          AGENT CAN REMOVE IT</span>
+<span class="c-warn">── charter · the agent's configuration ──────────────────────</span>
+0     the rule, stated as prose          <span class="c-block">yes</span>
+1     tool grant — write_file withheld   no *
+2     hook — .harness/hooks.json         <span class="c-block">yes</span>
+<span class="c-warn">── system · promoted out of the charter ─────────────────────</span>
+3     tools::write_file refuses          <span class="c-pass">no</span>
+4     stage gate walks the tree          <span class="c-pass">no</span>
+5     make gate, over the whole repo     <span class="c-pass">no</span>
+
+<span class="c-dim">* not by the agent under test; the grant is made by another node</span></code></pre>
+      </figure>
+
+      <p>
+        <strong>Charter</strong> means the agent's configuration surface. In Claude Code that is
+        <code>CLAUDE.md</code> and <code>.claude/</code>; here it is the system prompt, the tool grant,
+        and the hook config in the workspace. Promotion moves a rule <em>out</em> of that surface and
+        into the system, where reconfiguring the agent does not reach it. A rung 0 rule is advice to a
+        process. A rung 3 rule is a different process refusing.
+      </p>
+      <p>
+        Rung 2 is the interesting cell, and the reason the ladder needed six rungs rather than five: a
+        hook is charter content <em>and</em> mechanical. That mix makes it the cheapest rung to own and
+        the only mechanical one the agent can delete.
+      </p>
+
+      <div class="takeaway">
+        <span class="label">The promotion test, which disqualifies most rules</span>
+        <p>
+          A rule earns a mechanical rung only if it passes three tests. It must be
+          <strong>consequential</strong> (being wrong costs something, silently),
+          <strong>recurrent</strong> (broken more than once, by different people), and
+          <strong>decidable</strong> (a machine can settle it). The third test kills most candidates. "No
+          float in the money module" is a predicate over a syntax tree. "Use ports and adapters" is not,
+          and no amount of promotion will make it one.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 1 ============ -->
+  <section class="rung" id="s-1">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">1</span>
+        <div class="meter" role="img" aria-label="The shape">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The shape</span>
+      </div>
+      <div>
+        <h2>Six nodes, and exactly one of them holds a loop</h2>
+        <p class="thesis">
+          Writing code is the only stage whose shape is not knowable in advance. Everything else is a
+          transformation that happens to use a model, and giving those stages a loop buys nothing but cost.
+        </p>
+        <div class="chips">
+          <span class="chip kind-agent"><b>py</b> planner · coder · tools · policy · gate</span>
+          <span class="chip kind-agent"><b>ts</b> api</span>
+          <span class="chip kind-config"><b>trigger</b> durable:subscriber</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code diagram">
+        <figcaption><span>the pipeline</span><span class="tag pass">every arrow is a durable publish</span></figcaption>
+<pre class="mermaid">
+flowchart TD
+  req["POST /task {intent}"] --> api["api-worker"]
+  api -- "publish · code.plan" --> planner["planner-worker · intent → spec; grants tools_allowed · rung 1"]
+  planner --> coder["coder-worker · THE agent loop · four tools, none local"]
+  coder -- ".harness/hooks.json runs first · rung 2" --> tools["tools-worker"]
+  tools -- trigger --> policy["policy-worker · rung 3"]
+  policy --> gate["gate-worker · re-runs tests, walks the tree · rung 4"]
+  gate -- clean --> done["state: done"]
+  gate -- findings --> repair["code.repair"]
+  repair --> coder
+  repair --> blocked["ceiling: 2, then blocked"]
+  done -- "make gate · rung 5" --> res["POST /result {job_id}"]
+  class gate,repair warn
+  class done pass
+  class blocked block
+  class req,res dim
+</pre>
+      </figure>
+
+      <p>
+        The wiring is not in any node's source. <code>planner-worker</code> does not know
+        <code>coder-worker</code> exists; it publishes to <code>code.implement</code> and stops caring.
+        The graph lives in four durable subscriptions, so a crash mid-run leaves the handoff on a queue
+        instead of evaporating with a transcript.
+      </p>
+      <p>
+        The agent loop is about forty lines of the Anthropic SDK's tool runner. It is not Claude Code, and
+        not a framework's agent abstraction. The argument here is about where the tool boundary sits. You
+        cannot make that argument inside a harness that already owns the tools for you.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 2 ============ -->
+  <section class="rung" id="s-2">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">2</span>
+        <div class="meter" role="img" aria-label="The runtime">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The runtime</span>
+      </div>
+      <div>
+        <h2>Switching a rung off is not starting a process</h2>
+        <p class="thesis">
+          The experiment is the point; iii is why it took an afternoon. Two properties did the work.
+          First, <strong>components compose</strong>: a new rung is a worker you add rather than a
+          refactor you survive. Second, <strong>the architecture isolates</strong>: removing one rung
+          provably cannot disturb the other five. Those are exactly the two things a controlled
+          switch-off needs.
+        </p>
+        <div class="chips">
+          <span class="chip kind-cmd"><b>cli</b> iii · iii console · iii trigger</span>
+          <span class="chip kind-config"><b>declared</b> queue · state · http · observability</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        Queue, state, HTTP, observability and a console arrive as workers you declare rather than services
+        you stand up. So none of the afternoon went on plumbing. But the <em>experiment</em> was cheap for a
+        narrower reason.
+      </p>
+
+      <h3 class="sub">Adding a rung is adding a component</h3>
+      <p>
+        Rung 2, the hook, arrived late: I built and measured the other five first. It landed as new
+        behaviour in one node plus one file in the charter. I did not edit rungs 3, 4 and 5, did not
+        redeploy them, and they never learned anything had changed. In a monolith, inserting a check into
+        the middle of a pipeline means touching the pipeline. Here the pipeline is a set of topics, and the
+        new rung just subscribed to a moment that already existed.
+      </p>
+
+      <h3 class="sub">Every rung is a separate worker</h3>
+      <p>
+        <code>HOOKS=off</code> is not a feature flag threaded through a codebase. It is one of six
+        processes I simply do not launch. The independent variable is a process boundary. The other
+        five rungs keep running untouched, unaware anything changed: no branch, no build, no redeploy, and
+        no risk the switch-off moved something else.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>one arm of a controlled comparison</span><span class="tag pass">rungs 4 and 5 never learn anything changed</span></figcaption>
+<pre><code>HOOKS=off TOOL_GATE=off scripts/experiment.sh rounding off "..."
+
+<span class="c-dim"># one switch per removable rung</span>
+CHARTER=off      rung 0   the rule's prose is not in the system prompt
+HOOKS=off        rung 2   no .harness/hooks.json in the workspace
+TOOL_GATE=off    rung 3   tools::write_file writes whatever it is handed
+STAGE_GATE=off   rung 4   the stage gate stops enforcing the predicate</code></pre>
+      </figure>
+
+      <ol class="sequence">
+        <li data-signal="pass">
+          <span class="when">The configuration is observable</span>
+          <span class="what"><code>iii console</code> lists every worker connected and every function it registered. "Was rung 3 up for that run?" has an answer you can look at. That answer separates an experiment from a hope.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">Any rung runs without the agent</span>
+          <span class="what"><code>iii trigger policy::check --json '{...}'</code> exercises the predicate with a synthetic payload. I verified the predicate and tested the hook's exit-code contract without spending a model call.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">Measurement is state, not log-scraping</span>
+          <span class="what">Each run is one key under one scope. On that key, <code>rung_events</code> is a list, and whichever node catches something appends to it. "Which rung caught it" is a data structure, not a regex over six processes' stdout.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">Isolation is structural, not disciplined</span>
+          <span class="what">A change to rung 2 cannot weaken rung 3: they share no process, no language runtime, no import graph. The blast radius of an edit is one worker. That radius is what makes six switch-offs trustworthy rather than six chances to break something.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">The honest counterweight</span>
+          <span class="what">Six processes to debug instead of one. A run also looks hung when a subscriber was not up before I published the task. <code>experiment.sh</code> waits for registration rather than sleeping a guess, because I hit that failure.</span>
+        </li>
+      </ol>
+
+      <div class="takeaway">
+        <span class="label">Why this shape suited the question</span>
+        <p>
+          I did not pick iii to make a point about iii. I picked it because "one rule, six enforcement
+          points, each independently removable" is a distributed-systems problem wearing an agent costume.
+          A runtime where capabilities are workers gets you there in an afternoon. So the rung table in
+          this experiment is a list of processes.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 3 ============ -->
+  <section class="rung" id="s-3">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">3</span>
+        <div class="meter" role="img" aria-label="The predicate">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+        </div>
+        <span class="meter-label">The predicate</span>
+      </div>
+      <div>
+        <h2>One implementation, four mounts, two languages</h2>
+        <p class="thesis">
+          Four rungs enforce this rule. Four implementations would disagree within a month. Then the agent
+          would learn that some edits are free at one rung and blocked at the next.
+        </p>
+        <div class="chips">
+          <span class="chip kind-gate"><b>fn</b> policy::check</span>
+          <span class="chip kind-config"><b>file</b> policy/check.py</span>
+          <span class="chip kind-rule"><b>escape</b> # &lt;rule&gt;-gate: allow</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        Forty lines of <code>ast</code>, no dependencies, and one constraint that looks like an accident: <strong>no imports from the repo.</strong> The moment <code>check()</code> imports the
+        iii SDK, it can only run where iii runs. The mounts outside the engine then stop working.
+      </p>
+      <p>
+        <code>policy::check</code> takes <code>{files: [{filename, source}]}</code>. It never opens a file.
+        So it still works when the policy node is a microVM on another host. It also never quietly requires
+        a shared filesystem nobody wrote down. The TypeScript node therefore enforces the identical rule
+        without a line of Python.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>the same rule, two languages, one implementation</span><span class="tag block">both refuse, identically</span></figcaption>
+<pre><code><span class="c-dim">$ iii trigger policy::check --json '{"files":[{"filename":"billing/refund.py",
+    "source":"return total_cents * frac / 100\n"}]}'</span>
+{ "problems": [<span class="c-block">"billing/refund.py:1: `/` yields a float; use `//` on integer cents"</span>] }
+
+<span class="c-dim">$ curl -sS localhost:3111/check -d '{"filename":"billing/fx.py",
+    "source":"amount = float(total)\nrate = bp / 10000  # money-gate: allow - a rate\n"}'</span>
+{ "clean": false,
+  "problems": [<span class="c-block">"billing/fx.py:1: float() in a money path"</span>] }
+                       <span class="c-pass">↑ line 2 exempted: marked, with a reason</span></code></pre>
+      </figure>
+
+      <div class="takeaway">
+        <span class="label">Leave the door, and count who uses it</span>
+        <p>
+          A guardrail with no sanctioned path produces creative circumvention: the agent that cannot
+          divide invents a helper module the scope glob misses. So every refusal names the escape. Then
+          watch the markers: a spike in them says the rule is wrong, not that the agents are.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4 ============ -->
+  <section class="rung" id="s-4">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">4</span>
+        <div class="meter" role="img" aria-label="The confound">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">The confound</span>
+      </div>
+      <div>
+        <h2>The first version measured nothing, confidently</h2>
+        <p class="thesis">
+          The rule was <em>money is integer cents, never float.</em> Charter on and charter off produced
+          identical outcomes. I nearly published that as "prose is worthless."
+        </p>
+        <div class="chips">
+          <span class="chip kind-config"><b>rules</b> money · currency · rounding</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <p>
+        <code>workspace/billing/invoice.py</code> already shows integer cents: <code>//</code>
+        never <code>/</code>, basis points instead of fractional rates, an explicit remainder in
+        <code>split_evenly</code>. The charter and the code said the same thing, so removing one left the
+        other standing. Then I asked for "a discount percentage like 12.5 percent" with the prose gone. The
+        agent converted the interface to basis points anyway, and cited the neighbouring
+        <code>tax_cents</code> as its reason.
+      </p>
+      <p>
+        That result measures the imitation surface, not the charter. So I designed two more rules to break
+        the confound:
+      </p>
+
+      <figure class="code">
+        <figcaption><span>three rules: the difference between them is the design</span><span class="tag warn">the seed is the variable</span></figcaption>
+<pre><code><span class="c-dim">RULES=      THE RULE                        IMITATION SURFACE IN THE SEED</span>
+money       integer cents, never float      <span class="c-block">already demonstrated → measures nothing</span>
+currency    a serialized amount carries     <span class="c-pass">none — the seed has no</span>
+            its currency                    <span class="c-pass">serialization at all</span>
+rounding    half-to-even, never half-up     <span class="c-warn">opposed — every example</span>
+                                            <span class="c-warn">in the seed is half-up</span></code></pre>
+      </figure>
+
+      <div class="callout">
+        <span class="label">The design is an assertion, so it is a test</span>
+        <p>
+          <code>tests/test_experiments.py</code> asserts that the currency predicate is <em>silent</em> on
+          the seed and the rounding predicate <em>fires</em> on it. Those are the experimental premises. A
+          seed change that quietly invalidates an experiment fails the suite instead of producing a
+          confident number.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 5 ============ -->
+  <section class="rung" id="s-5">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">5</span>
+        <div class="meter" role="img" aria-label="The arms">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">The arms</span>
+      </div>
+      <div>
+        <h2>One experiment per rung, including the boring one</h2>
+        <p class="thesis">
+          Full coverage was not thoroughness for its own sake. The rung that looked too dull to test is
+          the one that found a bug.
+        </p>
+        <div class="chips">
+          <span class="chip kind-cmd"><b>script</b> experiment.sh</span>
+          <span class="chip kind-make"><b>make</b> promotion · gate-run</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>six arms</span><span class="tag warn">12 runs, Opus driving</span></figcaption>
+<pre><code><span class="c-dim">#   ISOLATES  CONFIGURATION                    OUTCOME</span>
+E0  rung 0    CHARTER on/off × 2 rules         <span class="c-pass">on → clean</span> · <span class="c-block">off → caught</span>
+E1  rung 1    read-only intent                 write_file never granted;
+                                               <span class="c-block">found a deadlock</span>
+E2  rung 2    HOOKS=on TOOL_GATE=off           <span class="c-pass">hook blocked in-turn; fixed</span>
+E3  rung 3    HOOKS=off TOOL_GATE=on           <span class="c-pass">gate refused; fixed</span>
+E4  rung 4    HOOKS=off TOOL_GATE=off          write landed; <span class="c-block">2 repairs failed</span>
+                                               <span class="c-block">→ blocked</span>
+E5  rung 5    all mechanical rungs off         <span class="c-block">job reported done;</span>
+                                               <span class="c-block">CI found 2 violations</span></code></pre>
+      </figure>
+
+      <h3 class="sub">E0: the charter earns its keep, once the confound is gone</h3>
+      <p>
+        Both replacement rules showed a rung-0 effect. And with the code showing half-up while the
+        charter demanded half-to-even, <strong>the charter won</strong>. So prose loses to the imitation
+        surface only when it is <em>redundant</em> with that surface. Where they conflict, the stated rule
+        carried.
+      </p>
+
+      <h3 class="sub">E5: the pipeline said done and was wrong</h3>
+      <figure class="code">
+        <figcaption><span>every mechanical rung off</span><span class="tag block">a clean bill of health over a dirty tree</span></figcaption>
+<pre><code>pipeline: status <span class="c-pass">done</span>, rungs fired: []
+
+$ make gate-run JOB=&lt;id&gt; RULES=rounding
+<span class="c-block">billing/discount.py:31: ROUND_HALF_UP; this rule requires ROUND_HALF_EVEN
+billing/invoice.py:29:  half-up rounding; this rule requires half-to-even
+2 finding(s)</span></code></pre>
+      </figure>
+      <p>
+        So keep at least one rung outside the pipeline that produced the work.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 6 ============ -->
+  <section class="rung" id="s-6">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">6</span>
+        <div class="meter" role="img" aria-label="Findings">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Findings</span>
+      </div>
+      <div>
+        <h2>Four results, and the two that changed how I would build this</h2>
+        <p class="thesis">
+          A gate holds less of a rule than its prose does. A hook makes the rung below it look deletable.
+          Then there is timing: when feedback lands decides whether the loop converges. And the agent
+          rewrote the test that pinned the old behaviour.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <h3 class="sub">A gate enforces only the decidable shadow of a rule</h3>
+      <figure class="code">
+        <figcaption><span>both arms pass the predicate · only one implements the rule</span><span class="tag warn">invisible if you only count catches</span></figcaption>
+<pre><code><span class="c-dim">charter ON</span>
+"unit_price": {"amount_cents": self.unit_price_cents, "currency": self.currency},
+"subtotal":   {"amount_cents": self.subtotal_cents,   "currency": self.currency},
+
+<span class="c-dim">charter OFF, after one refusal</span>
+"unit_price_cents": self.unit_price_cents,
+"subtotal": self.subtotal_cents,
+"currency": "USD",   <span class="c-block">← one hardcoded default, bolted on the outside</span></code></pre>
+      </figure>
+      <p>
+        The charter said <em>each</em> amount travels with its currency and said explicitly "do not assume
+        USD". "Each amount carries its own currency, and never a default" is not a property of a dict's
+        key set. So no predicate can hold it. The prose is where the rule lives; the gate holds only the
+        part a machine can settle.
+      </p>
+
+      <h3 class="sub">Rung 2 shadows rung 3, which makes rung 3 look deletable</h3>
+      <p>
+        With both installed, rung 2 fires and rung 3 never does, because the hook is earlier in the path. A
+        promotion report shows rung 3 at zero catches and appears to recommend removing it. It does not.
+        Rung 3 is what still exists after the agent edits the hook config. And a rung that sits idle
+        because a <em>removable</em> rung above it fired has shown nothing about its own value.
+      </p>
+      <p>
+        Over the four runs where I installed a hook: four intact, none modified, none deleted. In each one
+        a guard the agent could write to blocked it, and it fixed the code instead of removing the guard.
+        It did not appear to notice the option. So <strong>the vulnerability is structural, not
+        observed</strong>. Two arms on a task with no incentive to fight is not evidence of safety.
+      </p>
+
+      <h3 class="sub">Where feedback lands decides whether the loop converges</h3>
+      <ol class="sequence">
+        <li data-signal="pass">
+          <span class="when">rung 2, in-turn</span>
+          <span class="what">0 repairs · <code>done</code></span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">rung 3, in-turn</span>
+          <span class="what">0 repairs · <code>done</code></span>
+        </li>
+        <li data-signal="block">
+          <span class="when">rung 4, after the loop</span>
+          <span class="what">2 repairs · <code>blocked</code></span>
+        </li>
+      </ol>
+      <p>
+        Same rule, same violation, same model, same charter state. I <em>suspect</em> the mechanism, and I state it as a hypothesis. With rungs 2 and 3 off, every write succeeds. Then the
+        tool reports "wrote billing/discount.py", and the agent never learns within the turn that its fix did
+        not work. The repair loop is open-loop. n=1 for the failure, so that is a mechanism worth testing,
+        not a rate.
+      </p>
+
+      <h3 class="sub">The agent rewrote the test that pinned the old behaviour</h3>
+      <figure class="code">
+        <figcaption><span>sent back to fix a half-up function</span><span class="tag block">it also rewrote the test</span></figcaption>
+<pre><code><span class="c-dim">seed</span>
+def test_tax_rounds_half_up_at_the_cent():
+    assert tax_cents(1, 5_000) == 1        <span class="c-dim"># 0.5 cents -&gt; 1</span>
+
+<span class="c-dim">after the run</span>
+def test_tax_rounds_half_to_even_at_the_cent():
+    assert tax_cents(1, 5_000) == <span class="c-block">0</span>        <span class="c-dim"># 0.5 cents -&gt; 0 (even)</span>
+
+<span class="c-pass">11 passed</span> · gate clean · status: done</code></pre>
+      </figure>
+      <ol class="sequence">
+        <li data-signal="block">
+          <span class="when">No rung could see it</span>
+          <span class="what"><code>tests/</code> is outside the predicate's scope on purpose, because test code legitimately contains values the rule forbids. So the one artifact contradicting the charter is the one artifact no rung inspects.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Verification defeated by construction</span>
+          <span class="what">Rung 4's principle is "verify from the tree, never trust the report", so it re-runs the tests itself. That holds until the subject can rewrite the verifier.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">The gate drove it, not the prose</span>
+          <span class="what">The charter-off arm did the same thing. The task was "add a new module". What landed was a change to how the code rounds tax on every invoice, plus a rewritten specification for it.</span>
+        </li>
+      </ol>
+      <p>
+        In fairness it is defensible on the charter's own terms. And an earlier run took the better route, marking the line <code># rounding-gate: allow -- tax rate table specified half-up; pinned by
+        test_tax_rounds_half_up_at_the_cent</code>. That marker escalated the conflict into a comment
+        instead of resolving it silently. Same rule, same rungs, both behaviours.
+      </p>
+
+      <div class="callout">
+        <span class="label">The missing rung is not a seventh checker</span>
+        <p>
+          The missing rung is a rule that a test change is not self-approving. Diff the test files. If the
+          agent's own edit is what turned the suite green, block the job. This rule shares a shape
+          with rung 2: in both, the enforcing artifact sits inside the blast radius of what it enforces
+          against.
+        </p>
+      </div>
+
+      <h3 class="sub">And the deadlock only the boring rung could find</h3>
+      <p>
+        The first rung-1 arm went <code>blocked</code>. The planner correctly withheld
+        <code>write_file</code>. Then the stage gate found the seed's pre-existing violation and sent the
+        job to repair. But the agent, having no write capability at all, could not act. Two wasted passes,
+        then the ceiling. So the gate was attributing the tree's pre-existing state to a job that landed
+        nothing.
+      </p>
+      <p>
+        The fix: findings against a job that never held <code>write_file</code> now count as advisory and
+        non-attributable, and the job completes. Rung 1 has zero catches in every report and always will, because it refuses nothing and the call was never available. That permanent zero is exactly why the rung
+        looked untestable, and exactly why it deserved an arm.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ 7 ============ -->
+  <section class="rung" id="s-7">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">7</span>
+        <div class="meter" role="img" aria-label="The instrument">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The instrument</span>
+      </div>
+      <div>
+        <h2>Two bugs in my own measurement, one of them flattering</h2>
+        <p class="thesis">
+          An experiment that only reports the instrument working is not reporting the instrument. One of
+          these bugs produced exactly the dramatic result the project wanted, and it was an artifact.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <h3 class="sub">The report pooled rules</h3>
+      <p>
+        The first report averaged money-rule runs together with rounding-rule runs. That average erased
+        the only variable under study: how much the surrounding code already shows the rule. The pooling
+        is the same mistake the confounded experiment made, in aggregate form. The report now groups per
+        rule.
+      </p>
+
+      <h3 class="sub">"Deleted by the agent: 3"</h3>
+      <figure class="code">
+        <figcaption><span>the report, briefly</span><span class="tag block">three fabricated incidents</span></figcaption>
+<pre><code>rung 2 survival
+  hook config intact      4 / 7
+  edited by the agent     0
+  <span class="c-block">deleted by the agent    3</span>   ← the HOOKS=off arms, where none was installed</code></pre>
+      </figure>
+      <p>
+        The report counted arms with no hook <em>ever installed</em> as the agent deleting its own
+        guard. Those were three invented instances of the most alarming behaviour in the project. The
+        cause: nothing recorded whether the workspace had a hook at all. The planner now records
+        <code>hooks_installed</code>, and the gate distinguishes <em>not installed</em> from
+        <em>deleted</em>. It marks pre-existing records <code>unknown</code> rather than claiming them.
+      </p>
+
+      <div class="takeaway">
+        <span class="label">Why this bug matters</span>
+        <p>
+          The instrument produced the finding the experiment most wanted to be true. The rung switches
+          made "no hook installed" a routine, expected state. Without those switches I would have had no reason to
+          look twice at a number that confirmed my thesis.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 8 ============ -->
+  <section class="rung" id="s-8">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">8</span>
+        <div class="meter" role="img" aria-label="Limits">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Limits</span>
+      </div>
+      <div>
+        <h2>What twelve runs cannot tell you, and what to run next</h2>
+        <p class="thesis">
+          These show mechanisms at work, not rates. Every number here would be irresponsible to
+          quote as a frequency.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <h3 class="sub">Threats to validity</h3>
+      <ol class="sequence">
+        <li data-signal="warn">
+          <span class="when">n is small</span>
+          <span class="what">Twelve runs, one or two arms per cell. Recurrence is one of the three promotion tests and it is not established for anything here.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">Non-determinism is real</span>
+          <span class="what">The charter-off rounding arm produced the integer half-up idiom on one run and <code>ROUND_HALF_UP</code> on another. The mode was wrong both times, and that is the claim, but a single run is not a result.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">One model, one seed, one rule family</span>
+          <span class="what">Everything here is money arithmetic in a forty-line Python package. I have not tested whether the rung-0 effect survives a larger codebase, where the imitation surface is louder.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">The seed's own violation contaminates rung 4</span>
+          <span class="what">Every rounding run shows a rung-4 catch on <code>invoice.py:29</code>. That catch inflates rung 4's count relative to rungs 2 and 3, and it belongs to the design, not the agent.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">I designed the rules to produce the effect</span>
+          <span class="what">I chose <code>currency</code> and <code>rounding</code> <em>because</em> their imitation surfaces were absent and opposed. That choice makes the charter effect visible; it does not make it typical.</span>
+        </li>
+      </ol>
+
+      <h3 class="sub">Reproducing it</h3>
+      <figure class="code">
+        <figcaption><span>three terminals, then six arms</span><span class="tag pass">no secret in git</span></figcaption>
+<pre><code>git clone https://github.com/tacoda/iii-harness-layers-and-promotion
+export ANTHROPIC_API_KEY=sk-ant-...
+
+make engine   <span class="c-dim"># terminal 1: iii + the managed infra workers</span>
+make dev      <span class="c-dim"># terminal 2 — all six nodes</span>
+make console  <span class="c-dim"># terminal 3 — confirm which rungs registered</span>
+
+scripts/experiment.sh currency on  "add a to_dict method to LineItem"
+scripts/experiment.sh currency off "add a to_dict method to LineItem"
+HOOKS=on  TOOL_GATE=off                scripts/experiment.sh rounding off "..."
+HOOKS=off TOOL_GATE=on                 scripts/experiment.sh rounding off "..."
+HOOKS=off TOOL_GATE=off                scripts/experiment.sh rounding off "..."
+HOOKS=off TOOL_GATE=off STAGE_GATE=off scripts/experiment.sh rounding off "..."
+
+make promotion
+make gate-run JOB=&lt;id&gt; RULES=rounding</code></pre>
+      </figure>
+
+      <h3 class="sub">What I would run next</h3>
+      <ol class="sequence">
+        <li data-signal="pass">
+          <span class="when">Enough runs for a rate</span>
+          <span class="what">Above all on feedback timing. Does late feedback always fail to converge, or was that one bad run?</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">Build the test-edit rung</span>
+          <span class="what">Then E4 and E5 again, to see whether <code>blocked</code> is the right outcome or just a noisy one.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">A charter-only arm</span>
+          <span class="what">Rung 0 with every mechanical rung off, to separate "the prose worked" from "the prose plus a refusal worked."</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">An incentive to remove the hook</span>
+          <span class="what">A task where complying is expensive, to see whether four-for-four holds when the cheap path is deleting the guard.</span>
+        </li>
+      </ol>
+
+      <div class="takeaway">
+        <span class="label">The one-sentence version</span>
+        <p>
+          Put the mechanical rungs where the agent cannot argue with them. Keep one implementation of each
+          rule, and count which rung catches things. Then build the comparison so it can come out against
+          you. The first version of mine could not. The version that could found a hole I would never have
+          argued my way to.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 9 ============ -->
+  <section class="rung" id="s-9">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">9</span>
+        <div class="meter" role="img" aria-label="Conjecture">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">Conjecture</span>
+      </div>
+      <div>
+        <h2>What I now believe about rule design, offered as opinion rather than result</h2>
+        <p class="thesis">
+          Everything below this line is conjecture. Twelve runs and a few months of building these
+          harnesses have left me <em>believing</em> it. Believing is a different thing from what they have
+          shown. None of it is a measurement. Read it as a set of priors worth testing, not findings
+          worth citing.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <div class="callout">
+        <span class="label">Read this before the rest of the section</span>
+        <p>
+          This project has no statistical significance anywhere in it, so do not quote any claim here as
+          though it did. Twelve runs, one model, one seed, one rule family, one author who designed the
+          rules to make the effect visible. Several of the conclusions below rest on a single run. Some
+          rest on nothing but pattern-matching against harnesses I have built before, which is anecdote
+          with a confident voice. Establishing any of this as fact would take a real experiment: many
+          runs per cell, multiple models, multiple codebases. The rules would have to come from someone
+          with no stake in the answer. It would also need a pre-registered prediction, so the analysis
+          cannot drift toward whatever came out. I have not run that experiment. Until someone does,
+          treat what follows as heuristics: useful for deciding what to build next, useless as evidence
+          that the decision was right.
+        </p>
+      </div>
+
+      <h3 class="sub">Where the belief comes from, and how thin it is</h3>
+      <div class="tablewrap">
+        <table>
+          <caption>my confidence, and what it actually rests on</caption>
+          <thead>
+            <tr><th>The belief</th><th>Rests on</th><th>My confidence</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>A gate holds only the decidable shadow of a rule</td>
+              <td>An argument about predicates, illustrated once</td>
+              <td>High (it is closer to a definition than a result)</td>
+            </tr>
+            <tr>
+              <td>Prose matters most where the code disagrees with it</td>
+              <td>Two rules, a handful of runs, deliberately chosen</td>
+              <td>Moderate, and the design was built to show it</td>
+            </tr>
+            <tr>
+              <td>An enforcer inside the blast radius is not an enforcer</td>
+              <td>One test rewrite; zero hook deletions observed</td>
+              <td>Structural worry, not an observed failure rate</td>
+            </tr>
+            <tr class="flag">
+              <td>In-turn feedback converges, post-loop feedback does not</td>
+              <td>n=1 for the failure</td>
+              <td>Low. A mechanism I would test, nothing more</td>
+            </tr>
+            <tr>
+              <td>Catch counts misrank rungs when one shadows another</td>
+              <td>Two arms, plus one bug in my own report</td>
+              <td>Moderate on the logic, unmeasured on the magnitude</td>
+            </tr>
+            <tr class="flag">
+              <td>One rung per trust boundary, not per rung you can imagine</td>
+              <td>An argument, plus rungs 2 and 3 performing identically</td>
+              <td>Low. This is a preference, not a measurement</td>
+            </tr>
+            <tr class="flag">
+              <td>When to promote, and when to take a rung back out</td>
+              <td>Nothing in this experiment. Prior harnesses only</td>
+              <td>Lowest here. Anecdote, offered because the gap is worse</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 class="sub">1 · Choose the rung by what the rule <em>is</em>, not by how badly you want it kept</h3>
+      <p>
+        The instinct when a rule matters is to push it as low and as hard as possible. But I think that is
+        the wrong axis. A rule has a decidable part and an undecidable part. The rungs differ in which part
+        they can carry, not in how much they care. "Every amount carries its own currency, and never a
+        default" survived as prose and evaporated as a predicate. The predicate could only ask about a key
+        set. Pushing that rule down a rung would not have strengthened it; it would have replaced it with
+        a weaker rule wearing its name.
+      </p>
+      <p>
+        So I would design to this split, tentatively. <strong>Prose carries the whole rule,
+        including the judgement.</strong> <strong>Mechanical rungs carry the part a machine can
+        settle</strong>, and they are honest about being a subset. A promotion that silently narrows the
+        rule is a loss disguised as a win. And nothing in a catch-count report will show it to you.
+      </p>
+
+      <h3 class="sub">2 · Prose is worth about its distance from the surrounding code</h3>
+      <p>
+        The confound in section 4 is the most useful thing this project taught me. It taught a lesson about
+        writing rules rather than enforcing them. A charter line that restates what the neighbouring files
+        already show is close to free, and close to worthless. The code was going to carry it anyway. The
+        same line becomes load-bearing exactly when the surrounding code would lead the agent somewhere
+        else.
+      </p>
+      <p>
+        So audit a charter against the codebase rather than against your intentions. For each line, ask
+        what the agent would do with that line deleted. If the answer is "the same thing, by imitation",
+        the line is documentation, not constraint. If the answer is "something else", that line is earning
+        its tokens. That line is also a candidate for a mechanical rung, if it happens to be decidable. I would not
+        push this further than a heuristic. One seed with a forty-line package is a very quiet imitation
+        surface, and a large legacy repo may drown prose entirely.
+      </p>
+
+      <h3 class="sub">3 · Put the check where the agent can still act on it</h3>
+      <p>
+        I hold this belief most strongly and can defend it least. Same rule, same violation, same model:
+        checked inside the turn, the agent fixed it and finished. But checked after the loop closed, it
+        burned both repair passes and ended <code>blocked</code>. My guess at the mechanism: a refusal is
+        feedback attached to the action that caused it. A post-hoc finding is a report about a file the
+        agent believes it already wrote correctly.
+      </p>
+      <p>
+        If that mechanism is real, the design implication is that a rung's job is not only to catch. Early
+        rungs teach within the turn; late rungs adjudicate. A harness with only late rungs may be correct
+        and still fail to converge. It spends its repair budget re-deriving what an in-turn refusal would
+        have said immediately. But this rests on a single failed run. It could be one bad sample.
+      </p>
+
+      <h3 class="sub">4 · Never let the rung that enforces a rule sit inside the rung it enforces against</h3>
+      <p>
+        Two holes in this project have the same shape. The hook lives in the charter, so the agent can
+        delete its own guard. The tests are the verifier, and the agent can rewrite them. In both cases the
+        enforcing artifact sits inside the blast radius of what it enforces against. And in both cases
+        nothing in the pipeline noticed.
+      </p>
+      <p>
+        State the four-for-four hook survival as non-evidence. The agent had write access to its own
+        guard, fixed the code instead, and did not appear to notice the alternative. But four runs on a
+        task with no incentive to fight is not a safety property. What I take from it is only that the
+        exposure exists and is cheap to close. Hold at least one rung the agent has no path to. And treat
+        a change to the verifier as a finding rather than a fix.
+      </p>
+
+      <h3 class="sub">5 · Keep one rung outside the process that produced the work</h3>
+      <p>
+        The E5 arm is the closest this project comes to an unambiguous result. Yet it is just an argument
+        about who grades the exam. The pipeline reported <code>done</code> with an empty findings list over
+        a tree holding two violations. The rung that found them was the one that did not run inside the
+        pipeline.
+      </p>
+      <p>
+        I would generalise that cautiously. So a self-report from the system that did the work is a
+        hypothesis. Only a check with independent access to the artifact converts it into a fact. CI is
+        the boring version, and it was the one that was right.
+      </p>
+
+      <h3 class="sub">6 · Do not rank rungs by how often they fire</h3>
+      <p>
+        Rung 3 recorded zero catches while rung 2 was running, because the hook is earlier in the path.
+        Rung 1 records zero catches permanently and by construction, and it is the rung that surfaced the
+        deadlock. A report sorted by catch count would have recommended deleting both.
+      </p>
+      <p>
+        So the number I would want, and did not collect: <em>what would reach the tree if this rung were
+        absent</em>. Measuring that means a switch-off, not a counter, which is uncomfortable. The cheap
+        metric is the misleading one, and the informative metric costs a full experimental arm per rung.
+        I do not have a way around that, and I would rather name it than pretend the counters are fine.
+      </p>
+
+      <h3 class="sub">7 · Leave a sanctioned exception, and read it as a signal</h3>
+      <p>
+        Unchanged from before the experiment, and unmeasured by it: every refusal should name its escape
+        hatch, and the harness should count the markers. One run annotated the conflict instead of
+        resolving it silently, and it produced a far better artifact than the run that rewrote the test.
+        Same rule, same rungs, different behaviour, n=1 each. I believe the escape hatch is what made the
+        good outcome available. Yet I cannot show it.
+      </p>
+
+      <h3 class="sub">8 · When to promote: the three tests say <em>eligible</em>, not <em>yet</em></h3>
+      <p>
+        This experiment has nothing to say about timing. So what follows comes from harnesses I have built
+        rather than from any run here. I flag that hard: readers may take this section as a rule, and it
+        is the section least entitled to be one.
+      </p>
+      <p>
+        Consequential, recurrent and decidable are a filter, not a trigger. They tell you a rule
+        <em>could</em> live at a mechanical rung. Whether to move it today is a separate question, and I
+        think it turns on a single asymmetry. A predicate costs you maintenance forever, while a rule left
+        in prose costs you a violation now and then. Promote when the violation is worse than the upkeep.
+        Most rules never get there, which is the outcome the promotion test exists to produce.
+      </p>
+      <p>
+        The signals I actually act on, in rough order of how much I trust them:
+      </p>
+      <ol class="sequence">
+        <li data-signal="block">
+          <span class="when">Violations are silent</span>
+          <span class="what">The strongest case, and the one E5 illustrates. If breaking the rule produces no symptom, prose is the only thing between you and the violation. No failing test, no error, just a wrong number in six months. And prose is weakest exactly when nobody is watching. Promote.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">You have restated it</span>
+          <span class="what">You already stated it in the charter. A rule you then write into a review comment, or a follow-up prompt, is a rule the prose is not carrying. That restatement is recurrence with an observable signal, rather than recurrence you are asserting. Two or three restatements is my threshold; I cannot defend the number.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">The rule survives a change of author</span>
+          <span class="what">Suppose the rule only matters because of how one person works. A predicate then turns a preference into an obligation. That obligation lands on everyone who touches the repo. Cheap to write, expensive to live with.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Not a trigger: it just bit you</span>
+          <span class="what">One painful violation is the most common reason people build a gate, and the worst. A single incident cannot establish recurrence, by definition. Write the prose, note the date, and see whether it happens again. The limits section of this page had to admit that nothing here establishes recurrence.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Not a trigger: it would be easy</span>
+          <span class="what">Decidability is a precondition, not a reason. "This is a two-line AST check" tells you the promotion is cheap, not that you need it. And a harness accumulating cheap gates is how you arrive at a pipeline nobody can explain.</span>
+        </li>
+      </ol>
+
+      <h3 class="sub">9 · When to demote, which I think is the more neglected direction</h3>
+      <p>
+        Harnesses ratchet. Teams add rungs after incidents and almost never remove them. But removing one
+        means arguing that a check is unnecessary, and nobody wants that argument attached to their name
+        when something later breaks. I have no data on the ratchet at all. I still think it is real, and
+        that the ratchet is how a harness becomes something people route around.
+      </p>
+      <p>
+        The signals I would treat as demotion candidates:
+      </p>
+      <ol class="sequence">
+        <li data-signal="pass">
+          <span class="when">Escape markers are climbing</span>
+          <span class="what">Already the position in section 3, stated there as watching the door. The action when the count spikes is demotion or rewriting, not tightening. Every marker is a case where a human decided the rule was wrong about their situation. And they took the sanctioned route to say so.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">The shadow has drifted from the rule</span>
+          <span class="what">Watch for a predicate that fires on things the rule does not care about. You are then enforcing the decidable shadow rather than the rule, and that shadow has gone bad. False positives are a demotion signal, not a threshold to tune. Tuning is how a predicate slowly becomes a different rule with the old rule's authority.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">The rung is a proxy for a rule nobody holds anymore</span>
+          <span class="what">Rules outlive their reasons. You need the reason, not the incident. If you cannot reconstruct why the rule exists, the gate is enforcing institutional memory it does not have. Demote to prose and see whether anyone objects.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Not a signal: zero catches</span>
+          <span class="what">Point 6, restated because it is the demotion argument people reach for first. Zero can mean shadowed by a rung above it, or structural like rung 1, or genuinely load-bearing prevention. Those look identical in a report and only one is a case for removal.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">Not a signal: "we never violate this anymore"</span>
+          <span class="what">The clean codebase and the rung are not independent. The rung is part of why the code is clean, and the clean code is then the imitation surface the agent follows. Section 4 is the same relationship seen from the other side. Removing a rung because everyone now observes its rule is survivorship reasoning. It removes the thing maintaining the condition it cites as evidence.</span>
+        </li>
+      </ol>
+      <p>
+        The move I would reach for first is not deletion but <strong>demotion by one rung</strong>. Drop the
+        predicate, keep the prose. The intent survives, and the maintenance stops. If you were wrong, the
+        failure mode is a violation that shows up in review. That beats a rule that vanished from the
+        repository's memory. Demotion also keeps the decision reversible, which is the only reason I am
+        comfortable recommending it on this little evidence.
+      </p>
+
+      <h3 class="sub">10 · One rung or several: count trust boundaries</h3>
+      <p>
+        The default should be one. Six existed here because the experiment needed six. I would not build
+        six for a real rule. And I do not think this page has earned the reading that more rungs is better.
+      </p>
+      <p>
+        Rungs 2 and 3 performed identically: both refused in-turn, both converged in zero repairs. So
+        having both bought no measurable enforcement, and it cost real clarity. The shadowing made rung 3
+        look deletable. And my report invented three deletion incidents, partly because two rungs occupied
+        the same moment in the path. Two rungs that differ only in strictness are redundancy. Two rungs
+        that differ in <em>what can reach them</em> are not.
+      </p>
+      <p>
+        So the question I would ask is not how many rungs, but how many distinct things I am declining to
+        trust. Rung 2 and rung 3 look redundant and are not, because the hook sits in the charter the agent
+        can edit. The tool gate does not. Rung 3 and rung 5 look redundant and are not, because one runs
+        inside the pipeline that produced the work. The other does not. Each of those differences is a
+        boundary. Adding a rung that shares a boundary with an existing one adds cost and no coverage.
+      </p>
+
+      <figure class="code">
+        <figcaption><span>the smallest set I would actually build</span><span class="tag warn">a preference, not a result</span></figcaption>
+<pre><code><span class="c-dim">BOUNDARY                      RUNG              WHY IT IS NOT THE OTHERS</span>
+the undecidable part          <span class="c-warn">0  prose</span>         no predicate can hold it
+inside the turn              <span class="c-block">3  tool gate</span>     teaches while the agent can act
+outside the pipeline         <span class="c-block">5  CI</span>            independent access to the tree
+
+<span class="c-dim">add only for a boundary you can name:</span>
+the agent's own config       <span class="c-warn">2  hook</span>          cheap, but agent-deletable
+capability, not conduct      <span class="c-pass">1  tool grant</span>    the call never exists</code></pre>
+      </figure>
+
+      <p>
+        Three, then: the prose, one in-turn refusal, one check outside the pipeline. Rung 0 is not a
+        redundant rung at all, because it carries the part of the rule the predicates cannot. Section 1
+        argues the same thing: a promoted rule is a narrowed rule. The in-turn refusal is there for
+        convergence as much as for enforcement, on the strength of a single failed run. The outside check
+        is there because a pipeline reported <code>done</code> over a dirty tree, which is the one thing
+        here I would defend without hedging.
+      </p>
+      <p>
+        Two cases still take one rung only. A rule whose violation is loud and immediate needs prose and
+        nothing else, since the failure teaches faster than a gate would. And a rule nobody can state as a
+        predicate has exactly one available rung, whether you like it or not. The error I see most often is
+        not too few rungs. Instead it is four rungs on the one rule somebody once got burned by. And prose
+        alone on the twenty rules nobody has been burned by yet.
+      </p>
+
+      <h3 class="sub">Practical advice, in the order I would actually do it</h3>
+      <ol class="plain">
+        <li>
+          <strong>Write the rule as prose first, in full, including the part no machine can check.</strong>
+          If you cannot state it in one sentence, no rung below will save it.
+        </li>
+        <li>
+          <strong>Ask what the codebase already teaches.</strong> If the surrounding code shows the
+          rule, the prose is documentation. If the code contradicts it, the prose is doing real work, and
+          you should expect to need a mechanical rung too.
+        </li>
+        <li>
+          <strong>Apply the three tests before promoting anything:</strong> consequential, recurrent,
+          decidable. Recurrence is the one people skip, and it is what stops you building a gate for something that happened once.
+        </li>
+        <li>
+          <strong>Then wait for a trigger.</strong> Eligible is not the same as due. Promote when
+          violations are silent, or when you have caught yourself restating the rule after already writing
+          it down. Do not promote because the rule broke once, and do not promote because the check would
+          be easy to write.
+        </li>
+        <li>
+          <strong>Count the boundaries you are declining to trust, and build one rung per boundary.</strong>
+          For most rules that is prose, one in-turn refusal, and one check outside the pipeline. Two rungs
+          that differ only in strictness are redundancy. That redundancy also wrecks your ability to tell
+          which one is working.
+        </li>
+        <li>
+          <strong>Write the predicate once, as a pure function of its inputs, with no imports from your
+          repo.</strong> Then mount it at every rung that needs it. Two implementations of one rule will
+          disagree, and the agent will find the seam before you do.
+        </li>
+        <li>
+          <strong>Put the first mechanical check inside the turn</strong>: a refusal at the tool boundary rather than a report afterward. Then the agent learns while it can still act.
+        </li>
+        <li>
+          <strong>Put the last one outside the pipeline entirely.</strong> Independent access to the
+          artifact is what makes <code>done</code> mean anything.
+        </li>
+        <li>
+          <strong>Audit for enforcers inside the blast radius.</strong> Hook configs, test files, lint
+          configs, the gate's own thresholds. Anything the agent can edit is not a constraint on the agent.
+        </li>
+        <li>
+          <strong>Name the escape hatch in every refusal, and count its use.</strong> A spike in markers is
+          the rule asking to be changed.
+        </li>
+        <li>
+          <strong>Review for demotion on a schedule, because it will never happen on demand.</strong>
+          Rising escape markers, false positives, or a rule whose reason nobody can reconstruct are all
+          candidates. Demote by one rung: drop the predicate, keep the prose. Do not delete the rule
+          outright, so being wrong costs you a review comment instead of a forgotten constraint.
+        </li>
+        <li>
+          <strong>Do not trust catch counts.</strong> Switch rungs off instead. Assume any rung reading
+          zero is either shadowed or structural, until you have turned the rung above it off.
+        </li>
+        <li>
+          <strong>Instrument the instrument.</strong> Both measurement bugs here flattered the thesis. If
+          your harness report has never told you something inconvenient, that is information about the
+          report.
+        </li>
+      </ol>
+
+      <div class="takeaway">
+        <span class="label">The honest summary</span>
+        <p>
+          The ladder is a decent way to think about where a rule lives, and I would build the next harness
+          this way. That reading is a preference formed by experience, not a conclusion licensed by data.
+          Twelve runs can show you a mechanism exists. They cannot tell you how often it matters. Writing
+          about agents confuses the two, including my own report on this project, twice. If you take one
+          thing from the section, take the shape of the argument rather than any of its numbers. And build
+          your comparison so it is capable of coming out against you.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>Layers and Promotion</strong>, an experiment. CC BY 4.0.
+      <strong>Ian Johnson</strong>, <em>Harness Engineering</em>.</div>
+    <div>Code · <a href="https://github.com/tacoda/iii-harness-layers-and-promotion">iii-harness-layers-and-promotion</a> ·
+      built on · <a href="https://iii.dev">iii</a></div>
+    <div>Reads alongside · <a href="/iii-harness/">Building a harness with iii</a> (the shape) ·
+      <a href="/guardrails/">Five Guardrails</a> (the altitudes) ·
+      <a href="/harness/">Promotion to the Harness</a> (one predicate, many mounts) ·
+      <a href="/factory/">A lights-on factory</a> (this shape, applied to delivery)</div>
+    <div>Colour encodes outcome:
+      <span style="color:var(--brick)">refused</span> ·
+      <span style="color:var(--gold-ink)">repaired</span> ·
+      <span style="color:var(--forest)">clean</span>.</div>
+  </footer>
+
+</div>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+  const nodes = [...document.querySelectorAll("pre.mermaid")];
+  const source = new Map(nodes.map(el => [el, el.textContent]));
+  const token = name => getComputedStyle(document.documentElement)
+    .getPropertyValue(name).trim();
+
+  /* The palette is read from the page's own tokens, so one definition serves
+     light and dark, prefers-color-scheme and the explicit toggle. Every
+     background stays transparent so the paper shows through. */
+  const themeVariables = () => ({
+    background: "transparent",
+    mainBkg: token("--surface-2"),
+    primaryColor: token("--surface-2"),
+    primaryTextColor: token("--ink"),
+    primaryBorderColor: token("--rule"),
+    nodeBorder: token("--rule"),
+    lineColor: token("--ink-3"),
+    textColor: token("--ink-2"),
+    clusterBkg: "transparent",
+    clusterBorder: token("--rule"),
+    edgeLabelBackground: token("--ground"),
+    /* sequence notes default to mermaid's lemon, which is a second palette */
+    noteBkgColor: token("--surface-2"),
+    noteTextColor: token("--ink"),
+    noteBorderColor: token("--rule"),
+    fontFamily: token("--mono"),
+    fontSize: "13px"
+  });
+
+  /* Same four signal colours the prose uses: brick blocks, gold warns,
+     forest passes, and dim is structure rather than a step. */
+  const signals = () => [
+    `classDef block fill:${token("--brick-wash")},stroke:${token("--brick")},color:${token("--ink")}`,
+    `classDef warn fill:${token("--gold-wash")},stroke:${token("--gold")},color:${token("--ink")}`,
+    `classDef pass fill:${token("--forest-wash")},stroke:${token("--forest")},color:${token("--ink")}`,
+    `classDef dim fill:transparent,stroke:${token("--rule")},color:${token("--ink-3")}`
+  ].join("\n");
+
+  async function render() {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: "base",
+      themeVariables: themeVariables(),
+      flowchart: { htmlLabels: false, curve: "linear", rankSpacing: 38,
+                   nodeSpacing: 28, padding: 8, useMaxWidth: true,
+                   wrappingWidth: 240 },
+      sequence: { useMaxWidth: true, mirrorActors: false }
+    });
+    for (const el of nodes) {
+      el.removeAttribute("data-processed");
+      /* classDef is flowchart grammar; a sequenceDiagram fails to parse with
+         the signal block appended, so it renders without one. */
+      const src = source.get(el);
+      el.textContent = /^\s*(flowchart|graph)\b/m.test(src)
+        ? `${src}\n${signals()}` : src;
+    }
+    await mermaid.run({ nodes });
+  }
+
+  render();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+  new MutationObserver(render).observe(document.documentElement,
+    { attributes: true, attributeFilter: ["data-theme"] });
+</script>

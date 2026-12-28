@@ -1,0 +1,728 @@
+---
+title: "Building a Harness with iii"
+seo_title: "Building a Harness with iii · Harness Engineering · Ian Johnson"
+description: "The harness is the graph, not the agent. Six worker nodes over a durable queue turn a topic into a briefing on its neighboring disciplines, with exactly one agent loop in the whole system. By Ian Johnson."
+social_title: "Building a Harness with iii"
+social_description: "The harness is the graph, not the agent. Six worker nodes, one durable queue, and exactly one agent loop in the whole system."
+twitter_description: "The harness is the graph, not the agent. Six nodes, one durable queue, one agent loop."
+og_type: "article"
+author: "Ian Johnson"
+voice_register: "informational"
+voice_english: "ste"
+voice_first_person: "exempt: reviewed 2026-08-27, kept impersonal by author decision"
+fonts: "mono"
+styles:
+  - "letterpress/core-diagrams.css"
+  - "letterpress/links.css"
+---
+<div class="shell">
+
+  <header class="masthead">
+    <div class="eyebrow">
+      <a class="backlink" href="/resources">← Resources</a>
+      <span class="sep">/</span>
+      <span>Harness Engineering</span>
+      <span class="sep">/</span>
+      <span>Building a harness with iii</span>
+      <span class="sep">/</span>
+      <span>Six nodes, one queue</span>
+    </div>
+    <h1>The harness is the <em>graph</em>, not the agent</h1>
+    <p class="standfirst">
+      The default mental picture of an AI system is one agent with many tools. The other shape is
+      many small nodes with one job each, wired together through a durable queue. In that shape the
+      model call is just what happens inside some of them. This is that shape built end to end: a
+      topic goes in, a briefing on its neighboring disciplines comes out. Exactly one agent loop
+      runs in the entire system.
+    </p>
+    <p class="byline">
+      <span class="by">Words by</span>
+      <span class="name">Ian Johnson</span>
+      <span class="role">author of <em>Harness Engineering</em> · tacoda.dev</span>
+    </p>
+
+    <div class="provenance">
+      companion repo · <a href="https://github.com/tacoda/iii-concept-expander"><code>github.com/tacoda/iii-concept-expander</code></a><br>
+      substrate · <a href="https://iii.dev">iii</a> · 6 pipeline nodes (1 TypeScript, 5 Python) · 5 managed infra workers · <code>ANTHROPIC_API_KEY</code><br>
+      the job · intake a topic, research it, name the adjacent disciplines, write the briefing<br>
+      the shape · asynchronous end to end · <code>/expand</code> returns immediately · poll <code>/result</code> to watch the stage advance<br>
+      substitutions · web search = whatever tool your domain needs · the four LLM nodes = your own stages
+    </div>
+
+    <dl class="signals">
+      <div class="signal">
+        <span class="swatch warn"></span>
+        <div>
+          <dt>Node</dt>
+          <dd>A worker with one job. Registers functions, subscribes to a queue topic, and knows nothing about its neighbors.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch block"></span>
+        <div>
+          <dt>Queue</dt>
+          <dd>The durable handoff. Publishing a queue topic is the only way one node reaches the next.</dd>
+        </div>
+      </div>
+      <div class="signal">
+        <span class="swatch pass"></span>
+        <div>
+          <dt>State &amp; traces</dt>
+          <dd>The job object every node reads and writes, and the spans and logs that make the run legible afterward.</dd>
+        </div>
+      </div>
+    </dl>
+  </header>
+
+    <details class="toc">
+    <summary>Contents <span class="toc-meta">7 sections</span></summary>
+    <nav aria-label="Building the harness">
+      <ol>
+        <li><a href="#rung-0"><span class="n">0</span> The shape</a></li>
+        <li><a href="#rung-1"><span class="n">1</span> The engine</a></li>
+        <li><a href="#rung-2"><span class="n">2</span> A node</a></li>
+        <li><a href="#rung-3"><span class="n">3</span> The handoff</a></li>
+        <li><a href="#rung-4"><span class="n">4</span> The agent node</a></li>
+        <li><a href="#rung-5"><span class="n">5</span> Driving it</a></li>
+        <li><a href="#tradeoffs"><span class="n">6</span> Tradeoffs</a></li>
+      </ol>
+    </nav>
+  </details>
+
+  <!-- ============ RUNG 0 ============ -->
+  <section class="rung" id="rung-0">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">0</span>
+        <div class="meter" role="img" aria-label="The shape">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The shape</span>
+      </div>
+      <div>
+        <h2>One agent with six tools, or six nodes with one job each</h2>
+        <p class="thesis">
+          Both shapes solve this problem. They fail differently, and the failure modes are the
+          reason to choose deliberately rather than by habit.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code diagram">
+        <figcaption><span>the pipeline</span><span class="tag block">every arrow is a durable publish</span></figcaption>
+<pre class="mermaid">
+flowchart TD
+  req["POST /expand {topic}"] --> api["api-worker"]
+  api -- expand.plan --> planner["planner-worker · LLM: topic → research angles"]
+  planner -- expand.research --> researcher["research-worker · agent loop: tools::web_search ×N"]
+  researcher -- expand.neighbors --> neighbors["neighbors-worker · LLM: adjacent disciplines"]
+  neighbors -- expand.synthesis --> synth["synthesis-worker · LLM: related topics + how they relate"]
+  synth -- "state: done" --> read["api-worker reads state"]
+  read --> res["POST /result {job_id}"]
+  class api,planner,neighbors,synth,read warn
+  class researcher pass
+  class req,res dim
+</pre>
+      </figure>
+
+      <p>
+        Little of this is agentic. Four of the five model-calling nodes are one
+        constrained LLM call with a fixed input and output shape. Only
+        <code>research-worker</code> runs a real loop, because only research needs one:
+        the number of searches is not knowable in advance. Everything else is a transformation that
+        happens to use a model.
+      </p>
+
+      <div class="tablewrap">
+        <table>
+          <caption>the two shapes, honestly compared</caption>
+          <thead>
+            <tr><th>Property</th><th>One agent, six tools</th><th>Six nodes, one queue</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Time to first version</td><td><strong>Faster.</strong> One file, one prompt</td><td>Slower. Six workers and a config</td></tr>
+            <tr><td>Where a failure lands</td><td>Somewhere in a long transcript</td><td><strong>On one node, with its topic and job id</strong></td></tr>
+            <tr><td>Retry granularity</td><td>The whole task</td><td><strong>The failed stage</strong></td></tr>
+            <tr><td>Crash mid-run</td><td>The run is gone</td><td><strong>The queue still holds the handoff</strong></td></tr>
+            <tr><td>Cost control</td><td>One model for everything</td><td><strong>Per-node model and effort</strong></td></tr>
+            <tr><td>Long-running work</td><td>Bounded by one session</td><td><strong>Bounded by nothing; it is a queue</strong></td></tr>
+            <tr class="flag"><td>Where reasoning happens</td><td>Everywhere, continuously</td><td>Only where you put it, which is also the cost</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout">
+        <span class="label">The honest case against this shape</span>
+        <p>
+          That last row cuts both ways. A pipeline cannot decide it needs a seventh stage, because
+          you decided the stages when you drew the graph. If the work varies in structure from run
+          to run, one agent with good tools will beat a fixed graph. That mismatch is not one
+          durability can fix. Reach for this shape when the <em>stages</em> are stable and the
+          <em>content</em> is not.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 1 ============ -->
+  <section class="rung" id="rung-1">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">1</span>
+        <div class="meter" role="img" aria-label="Step 1 of 5">
+          <i class="on"></i><i></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The engine</span>
+      </div>
+      <div>
+        <h2>What you get before you write anything</h2>
+        <p class="thesis">
+          The infrastructure a pipeline like this needs is queue, state, HTTP, configuration, and
+          observability. In iii those are workers you declare rather than services you stand up.
+        </p>
+        <div class="chips">
+          <span class="chip kind-config"><b>engine</b> config.yaml</span>
+          <span class="chip kind-config"><b>per-worker</b> config/*.yaml</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>config.yaml · the entire infrastructure declaration</span><span class="tag pass">five managed workers</span></figcaption>
+<pre><code><span class="c-dim"># Only managed infrastructure workers live here. The 6 custom pipeline nodes</span>
+<span class="c-dim"># (api, planner, research, neighbors, synthesis, tools) self-connect as local</span>
+<span class="c-dim"># processes so their ANTHROPIC_API_KEY comes from the host env, never git.</span>
+workers:
+  - name: iii-observability
+  - name: configuration
+  - name: state
+  - name: queue
+  - name: http</code></pre>
+      </figure>
+
+      <p>
+        Five lines. Each one expands into a real subsystem configured in <code>config/</code>. The
+        HTTP server binds <code>0.0.0.0:3111</code> with a request timeout and a concurrency limit.
+        The state store then enables trigger fan-out. The queue picks a persistence adapter.
+        Meanwhile, observability turns on traces, metrics, and logs under the service name
+        <code>concept-expander</code>.
+      </p>
+
+      <p>
+        The comment matters as much as the config. This file deliberately leaves the pipeline nodes
+        <em>out</em>, because they need <code>ANTHROPIC_API_KEY</code> and git tracks the file. They
+        self-connect as local processes and read the key from the host environment. To run a node as
+        an engine-managed microVM instead, ship an <code>iii.worker.yaml</code>: the manifest's
+        <code>env:</code> map injects the key.
+      </p>
+
+      <div class="takeaway">
+        <span class="label">The line worth drawing</span>
+        <p>
+          Declared infrastructure goes in the repo. Anything that needs a secret stays out of it
+          until a manifest exists to inject that secret. That split is visible in this
+          config, and getting it wrong is how keys end up in git history.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 2 ============ -->
+  <section class="rung" id="rung-2">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">2</span>
+        <div class="meter" role="img" aria-label="Step 2 of 5">
+          <i class="on"></i><i class="on"></i><i></i><i></i><i></i>
+        </div>
+        <span class="meter-label">A node</span>
+      </div>
+      <div>
+        <h2>Register a function, subscribe to a topic, publish the next one</h2>
+        <p class="thesis">
+          A node is not a class hierarchy or a framework subclass, but a connection, a handler,
+          and a trigger. Five Python nodes and one TypeScript node in this pipeline share the same
+          three-line skeleton.
+        </p>
+        <div class="chips">
+          <span class="chip kind-agent"><b>py</b> register_worker · InitOptions</span>
+          <span class="chip kind-agent"><b>ts</b> registerWorker</span>
+          <span class="chip kind-config"><b>trigger</b> durable:subscriber</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>workers/planner-worker/src/planner_worker.py</span><span class="tag warn">a whole node</span></figcaption>
+<pre><code><span class="c-dim">"""Node 1: break the incoming topic into concrete research angles."""</span>
+import os
+
+import anthropic
+from iii import register_worker, InitOptions
+from iii_helpers.observability import Logger
+
+worker = register_worker(
+    os.environ.get("III_URL", "ws://localhost:49134"),
+    InitOptions(worker_name="planner-worker"),
+)
+logger = Logger()
+client = anthropic.Anthropic()      <span class="c-dim"># ANTHROPIC_API_KEY from host env</span>
+
+
+def get_job(job_id: str) -&gt; dict:
+    return worker.trigger(
+        {"function_id": "state::get", "payload": {"scope": "jobs", "key": job_id}}
+    ) or {}
+
+
+def publish(topic: str, job_id: str) -&gt; None:
+    worker.trigger(
+        {"function_id": "<span class="c-block">iii::durable::publish</span>",
+         "payload": {"topic": topic, "data": {"job_id": job_id}}}
+    )</code></pre>
+      </figure>
+
+      <p>
+        Everything a node can do to the outside world goes through <code>worker.trigger</code> with
+        a <code>function_id</code>. Reading state is <code>state::get</code>, and writing it is
+        <code>state::set</code>. Handing off is <code>iii::durable::publish</code>, and calling
+        another node's capability is that node's function id. One verb, and the id says which
+        subsystem you are talking to.
+      </p>
+
+      <p>
+        The consequence is that nodes have no imports of each other. <code>planner-worker</code> does
+        not know <code>research-worker</code> exists: it publishes to <code>expand.research</code>
+        and stops caring. Because of that decoupling, you can restart, redeploy, or rewrite one node
+        on its own, in a different language. One of these six is TypeScript and the
+        other five are Python for that reason.
+      </p>
+
+      <div class="callout">
+        <span class="label">The tradeoff hiding in that decoupling</span>
+        <p>
+          Nothing checks that <code>expand.research</code> has a subscriber. Publish to a queue topic
+          nobody listens to and the job stops advancing, with no error anywhere. That silence is the
+          cost of a string-keyed graph, which is why the <code>stage</code> field in rung 3 is not
+          optional bookkeeping.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 3 ============ -->
+  <section class="rung" id="rung-3">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">3</span>
+        <div class="meter" role="img" aria-label="Step 3 of 5">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i>
+        </div>
+        <span class="meter-label">The handoff</span>
+      </div>
+      <div>
+        <h2>The queue carries a job id, and nothing else</h2>
+        <p class="thesis">
+          Every message on the wire is <code>{"job_id": "..."}</code>. The actual work product lives
+          in the state store under that id. Each node reads it, adds its piece, and advances the
+          stage.
+        </p>
+        <div class="chips">
+          <span class="chip kind-block"><b>topic</b> expand.plan → research → neighbors → synthesis</span>
+          <span class="chip kind-make"><b>state</b> scope: jobs · key: job_id</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>workers/api-worker/src/worker.ts · intake</span><span class="tag block">202, then the queue takes over</span></figcaption>
+<pre><code>const jobId = randomUUID();
+logger.info('accepted expand job', { jobId, topic });
+
+await worker.trigger({
+  function_id: 'state::set',
+  payload: {
+    scope: 'jobs', key: jobId,
+    value: { status: 'pending', topic, <span class="c-pass">stage: 'plan'</span> },
+  },
+});
+
+<span class="c-dim">// Hand off to the first pipeline node via the durable queue.</span>
+await worker.trigger({
+  function_id: '<span class="c-block">iii::durable::publish</span>',
+  payload: { topic: 'expand.plan', data: { job_id: jobId } },
+});
+
+return {
+  <span class="c-pass">status_code: 202</span>,
+  body: { job_id: jobId, status: 'pending' },
+  headers: { 'Content-Type': 'application/json' },
+};</code></pre>
+      </figure>
+
+      <p>
+        The intake returns <code>202</code> at once. The request cannot wait for research to
+        finish, because this pipeline runs for minutes. So the caller gets an id, the queue drives
+        the rest, and <code>/result</code> reports where it has got to.
+      </p>
+
+      <h3 class="sub">Why the payload is a pointer and not the data</h3>
+      <ol class="sequence">
+        <li data-signal="block">
+          <span class="when">Message size</span>
+          <span class="what">Research findings are long. Putting them on the queue makes every message large, and every retry re-delivers all of it.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">One writer</span>
+          <span class="what">The job object has a single owner at a time, the node currently handling that stage. Reading and writing it is a get and a set, not a merge.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">Inspectable</span>
+          <span class="what">The whole state of a run is one key in one scope. Polling <code>/result</code> is just reading it, and so is debugging.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">The catch</span>
+          <span class="what">Two nodes handling the same job concurrently would clobber each other. This pipeline is strictly sequential, so that clash does not arise. A fan-out stage would need the merge this design avoids.</span>
+        </li>
+      </ol>
+
+      <p>
+        The <code>stage</code> field is what makes a stalled run diagnosable. A job sitting at
+        <code>research</code> for ten minutes tells you which node to look at. It also names the
+        stage whose subscriber never started, so you learn why nothing is happening. Without that
+        field, a pipeline that stops looks exactly like a pipeline that is slow.
+      </p>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 4 ============ -->
+  <section class="rung" id="rung-4">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">4</span>
+        <div class="meter" role="img" aria-label="Step 4 of 5">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i>
+        </div>
+        <span class="meter-label">The agent node</span>
+      </div>
+      <div>
+        <h2>One node runs a loop, and its tool is another node</h2>
+        <p class="thesis">
+          <code>research-worker</code> is the only node that cannot know in advance how much work it
+          needs. It gets a real agent loop, and the tool that loop calls is a function id on a
+          different worker.
+        </p>
+        <div class="chips">
+          <span class="chip kind-agent"><b>node</b> research-worker</span>
+          <span class="chip kind-cmd"><b>tool</b> tools::web_search</span>
+          <span class="chip kind-config"><b>loop</b> tool_runner · until_done</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>workers/research-worker/src/research_worker.py</span><span class="tag pass">the tool is a node</span></figcaption>
+<pre><code>@beta_tool
+def web_search(query: str) -&gt; str:
+    """Search the web for current information about a query.
+
+    Args:
+        query: A focused search query.
+    """
+    logger.info(f"web_search -&gt; tools-worker: {query!r}")
+    return worker.trigger(
+        {"function_id": "<span class="c-warn">tools::web_search</span>", "payload": {"query": query},
+         "timeout_ms": 170_000}
+    ) or ""
+
+
+def research_handler(payload: dict) -&gt; None:
+    ...
+    runner = client.beta.messages.tool_runner(
+        model=MODEL,
+        max_tokens=8000,
+        output_config={"effort": "high"},
+        tools=[web_search],
+        system=(
+            "You are a research agent. Investigate the topic along the given angles, "
+            "using the web_search tool as needed to ground yourself in current, factual "
+            "information. Produce concise notes capturing key concepts, findings, and any "
+            "fields or disciplines the topic touches. <span class="c-warn">Do not write a final essay yet.</span>"
+        ),
+        messages=[{"role": "user", "content": f"Topic: {topic}\n\nResearch angles:\n{angle_list}"}],
+    )
+    final = runner.until_done()
+    findings = "".join(b.text for b in final.content if b.type == "text")
+
+    job["findings"] = findings
+    job["stage"] = "neighbors"
+    set_job(job_id, job)
+    <span class="c-block">publish("expand.neighbors", job_id)</span></code></pre>
+      </figure>
+
+      <p>
+        The tool function body is one <code>worker.trigger</code>. The model thinks it is calling
+        <code>web_search</code>. The real event is a message to <code>tools-worker</code>,
+        which owns the search capability for the whole system. Swapping the search provider then changes
+        one node, and no other node notices. The generous
+        <code>timeout_ms</code> is there because a cross-node tool call is a network round trip, not
+        a function call.
+      </p>
+
+      <h3 class="sub">The sentence doing the most work</h3>
+      <p>
+        <strong>"Do not write a final essay yet."</strong> Without that line, a capable model reads
+        "research this topic" and delivers a polished writeup. That writeup then becomes the input to
+        three more stages, each of which wants to write its own. The instruction that holds a stage
+        inside its scope is usually a prohibition, not a description, and every node's prompt here
+        carries one.
+      </p>
+
+      <div class="takeaway">
+        <span class="label">Put the loop where the uncertainty is</span>
+        <p>
+          Agent loops are expensive and hard to observe. Four of these six nodes do not need one, so
+          they do not get one. Decide per node instead of making the whole system agentic
+          because one part of it has to be. That choice is most of what keeps this shape affordable
+          and debuggable.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RUNG 5 ============ -->
+  <section class="rung" id="rung-5">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">5</span>
+        <div class="meter" role="img" aria-label="Step 5 of 5">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Driving it</span>
+      </div>
+      <div>
+        <h2>Three ways in, one of them for debugging</h2>
+        <p class="thesis">
+          You reach the same pipeline over HTTP, from the CLI, or from a script. The CLI hits one
+          node at a time, and the script does the whole thing. The middle one is the one you will
+          use most while building.
+        </p>
+        <div class="chips">
+          <span class="chip kind-config"><b>http</b> :3111/expand · /result</span>
+          <span class="chip kind-cmd"><b>cli</b> iii trigger</span>
+          <span class="chip kind-make"><b>script</b> scripts/expand.sh</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <figure class="code">
+        <figcaption><span>two terminals, then a topic</span><span class="tag pass">local development</span></figcaption>
+<pre><code>export ANTHROPIC_API_KEY=sk-ant-...
+
+<span class="c-dim"># terminal 1 — start the engine + managed infra workers</span>
+iii --config config.yaml
+
+<span class="c-dim"># terminal 2 — start the 6 pipeline nodes (installs deps on first run)</span>
+./scripts/dev.sh
+
+<span class="c-dim"># one-shot: kick off a topic, poll to completion, print the summary</span>
+./scripts/expand.sh "cellular automata"</code></pre>
+      </figure>
+
+      <p>
+        You can also call one node directly, through the engine:
+      </p>
+
+      <figure class="code">
+        <figcaption><span>call one node directly, through the engine</span><span class="tag warn">the debugging affordance</span></figcaption>
+<pre><code>iii trigger http::expand --json '{"body":{"topic":"cellular automata"}}'
+iii trigger http::result --json '{"body":{"job_id":"&lt;id&gt;"}}'</code></pre>
+      </figure>
+
+      <p>
+        You can invoke any node's function by id with a synthetic payload, skipping the HTTP layer
+        and earlier stages. So a broken synthesis stage is reproducible. Trigger
+        <code>synthesis</code> against a job id that already has findings, and skip the four
+        minutes of research. In a monolithic agent the equivalent is
+        replaying a transcript and hoping.
+      </p>
+
+      <h3 class="sub">What the observability config buys</h3>
+      <ol class="sequence">
+        <li data-signal="pass">
+          <span class="when">Traces</span>
+          <span class="what">The observability worker exports OpenTelemetry spans at full sampling to memory for local work. A run is a tree across six processes rather than six unrelated log streams.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">Logs</span>
+          <span class="what">Every node uses the same <code>Logger</code> helper, so <code>logger.info("research complete; handing to neighbors node")</code> lands correlated with the span that emitted it.</span>
+        </li>
+        <li data-signal="warn">
+          <span class="when">The default</span>
+          <span class="what">Exporter is <code>memory</code> and sampling is <code>1.0</code>. Both are correct for development and wrong for production, so change them before this ever handles real volume.</span>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- ============ TRADEOFFS ============ -->
+  <section class="rung" id="tradeoffs">
+    <div class="rung-head">
+      <div class="rung-index">
+        <span class="num">6</span>
+        <div class="meter" role="img" aria-label="Tradeoffs">
+          <i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>
+        </div>
+        <span class="meter-label">Tradeoffs</span>
+      </div>
+      <div>
+        <h2>When to reach for a graph, and when not to</h2>
+        <p class="thesis">
+          This shape is not better than one agent with good tools, only better at some things and
+          worse at others. The honest version of that list is short.
+        </p>
+      </div>
+    </div>
+
+    <div class="rung-body">
+      <h3 class="sub">Reach for it when</h3>
+      <ul>
+        <li><strong>The stages are stable.</strong> You can name them before you start, and they do not change per run.</li>
+        <li><strong>The work outlives a session.</strong> Minutes to hours, where "keep an agent loop open" stops being an answer.</li>
+        <li><strong>Stages deserve different budgets.</strong> A planner is a cheap call; research is expensive. So one model and one effort level for both is waste at one end and a constraint at the other.</li>
+        <li><strong>Partial progress is worth keeping.</strong> If losing four minutes of research to a crash in synthesis is unacceptable, the durable handoff is the whole reason to be here.</li>
+      </ul>
+
+      <h3 class="sub">Do not reach for it when</h3>
+      <ul>
+        <li><strong>The structure varies per run.</strong> A fixed graph cannot decide it needs a different shape today, and that gap is disqualifying.</li>
+        <li><strong>The whole thing takes ten seconds.</strong> The queue, the state store, and six processes are pure overhead against one call that finishes before the infrastructure finishes starting.</li>
+        <li><strong>You have not proved the pipeline yet.</strong> Write it as one agent first. Then split it when a stage starts deserving its own budget, its own retry, or its own language.</li>
+      </ul>
+
+      <div class="callout">
+        <span class="label">The failure this shape does not fix</span>
+        <p>
+          Durability protects the handoff, not the content. If <code>neighbors-worker</code> returns
+          a confident list of subtly wrong disciplines, the queue delivers that wrongness to
+          synthesis with perfect reliability. Then the briefing at the end is fluent and incorrect.
+          Every node is a place where a model can be plausibly wrong. Still, the topology changes
+          none of that risk. It changes only how fast you can find which node did it.
+        </p>
+      </div>
+
+      <h3 class="sub">Where this sits</h3>
+      <ol class="sequence">
+        <li data-signal="warn">
+          <span class="when">pi</span>
+          <span class="what"><a href="/pi-harness/">Building a harness with pi</a> is the opposite construction: take one existing agent and subtract until it fits a new domain. One process, one loop, six extension surfaces.</span>
+        </li>
+        <li data-signal="block">
+          <span class="when">This page</span>
+          <span class="what">Compose from parts instead. Many processes, one loop total, and the wiring is the artifact you are designing.</span>
+        </li>
+        <li data-signal="pass">
+          <span class="when">The factory</span>
+          <span class="what"><a href="/factory/">A lights-on factory</a> is this shape applied to software delivery. Governance gates and provenance sit on the same queue, which takes a tracker card and returns a merged pull request.</span>
+        </li>
+      </ol>
+
+      <div class="takeaway">
+        <span class="label">The one-sentence version</span>
+        <p>
+          Known stages, unknown content: make the wiring durable, and put the agent loop only where
+          the uncertainty lives.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div><strong>Building a Harness with iii</strong>, six nodes and one queue.
+      <strong>Ian Johnson</strong>, <em>Harness Engineering</em>.</div>
+    <div>Companion repo ·
+      <a href="https://github.com/tacoda/iii-concept-expander"><code>github.com/tacoda/iii-concept-expander</code></a></div>
+    <div>Related · <a href="/pi-harness/">Building a harness with pi</a> ·
+      <a href="/harness/">Promotion to the harness</a> ·
+      <a href="/factory/">The factory</a></div>
+    <div>Colour encodes the part:
+      <span style="color:var(--gold-ink)">node</span> ·
+      <span style="color:var(--brick)">queue</span> ·
+      <span style="color:var(--forest)">state &amp; traces</span>.</div>
+  </footer>
+
+</div>
+
+<script type="module">
+  import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+
+  const nodes = [...document.querySelectorAll("pre.mermaid")];
+  const source = new Map(nodes.map(el => [el, el.textContent]));
+  const token = name => getComputedStyle(document.documentElement)
+    .getPropertyValue(name).trim();
+
+  /* The palette is read from the page's own tokens, so one definition serves
+     light and dark, prefers-color-scheme and the explicit toggle. Every
+     background stays transparent so the paper shows through. */
+  const themeVariables = () => ({
+    background: "transparent",
+    mainBkg: token("--surface-2"),
+    primaryColor: token("--surface-2"),
+    primaryTextColor: token("--ink"),
+    primaryBorderColor: token("--rule"),
+    nodeBorder: token("--rule"),
+    lineColor: token("--ink-3"),
+    textColor: token("--ink-2"),
+    clusterBkg: "transparent",
+    clusterBorder: token("--rule"),
+    edgeLabelBackground: token("--ground"),
+    /* sequence notes default to mermaid's lemon, which is a second palette */
+    noteBkgColor: token("--surface-2"),
+    noteTextColor: token("--ink"),
+    noteBorderColor: token("--rule"),
+    fontFamily: token("--mono"),
+    fontSize: "13px"
+  });
+
+  /* Same four signal colours the prose uses: brick blocks, gold warns,
+     forest passes, and dim is structure rather than a step. */
+  const signals = () => [
+    `classDef block fill:${token("--brick-wash")},stroke:${token("--brick")},color:${token("--ink")}`,
+    `classDef warn fill:${token("--gold-wash")},stroke:${token("--gold")},color:${token("--ink")}`,
+    `classDef pass fill:${token("--forest-wash")},stroke:${token("--forest")},color:${token("--ink")}`,
+    `classDef dim fill:transparent,stroke:${token("--rule")},color:${token("--ink-3")}`
+  ].join("\n");
+
+  async function render() {
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: "strict",
+      theme: "base",
+      themeVariables: themeVariables(),
+      flowchart: { htmlLabels: false, curve: "linear", rankSpacing: 38,
+                   nodeSpacing: 28, padding: 8, useMaxWidth: true,
+                   wrappingWidth: 240 },
+      sequence: { useMaxWidth: true, mirrorActors: false }
+    });
+    for (const el of nodes) {
+      el.removeAttribute("data-processed");
+      /* classDef is flowchart grammar; a sequenceDiagram fails to parse with
+         the signal block appended, so it renders without one. */
+      const src = source.get(el);
+      el.textContent = /^\s*(flowchart|graph)\b/m.test(src)
+        ? `${src}\n${signals()}` : src;
+    }
+    await mermaid.run({ nodes });
+  }
+
+  render();
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
+  new MutationObserver(render).observe(document.documentElement,
+    { attributes: true, attributeFilter: ["data-theme"] });
+</script>
