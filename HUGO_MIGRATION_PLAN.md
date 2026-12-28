@@ -21,7 +21,8 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
   - [x] Reusable Pages workflow in `tacoda/.github` (`v1`); hub workflow calls `tacoda/.github/.github/workflows/hugo-pages.yml@v1`.
   - [ ] Starter template `tacoda/hugo-site-template`.
   - [x] Pilot: `keystone` migrated and deployed at https://keystone.tacoda.dev/ (PR `tacoda/keystone#13` merged; HTTPS enforced; `www.tacoda.dev/keystone/` redirects to the subdomain; `gh-pages` retired with tag `pre-hugo`; hub card/link updated; body, metadata and PLEXUS CSS verified byte-for-byte).
-  - [ ] Roll out remaining projects; retire `gh-pages` branches.
+  - [x] `open-refinery` migrated at https://open-refinery.tacoda.dev/ (DAYLIGHT profile; PR #2 merged; HTTPS enforced; hub links updated; `gh-pages` retired with tag `pre-hugo`).
+  - [ ] Roll out remaining projects (next: `sigma`); retire `gh-pages` branches.
 
 ## Target architecture
 
@@ -68,6 +69,6 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
 ## Next steps
 
 1. **Hub cutover:** merge draft PR #1 (`hugo-migration` → `main`) when ready; verify `www.tacoda.dev`, `/resources` bounce, `/about`, `/projects`, and project links.
-2. **Roll out remaining projects** using `tacoda/.github/MIGRATE_PROJECT_SITE.md` — next: `open-refinery` (`open-refinery.tacoda.dev`, PLEXUS). Then sigma, kiln, ghola, gauge, harbor, caml, otto, reins, moonlighting.
+2. **Roll out remaining projects** using `tacoda/.github/MIGRATE_PROJECT_SITE.md` — next: `sigma` (`sigma.tacoda.dev`, SEAFOAM). Then kiln, ghola, gauge, harbor, caml, otto, reins, moonlighting.
 3. **Starter template:** `tacoda/hugo-site-template` (config, sample content, `CNAME`, workflow call).
 4. **Later improvements:** consolidate the CSS profiles into shared style bases, convert hub SPA routes (`/about`, `/projects`, `/resources`) into real Hugo pages, add sitemap/RSS if wanted, add weekly link check.
