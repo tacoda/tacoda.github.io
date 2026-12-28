@@ -17,7 +17,7 @@ _Updated 2026-12-28._
   - [x] Theme extracted to `https://github.com/tacoda/tacoda-hugo-theme` (`v1.0.0`); hub now imports it as a Hugo module (`go.mod` / `go.sum`), local `themes/` removed, workflow sets up Go.
   - [x] Reusable Pages workflow in `tacoda/.github` (`v1`); hub workflow calls `tacoda/.github/.github/workflows/hugo-pages.yml@v1`.
   - [ ] Starter template `tacoda/hugo-site-template`.
-  - [ ] Pilot: migrate `moonlighting` to Hugo + `moonlighting.tacoda.dev`, add hub redirect.
+  - [ ] Pilot: migrate `keystone` to Hugo + `keystone.tacoda.dev`, add hub redirect.
   - [ ] Roll out remaining projects; retire `gh-pages` branches.
 
 ## Target architecture
@@ -39,7 +39,8 @@ _Updated 2026-12-28._
 - DNS: wildcard `*.tacoda.dev CNAME tacoda.github.io` (once), plus existing apex/www records.
 - Each project repo commits `static/CNAME` and sets its Pages custom domain once; TLS is automatic.
 - Hub adds a redirect page (`layout: redirect`) for every former `/project/` path when that project moves.
-- `moonlighting` is the pilot: remove its duplicate hub page and point to `moonlighting.tacoda.dev`.
+- `keystone` is the pilot: move its three-page `gh-pages` site (index, guide, docs) and its `docs/` markdown onto Hugo at `keystone.tacoda.dev`, add the hub redirect, retire `gh-pages`.
+- `moonlighting` follows later (removing its duplicate hub page when its project site takes over `moonlighting.tacoda.dev`).
 
 ### Recommended style per site
 
@@ -66,6 +67,6 @@ _Updated 2026-12-28._
 1. **Cutover:** set Pages source to GitHub Actions, merge `hugo-migration`, verify `www.tacoda.dev`, `/resources` bounce, `/about`, `/projects`, sibling links.
 2. **Extract theme module:** move `themes/tacoda-hugo-theme` to its own repo, tag `v1.0.0`, switch `hugo.toml` to a module import; add the reusable Pages workflow to `tacoda/.github`.
 3. **Starter template:** `tacoda/hugo-site-template` (config, sample content, `CNAME`, workflow call).
-4. **Pilot:** migrate `moonlighting` to Hugo + subdomain, add hub redirect and update its card.
+4. **Pilot:** migrate `keystone` to Hugo + `keystone.tacoda.dev`, add hub redirect and update its card.
 5. **Roll out remaining projects** one at a time; retire `gh-pages`.
 6. **Later improvements:** consolidate the 23 CSS profiles into shared style bases, convert hub SPA routes (`/about`, `/projects`, `/resources`) into real Hugo pages, add sitemap/RSS if wanted, add weekly link check.
