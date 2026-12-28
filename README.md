@@ -14,7 +14,7 @@ hugo server
 hugo --destination public
 python3 tools/check-links.py --root public \
   --allow /resources --allow /about --allow /projects \
-  --allow /ghola/ --allow /gauge/ --allow /keystone/ \
+  --allow /ghola/ --allow /gauge/ \
   --allow /open-refinery/
 ```
 

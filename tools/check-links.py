@@ -19,7 +19,7 @@ convention permits them explicitly with --allow:
   - SPA client-side routes: index.html serves /resources, /about and
     /projects in the browser (in production the 404.html bounce makes
     them reachable); no such files exist here.
-  - Sibling GitHub Pages project sites: /ghola/, /gauge/, /keystone/
+  - Sibling GitHub Pages project sites: /ghola/, /gauge/
     and /open-refinery/ are published from separate repos under
     tacoda.github.io/<repo>/ (likewise /sigma/, /caml/, /otto/, /reins/
     when the homepage JS advertises them), so they live outside this
@@ -28,7 +28,7 @@ convention permits them explicitly with --allow:
 Usage (run convention; after a Hugo build the pages live in public/):
     python3 tools/check-links.py --root public \
         --allow /resources --allow /about --allow /projects \
-        --allow /ghola/ --allow /gauge/ --allow /keystone/ \
+        --allow /ghola/ --allow /gauge/ \
         --allow /open-refinery/
 
 An --allow entry is a site-root URL path matched exactly against

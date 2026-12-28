@@ -20,7 +20,7 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
   - [x] Theme `v1.1.0`: PLEXUS CSS profiles (`landing.css`, `guide.css`, `docs.css`), home layout, richer head metadata (social image, twitter card, custom favicon, optional og:site_name).
   - [x] Reusable Pages workflow in `tacoda/.github` (`v1`); hub workflow calls `tacoda/.github/.github/workflows/hugo-pages.yml@v1`.
   - [ ] Starter template `tacoda/hugo-site-template`.
-  - [ ] Pilot: migrate `keystone` to Hugo + `keystone.tacoda.dev`, add hub redirect. Draft PR `tacoda/keystone#13` opened (build/parity verified locally).
+  - [x] Pilot: `keystone` migrated and deployed at https://keystone.tacoda.dev/ (PR `tacoda/keystone#13` merged; HTTPS enforced; `www.tacoda.dev/keystone/` redirects to the subdomain; `gh-pages` retired with tag `pre-hugo`; hub card/link updated; body, metadata and PLEXUS CSS verified byte-for-byte).
   - [ ] Roll out remaining projects; retire `gh-pages` branches.
 
 ## Target architecture
@@ -67,9 +67,7 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
 
 ## Next steps
 
-1. **Cutover:** set Pages source to GitHub Actions, merge `hugo-migration`, verify `www.tacoda.dev`, `/resources` bounce, `/about`, `/projects`, sibling links.
-2. **Extract theme module:** move `themes/tacoda-hugo-theme` to its own repo, tag `v1.0.0`, switch `hugo.toml` to a module import; add the reusable Pages workflow to `tacoda/.github`.
+1. **Hub cutover:** merge draft PR #1 (`hugo-migration` → `main`) when ready; verify `www.tacoda.dev`, `/resources` bounce, `/about`, `/projects`, and project links.
+2. **Roll out remaining projects** using `tacoda/.github/MIGRATE_PROJECT_SITE.md` — next: `open-refinery` (`open-refinery.tacoda.dev`, PLEXUS). Then sigma, kiln, ghola, gauge, harbor, caml, otto, reins, moonlighting.
 3. **Starter template:** `tacoda/hugo-site-template` (config, sample content, `CNAME`, workflow call).
-4. **Pilot:** migrate `keystone` to Hugo + `keystone.tacoda.dev`, add hub redirect and update its card.
-5. **Roll out remaining projects** one at a time; retire `gh-pages`.
-6. **Later improvements:** consolidate the 23 CSS profiles into shared style bases, convert hub SPA routes (`/about`, `/projects`, `/resources`) into real Hugo pages, add sitemap/RSS if wanted, add weekly link check.
+4. **Later improvements:** consolidate the CSS profiles into shared style bases, convert hub SPA routes (`/about`, `/projects`, `/resources`) into real Hugo pages, add sitemap/RSS if wanted, add weekly link check.
