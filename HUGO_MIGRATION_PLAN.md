@@ -16,10 +16,11 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
   - Parity verified: all 41 page bodies match the pre-Hugo HTML, head metadata/stylesheets match, `index.html`/`404.html` are byte-identical, sample screenshots pixel-identical, internal link check passes.
 - [ ] **Phase 2 — cutover.** Repo Settings → Pages → Source is now **GitHub Actions**; `.github/workflows/hugo.yml` is in place. Draft PR #1 (`hugo-migration` → `main`) ran the `pull_request` workflow (build + link check): **passed**. Deploy job is skipped on PRs and the `github-pages` environment only allows `main`, so deployment happens on merge.
 - [~] **Phase 3 — shared theme extraction + project rollout.**
-  - [x] Theme extracted to `https://github.com/tacoda/tacoda-hugo-theme` (`v1.0.0`); hub now imports it as a Hugo module (`go.mod` / `go.sum`), local `themes/` removed, workflow sets up Go.
+  - [x] Theme extracted to `https://github.com/tacoda/tacoda-hugo-theme` (`v1.0.0`, now pinning `v1.1.0`); hub now imports it as a Hugo module (`go.mod` / `go.sum`), local `themes/` removed, workflow sets up Go.
+  - [x] Theme `v1.1.0`: PLEXUS CSS profiles (`landing.css`, `guide.css`, `docs.css`), home layout, richer head metadata (social image, twitter card, custom favicon, optional og:site_name).
   - [x] Reusable Pages workflow in `tacoda/.github` (`v1`); hub workflow calls `tacoda/.github/.github/workflows/hugo-pages.yml@v1`.
   - [ ] Starter template `tacoda/hugo-site-template`.
-  - [ ] Pilot: migrate `keystone` to Hugo + `keystone.tacoda.dev`, add hub redirect.
+  - [ ] Pilot: migrate `keystone` to Hugo + `keystone.tacoda.dev`, add hub redirect. Draft PR `tacoda/keystone#13` opened (build/parity verified locally).
   - [ ] Roll out remaining projects; retire `gh-pages` branches.
 
 ## Target architecture
@@ -38,7 +39,7 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
 
 `www.tacoda.dev` hub · `keystone.tacoda.dev` · `open-refinery.tacoda.dev` · `sigma.tacoda.dev` · `kiln.tacoda.dev` · `ghola.tacoda.dev` · `gauge.tacoda.dev` · `harbor.tacoda.dev` · `caml.tacoda.dev` · `otto.tacoda.dev` · `reins.tacoda.dev` · `moonlighting.tacoda.dev`
 
-- DNS: wildcard `*.tacoda.dev CNAME tacoda.github.io` (once; not present yet — must be added before the first project subdomain), plus existing apex/www records.
+- DNS: wildcard `*.tacoda.dev CNAME tacoda.github.io` added and verified 2026-12-28 (explicit records such as `blog.tacoda.dev` keep precedence), plus existing apex/www records.
 - Each project repo commits `static/CNAME` and sets its Pages custom domain once; TLS is automatic.
 - Hub adds a redirect page (`layout: redirect`) for every former `/project/` path when that project moves.
 - `keystone` is the pilot: move its three-page `gh-pages` site (index, guide, docs) and its `docs/` markdown onto Hugo at `keystone.tacoda.dev`, add the hub redirect, retire `gh-pages`.

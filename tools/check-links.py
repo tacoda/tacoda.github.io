@@ -138,10 +138,7 @@ def main():
     allowed = frozenset(args.allow)
     site_root = Path(args.root).resolve() if args.root else REPO_ROOT
 
-    pages = sorted(site_root.glob("*/index.html"))
-    for extra in (site_root / "index.html", site_root / "404.html"):
-        if extra.is_file() and extra not in pages:
-            pages.append(extra)
+    pages = sorted(p for p in site_root.rglob("*.html") if p.is_file())
     if not pages:
         print("check-links: no HTML pages found under", site_root, file=sys.stderr)
         return 2
