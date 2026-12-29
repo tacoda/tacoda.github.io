@@ -243,7 +243,7 @@ warn | policy | **Cite the rule this obeys.** A charter rule, a doc, a ticket, a
 block | falsifier | **Name the case that would make this wrong, then name the test that covers it.** That pairing separates reading from understanding. If you cannot describe a world in which this change is incorrect, you don't yet know what it does. The standard allows `NONE`, and it means you shipped a declared risk instead of a hidden one.
 {{< /sequence >}}
 
-Four fields, well under a minute when you actually understand the change, and genuinely hard when you don't. That asymmetry is the entire mechanism. The block is not paperwork about the work. It is the shortest test that the work was understood.
+Four fields, well under a minute when you actually understand the change, and genuinely hard when you don't. That asymmetry is the entire mechanism. The block is the shortest test that the work was understood.
 
 {{< callout label="Don't let the agent fill this in" >}}
 
@@ -294,11 +294,11 @@ The bar does not erode because somebody argued it down. It erodes by exemption c
 A team conforms to **CS v0.1** if all five of these hold:
 
 {{< sequence >}}
-warn | 1 · The law | The law lives in the charter *the agent reads*, not only in a wiki page humans have bookmarked. If the agent never sees it, it is not part of the system.
+warn | 1 · The law | The law lives in the charter *the agent reads*. A wiki page humans bookmarked does not count. If the agent never sees it, it is not part of the system.
 warn | 2 · The claim | Every merged pull request carries a filled comprehension block. The person requesting the merge writes it.
 block | 3 · The bar | The team writes the merge bar down, including the L3 list and the exemption list. Exceptions go in the PR, never silently.
 block | 4 · The gaps | `CHARTER-GAP` reaches a human who owns and answers it. If people only type it into a box and never read it, field three of the block is theater.
-pass | 5 · The review | Reviews examine the claims, not only the diff, and a reviewer who never disputes a `falsifier` is not reviewing comprehension. [Reverse-review](/reverse-review/) is the exercise that trains this.
+pass | 5 · The review | Reviews examine the claims, not the diff alone, and a reviewer who never disputes a `falsifier` is not reviewing comprehension. [Reverse-review](/reverse-review/) is the exercise that trains this.
 {{< /sequence >}}
 
 {{< takeaway label="Team-level, on purpose" >}}

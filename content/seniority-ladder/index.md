@@ -355,7 +355,7 @@ The weekly rep for this rung is [reverse-review](/reverse-review/), which exists
 
 - They convert a recurring defect into a constraint at the cheapest altitude that holds. That means a sentence in the charter, a check, or a gate that refuses. Reaching for a gate where a sentence would do is a real error, not caution.
 - They delete rules that stopped firing, and can say when each one last mattered.
-- They can state what a rule costs in friction, not only what it prevents. Nobody has evaluated a rule whose cost is unknown.
+- They can name both the friction a rule costs and what it prevents. Nobody has evaluated a rule whose cost is unknown.
 - When a rule of theirs gets in someone's way, they take the report seriously instead of defending the artifact.
 
 {{< callout label="The tell" >}}
@@ -408,7 +408,7 @@ A written record of scope calls, including at least one they got wrong and rever
 | ⟦row class='total'⟧Does work get smaller when they scope it | — | Whether R5 is real |
 {{< /tablewrap >}}
 
-Every surviving signal is about subtraction: what got rejected, what did not escape, what got smaller. Subtraction is not an aesthetic preference, but a consequence of which half of the work got automated. Production did, so the human contribution shows up in the gap between what got produced and what shipped.
+Every surviving signal is about subtraction: what got rejected, what did not escape, what got smaller. Subtraction is a consequence of which half of the work got automated. Production did, so the human contribution shows up in the gap between what got produced and what shipped.
 
 ## Running a calibration {#s-8}
 

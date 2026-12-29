@@ -210,7 +210,7 @@ That reason string is the detail to copy. Opportunistic control is the hardest k
 
 {{< callout label="One typo builds a blackboard where nothing ever fires" >}}
 
-Paths are **JSON pointer**: `/new_value/confidence`, not `new_value.confidence`. A dotted path is not an error. It resolves to "nothing", the condition evaluates to `skip`, and the knowledge source never wakes. You get no exception, no warning, and no failed binding, just a system that quietly does nothing. This typo cost me a confused ten minutes, and it will cost you the same.
+Paths are **JSON pointer**: `/new_value/confidence`, not `new_value.confidence`. A dotted path is not an error. It resolves to "nothing", the condition evaluates to `skip`, and the knowledge source never wakes. Nothing throws, warns, or fails a binding. The system quietly does nothing. This typo cost me a confused ten minutes, and it will cost you the same.
 
 {{< /callout >}}
 

@@ -452,7 +452,7 @@ Each surface narrows the **behavior band**, the range of things the agent might 
 
 {{< callout label="The honest part" >}}
 
-This lab is a toy: a two-line `round_cash` does not deserve a rule and two hooks. In real life you'd read it once and move on, and you would never gate something this small. Every rule and hook costs effort to write and, worse, to keep true as the code changes. So the goal is not *the most* constraints. It is **the fewest constraints that buy a tight-enough band**, and you add one only when something real needs it. Money, security, data integrity, a policy with legal or financial weight.
+This lab is a toy: a two-line `round_cash` does not deserve a rule and two hooks. In real life you'd read it once and move on, and you would never gate something this small. Every rule and hook costs effort to write and, worse, to keep true as the code changes. So the goal is **the fewest constraints that buy a tight-enough band**. Add one only when something real needs it. Money, security, data integrity, a policy with legal or financial weight.
 
 {{< /callout >}}
 

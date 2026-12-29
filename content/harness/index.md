@@ -283,7 +283,7 @@ A charter file is unconditional. Every rule pays for itself in context on every 
 
 {{< takeaway label="Promotion trigger" >}}
 
-You wrote the rule clearly. It reaches the model. It was violated anyway. Not once under time pressure, but repeatedly, on a module where the cost is real. That pattern is the only evidence that justifies the next rung. Ask for it before you climb. That avoids a harness made entirely of gates.
+You wrote the rule clearly. It reaches the model. It was violated anyway. It happened repeatedly, including under time pressure, on a module where the cost is real. That pattern is the only evidence that justifies the next rung. Ask for it before you climb. That avoids a harness made entirely of gates.
 
 {{< /takeaway >}}
 
@@ -382,7 +382,7 @@ Read the refusal branch again. The whole rung is in it. The gate does not warn t
 
 {{< takeaway label="The property worth naming" >}}
 
-At rung 3 the constraint stops being part of the conversation. Prompt injection cannot reach it. A long context cannot crowd it out. A persuasive intermediate step cannot talk it down. The constraint is not a claim the model weighs. It is a branch in your code. That difference separates a rule the agent follows from an invariant the system has.
+At rung 3 the constraint stops being part of the conversation. Prompt injection cannot reach it. A long context cannot crowd it out. A persuasive intermediate step cannot talk it down. The constraint is a branch in your code. That difference separates a rule the agent follows from an invariant the system has.
 
 {{< /takeaway >}}
 
@@ -524,7 +524,7 @@ That second row is the one worth internalizing. It is the one people resist. A g
 
 ### Where this page sits
 
-Two other write-ups here overlap deliberately. They are not three points on one ladder. They are three different questions about whose code the constraint lives in.
+Two other write-ups here overlap deliberately. They ask three different questions about whose code the constraint lives in.
 
 {{< sequence >}}
 warn | Guardrails | **Constraining a stock coding agent.** [Five guardrails](/guardrails/) covers someone else's agent. You shape it through the surfaces it exposes: its charter, its rules, its hook contract. You are a configurer.

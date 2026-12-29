@@ -431,7 +431,7 @@ A command cannot fire when the model needs it. It fires only when a person remem
 {{< tablewrap caption="the two ways a command is the wrong rung" tag="block" tagtext="both are common" class="wide" >}}
 | What you notice | What it means | Where it goes |
 | --- | --- | --- |
-| ⟦row data-signal='block'⟧⟦class='k'⟧it must run every time, and someone forgot | this is not a capability. It is a rule with a typing requirement | a hook, or a gate. {{< xref "/constraint-engineering/" >}}Constraint Engineering{{< /xref >}} |
+| ⟦row data-signal='block'⟧⟦class='k'⟧it must run every time, and someone forgot | this is a rule with a typing requirement | a hook, or a gate. {{< xref "/constraint-engineering/" >}}Constraint Engineering{{< /xref >}} |
 | ⟦row data-signal='warn'⟧⟦class='k'⟧the model should have known to do this | the trigger belongs to the model, not to you | a skill. {{< xref "#s-2" >}}Section 2{{< /xref >}} |
 | ⟦class='k'⟧you type it constantly with the same arguments | it is a default, not a capability | the charter, or a setting |
 {{< /tablewrap >}}
@@ -453,7 +453,7 @@ hides | Boundary | Convention. The model can read the file, argue with it, or ig
 
 ### 2.1 · Three levels, and the design work is deciding what lives where
 
-A skill is a directory with a `SKILL.md` and whatever it needs beside it. The three levels are not a packaging detail. They are the two prices of {{< xref "#s-0" >}}section 0{{< /xref >}}, expressed as a file layout.
+A skill is a directory with a `SKILL.md` and whatever it needs beside it. The three levels are the two prices of {{< xref "#s-0" >}}section 0{{< /xref >}}, expressed as a file layout.
 
 {{< tablewrap caption="the three levels of a skill" tag="pass" tagtext="move weight downward" class="xwide" >}}
 | Level | What it holds | When it is paid for | Budget |
@@ -730,7 +730,7 @@ scripts/pr_summary.py ⟦pass⟧$NUMBER⟦/pass⟧   ⟦dim⟧# prints five line
 
 The CLI route has a cost the ledger does not show. The model guesses a flag, the command fails, it reads the help text, and it tries again. That is three turns for a lookup. A typed schema makes that failure rare, and a broad surface makes it common. So the wider the tool you reach for, the better the server looks. A skill that pins the exact invocations closes most of the gap for a few commands, and none of it for forty.
 
-The second honest case is authentication. A CLI works because someone signed in on that machine. A server can own the sign-in flow, refresh the token, and keep the credential in a process the model cannot read. When the alternative is a token pasted into an environment variable, the server buys a real security property, not just tidiness.
+The second honest case is authentication. A CLI works because someone signed in on that machine. A server can own the sign-in flow, refresh the token, and keep the credential in a process the model cannot read. When the alternative is a token pasted into an environment variable, the server buys a real security property. Tidiness is a side effect.
 
 {{< callout label="The wrapper" >}}
 
@@ -1036,7 +1036,7 @@ A sub-agent file with no `tools` line is the most common real defect on this pag
 | ⟦row data-signal='pass'⟧⟦class='k'⟧MCP tool | 3 | the model, by schema | the server | a full schema, every turn | process |
 | ⟦row data-signal='pass'⟧⟦class='k'⟧MCP resource | 3 | a human or the model, by reference | the server | none per item | process |
 | ⟦row data-signal='pass'⟧⟦class='k'⟧server instructions | 3 | nobody. It arrives | the server | whatever the author wrote | none, and that is the problem |
-| ⟦row class='group'⟧⟦colspan='6'⟧packaging · not capability, but it decides who has one | ⟦del⟧ | ⟦del⟧ | ⟦del⟧ | ⟦del⟧ | ⟦del⟧ |
+| ⟦row class='group'⟧⟦colspan='6'⟧packaging · decides who has a capability | ⟦del⟧ | ⟦del⟧ | ⟦del⟧ | ⟦del⟧ | ⟦del⟧ |
 | ⟦class='k'⟧plugin | — | enabled per project | a marketplace or a repository | the sum of what it ships | — |
 | ⟦class='k'⟧project scope | — | everyone with the checkout | `.claude/`, `.mcp.json` | charged to the whole team | — |
 | ⟦class='k'⟧user scope | — | you, everywhere | `~/.claude/` | charged in every project | — |

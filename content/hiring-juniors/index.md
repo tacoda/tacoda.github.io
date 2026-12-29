@@ -199,9 +199,9 @@ footer:
   ⟦block⟧→ a condition that will never recur in the job you are hiring for⟦/block⟧
 ```
 
-The banned branch feels rigorous, which is why it won. Look at what it selects for: candidates who best simulate a working environment that no longer exists. Because of that, it also selects against people who have already adapted to the one that does. If your team writes code with an agent every day, an interview that forbids one is not a higher bar. It is a different bar, pointed somewhere else.
+The banned branch feels rigorous, which is why it won. Look at what it selects for: candidates who best simulate a working environment that no longer exists. Because of that, it also selects against people who have already adapted to the one that does. If your team writes code with an agent every day, an interview that forbids one measures a different bar, pointed somewhere else.
 
-The fix is not a cleverer puzzle. It is noticing what you wanted all along: whether this person can tell right from plausible. That skill is testable in forty-five minutes, and always was. Nobody bothered because the proxy used to be cheaper.
+The fix is noticing what you wanted all along: whether this person can tell right from plausible. That skill is testable in forty-five minutes, and always was. Nobody bothered because the proxy used to be cheaper.
 
 {{< takeaway label="The reframe" >}}
 

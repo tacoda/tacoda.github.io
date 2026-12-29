@@ -576,7 +576,7 @@ I did not write that file carelessly. The charter it belongs to has a rule marke
 
 A target carries four things a command pattern cannot. A **name**, chosen by a person, in the vocabulary of the work rather than the vocabulary of the tool. A **recipe**, which says exactly what the intent expands to. A **place** in a tracked file, so adding one is a diff and a reviewer. And a **help line**, so the permitted set is discoverable instead of guessable. That is the smallest artifact I know of that carries *we decided the project does this*.
 
-So the principle, stated once: **permit the allowable set of intents, and nothing else.** Every entry in the allow list names one intent, or names a file that enumerates them. An entry that grants a program's whole surface is not a stricter or looser version of that principle. It is a different thing, standing in for an intent that was never written down.
+So the principle, stated once: **permit the allowable set of intents, and nothing else.** Every entry in the allow list names one intent, or names a file that enumerates them. An entry that grants a program's whole surface is a different thing: it stands in for an intent that was never written down.
 
 ### 4.1 · The seven accidental grants, resolved
 
@@ -697,7 +697,7 @@ flowchart TD
 | ⟦row data-signal='block'⟧⟦class='k'⟧the missing credential | what is reachable at all, from anywhere | be undone by any config mistake, which is its whole appeal | somebody puts a production credential in the dev environment |
 {{< /tablewrap >}}
 
-Read the last row as the strongest control on the page. The cheapest way to bound exposure to production is to have none. There is no write access, no read access, and no credential on the machine that could become either. Production deploys, production data and production migrations sit behind a human. That is not least privilege applied carefully. It is a line drawn before the privilege question is asked, and it is the one grant I do not make.
+Read the last row as the strongest control on the page. The cheapest way to bound exposure to production is to have none. There is no write access, no read access, and no credential on the machine that could become either. Production deploys, production data and production migrations sit behind a human. That is a line drawn before the privilege question is asked, and it is the one grant I do not make.
 
 ### 5.1 · The harness has a sandbox too, and it is not the same boundary
 
@@ -798,7 +798,7 @@ The next request will not be `make test`. It will be the test suite over one dir
 
 ### 7.2 · Dead on arrival
 
-These were never doing anything, because the read-only set runs without a prompt in every mode. Five of the twenty-four entries in {{< xref "#s-3" >}}section 3{{< /xref >}} are in this category. That is how you know the pattern is not a beginner's mistake but a default nobody rechecks.
+These were never doing anything, because the read-only set runs without a prompt in every mode. Five of the twenty-four entries in {{< xref "#s-3" >}}section 3{{< /xref >}} are in this category. That is how you know the pattern is a default nobody rechecks.
 
 ```code {caption="the five free entries, and the four that are not" tag="block" tagtext="two thirds of this block can go, and one line is the whole machine" plain="1"}
 "allow": [

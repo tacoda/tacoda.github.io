@@ -192,7 +192,7 @@ There is a second-order effect worth naming, because it decides how urgent this 
 | Class | The artifact | Argues for |
 | --- | --- | --- |
 | Rejections | Agent output you turned down, with the reason and the cost had you been wrong. | R2 · trusted to merge alone |
-| Catches | Defects found before merge, with the class named, not just the instance. | R3 · trusted on others' work |
+| Catches | Defects found before merge, with the class named instead of the instance. | R3 · trusted on others' work |
 | Escapes owned | Something you approved that broke, and the specific thing you changed afterwards. | R3 · credibility |
 | Constraints | A rule merged into the harness with the incident named. A rule deleted, with the reason. | R4 · trusted with the rules |
 | Reductions | Work that got smaller or did not happen, with the before and after. | R5 · trusted with scope |
@@ -205,7 +205,7 @@ Escapes owned belongs in the packet, near the top. Every other packet the review
 
 {{< /callout >}}
 
-Features delivered, tickets closed, lines written, and systems launched are all missing from the list. Those are not worthless, but they no longer distinguish anybody. So a packet built on them reads as a report on how much the agent produced while you were nearby.
+Features delivered, tickets closed, lines written, and systems launched are all missing from the list. They still have value, but they no longer distinguish anybody. So a packet built on them reads as a report on how much the agent produced while you were nearby.
 
 ## The rejection log {#s-2}
 
