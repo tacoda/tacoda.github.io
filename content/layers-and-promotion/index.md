@@ -578,7 +578,7 @@ So audit a charter against the codebase rather than against your intentions. For
 
 I hold this belief most strongly and can defend it least. Same rule, same violation, same model: checked inside the turn, the agent fixed it and finished. But checked after the loop closed, it burned both repair passes and ended `blocked`. My guess at the mechanism: a refusal is feedback attached to the action that caused it. A post-hoc finding is a report about a file the agent believes it already wrote correctly.
 
-If that mechanism is real, the design implication is that a rung's job goes beyond catching. Early rungs teach within the turn; late rungs adjudicate. A harness with only late rungs may be correct and still fail to converge. It spends its repair budget re-deriving what an in-turn refusal would have said immediately. But this rests on a single failed run. It could be one bad sample.
+If that mechanism is real, the design implication is that a rung's job is not only to catch. Early rungs teach within the turn; late rungs adjudicate. A harness with only late rungs may be correct and still fail to converge. It spends its repair budget re-deriving what an in-turn refusal would have said immediately. But this rests on a single failed run. It could be one bad sample.
 
 ### 4 · Never let the rung that enforces a rule sit inside the rung it enforces against
 
@@ -611,7 +611,7 @@ Consequential, recurrent and decidable are a filter, not a trigger. They tell yo
 The signals I actually act on, in rough order of how much I trust them:
 
 {{< sequence >}}
-block | Violations are silent | The strongest case, and the one E5 illustrates. If breaking the rule produces no symptom, prose is the only thing between you and the violation. There is no failing test and no error, only a wrong number in six months. And prose is weakest exactly when nobody is watching. Promote.
+block | Violations are silent | The strongest case, and the one E5 illustrates. If breaking the rule produces no symptom, prose is the only thing between you and the violation. No failing test, no error, just a wrong number in six months. And prose is weakest exactly when nobody is watching. Promote.
 warn | You have restated it | You already stated it in the charter. A rule you then write into a review comment, or a follow-up prompt, is a rule the prose is not carrying. That restatement is recurrence with an observable signal, rather than recurrence you are asserting. Two or three restatements is my threshold; I cannot defend the number.
 warn | The rule survives a change of author | Suppose the rule only matters because of how one person works. A predicate then turns a preference into an obligation. That obligation lands on everyone who touches the repo. Cheap to write, expensive to live with.
 block | Not a trigger: it just bit you | One painful violation is the most common reason people build a gate, and the worst. A single incident cannot establish recurrence, by definition. Write the prose, note the date, and see whether it happens again. The limits section of this page had to admit that nothing here establishes recurrence.
@@ -632,7 +632,7 @@ block | Not a signal: zero catches | Point 6, restated because it is the demotio
 block | Not a signal: "we never violate this anymore" | The clean codebase and the rung are not independent. The rung is part of why the code is clean, and the clean code is then the imitation surface the agent follows. Section 4 is the same relationship seen from the other side. Removing a rung because everyone now observes its rule is survivorship reasoning. It removes the thing maintaining the condition it cites as evidence.
 {{< /sequence >}}
 
-The first move I would reach for is **demotion by one rung**, before deleting anything. Drop the predicate, keep the prose. The intent survives, and the maintenance stops. If you were wrong, the failure mode is a violation that shows up in review. That beats a rule that vanished from the repository's memory. Demotion also keeps the decision reversible, which is the only reason I am comfortable recommending it on this little evidence.
+The move I would reach for first is not deletion but **demotion by one rung**. Drop the predicate, keep the prose. The intent survives, and the maintenance stops. If you were wrong, the failure mode is a violation that shows up in review. That beats a rule that vanished from the repository's memory. Demotion also keeps the decision reversible, which is the only reason I am comfortable recommending it on this little evidence.
 
 ### 10 · One rung or several: count trust boundaries
 
@@ -640,7 +640,7 @@ The default should be one. Six existed here because the experiment needed six. I
 
 Rungs 2 and 3 performed identically: both refused in-turn, both converged in zero repairs. So having both bought no measurable enforcement, and it cost real clarity. The shadowing made rung 3 look deletable. And my report invented three deletion incidents, partly because two rungs occupied the same moment in the path. Two rungs that differ only in strictness are redundancy. Two rungs that differ in *what can reach them* are not.
 
-So the question I would ask is how many distinct things I am declining to trust. Rung 2 and rung 3 look redundant and are not, because the hook sits in the charter the agent can edit. The tool gate does not. Rung 3 and rung 5 look redundant and are not, because one runs inside the pipeline that produced the work. The other does not. Each of those differences is a boundary. Adding a rung that shares a boundary with an existing one adds cost and no coverage.
+So the question I would ask is not how many rungs, but how many distinct things I am declining to trust. Rung 2 and rung 3 look redundant and are not, because the hook sits in the charter the agent can edit. The tool gate does not. Rung 3 and rung 5 look redundant and are not, because one runs inside the pipeline that produced the work. The other does not. Each of those differences is a boundary. Adding a rung that shares a boundary with an existing one adds cost and no coverage.
 
 ```code {caption="the smallest set I would actually build" tag="warn" tagtext="a preference, not a result"}
 ⟦dim⟧BOUNDARY                      RUNG              WHY IT IS NOT THE OTHERS⟦/dim⟧

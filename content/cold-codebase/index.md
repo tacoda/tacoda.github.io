@@ -350,7 +350,7 @@ Hand over the list of every question the codebase could not answer. Every "why i
 
 {{< callout label="This list is a depreciating asset" >}}
 
-Only a new person can see what the documentation leaves out, and that ability lasts about three weeks. After that the gaps become invisible. Nobody fills them; the person just stops noticing. Every engineer who joins and does not write this list down has audited the codebase and then thrown the audit away.
+Only a new person can see what the documentation leaves out, and that ability lasts about three weeks. After that the gaps become invisible, not because anybody filled them but because the person stopped noticing. Every engineer who joins and does not write this list down has audited the codebase and then thrown the audit away.
 
 {{< /callout >}}
 

@@ -356,7 +356,7 @@ block | Then, the person | Only after the first three are ruled out. And then be
 
 {{< /callout >}}
 
-Then distinguish three cases, because they need different responses. The first is **not yet**: the most common, and it deserves more time and a different approach. **Cannot** is rare, hard to establish, and you should never conclude it from one exercise in isolation. **Will not** is a management conversation about whether the person wants this job, and more reps will not surface it faster.
+Then distinguish three cases, because they need different responses. The first is **not yet**: the most common, and it deserves more time and a different approach. **Cannot** is rare, hard to establish, and you should never conclude it from one exercise in isolation. **Will not** is not a mentoring problem at all. It is a management conversation about whether the person wants this job, and more reps will not surface it faster.
 
 ## Five tells that the mentor is the problem {#s-9}
 

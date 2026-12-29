@@ -223,7 +223,7 @@ The clearest framing I know comes from Simon Willison: danger needs three things
   ⟦warn⟧All three, and an instruction hidden in (2) can move (1) out through (3).⟦/warn⟧
 ```
 
-A coding agent starts with all three by default. It has your repository, it reads dependencies and issues, and it can open a pull request. That setup is not a misconfiguration: the product works as intended. So the design question becomes: which leg do we remove, for which tasks?
+A coding agent starts with all three by default. It has your repository, it reads dependencies and issues, and it can open a pull request. That setup is not a misconfiguration: the product works as intended. So the design question is not "how do we stop injection" but "which leg do we remove, for which tasks".
 
 {{< callout label="The sentence to keep" >}}
 
@@ -246,7 +246,7 @@ If your security depends on the model following an instruction, it is a preferen
 | ⟦row class='total'⟧Filenames and branch names | Anyone who can open a PR | No |
 {{< /tablewrap >}}
 
-The last row deserves attention because people dismiss it. A branch name is text, and it reaches the model in most harnesses. Any repo that takes outside contributions lets an attacker choose it. So the attack surface is every byte that reaches the context window. That includes the files the agent opens, and also metadata your harness added.
+The last row deserves attention because people dismiss it. A branch name is text, and it reaches the model in most harnesses. Any repo that takes outside contributions lets an attacker choose it. So the attack surface is every byte that reaches the context window, not just the files the agent opens. That set includes metadata your harness added.
 
 ```code {caption="what an injection in a repository file looks like" tag="warn" tagtext="illustrative, defanged"}
 ⟦dim⟧// vendor/some-lib/README.md, three screens down, after the API docs⟦/dim⟧
