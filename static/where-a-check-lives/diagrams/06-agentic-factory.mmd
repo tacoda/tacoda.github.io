@@ -1,0 +1,34 @@
+flowchart TB
+  subgraph old["A SOFTWARE FACTORY CIRCA 2022"]
+    direction TB
+    o_users["USERS"] --> o_work["complaints /<br/>feature requests"]
+    o_work --> o_team["CEO / Vision<br/>PMs · Engineers"]
+    o_team --> o_todo["stuff to do"] --> o_build["someone builds<br/>the thing"] --> o_pr["Pull request"]
+    o_build -.-> o_at["automated testing"]
+    o_build -.-> o_mt["manual testing<br/>e.g. browser"]
+    o_pr --> o_ci["ci/cd checks<br/>unit · static · security"]
+    o_pr --> o_ht["human tests<br/>the change"] --> o_hr["human reviews<br/>the change"]
+    o_ci --> o_dep["rollout /<br/>deployment"]
+    o_hr --> o_dep
+    o_dep --> o_prod["PROD"]
+    o_users --> o_prod
+    o_prod --> o_mon["MONITORING"] --> o_inc["incidents"] --> o_team
+    o_prod --> o_work
+  end
+
+  subgraph new["THE AGENTIC SOFTWARE FACTORY — with the tool table plugged in"]
+    direction TB
+    n_users["USERS"] --> n_work["complaints /<br/>feature requests"]
+    n_work --> n_team["CEO / Vision<br/>PMs · Engineers"]
+    n_team --> n_todo["stuff to do"] --> n_build["<b>agent builds the thing</b><br/>orchestration → harness → sandbox → model<br/><b>PROSE</b> · skills · rules · stages<br/><b>CODEBASE</b> · repo · constraints"] --> n_pr["Pull request"]
+    n_build -.-> n_at["agentic testing · e.g. computer use<br/><b>VERIFICATION</b>"]
+    n_at -.-> n_prove["prove in the running preview<br/><b>VERIFICATION</b>"]
+    n_build -.-> n_auto["automated testing"]
+    n_pr --> n_ci["ci/cd checks: unit · static · security<br/><b>STATIC ANALYSIS</b>"]
+    n_pr --> n_ht["human tests the change<br/><b>HUMAN REVIEW</b>"] --> n_hr["human reviews the change<br/><b>HUMAN REVIEW</b>"]
+    n_ci --> n_dep["rollout / deployment"] --> n_prod["PROD"]
+    n_hr --> n_dep
+    n_users --> n_prod
+    n_prod --> n_mon["MONITORING"] --> n_inc["incidents"] --> n_team
+    n_prod --> n_work
+  end

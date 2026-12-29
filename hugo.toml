@@ -1,0 +1,21 @@
+baseURL = "https://www.tacoda.dev/"
+title = "Ian Johnson, AI Engineering"
+disableKinds = ["taxonomy", "term", "RSS", "sitemap", "robotsTXT"]
+disableHugoGeneratorInject = true
+
+[module]
+  [[module.imports]]
+    path = "github.com/tacoda/tacoda-hugo-theme"
+
+[params]
+  site_name = "tacoda.dev"
+
+[security]
+  allowContent = ['^text/html$', '^text/markdown$']
+
+[markup.goldmark.renderer]
+  unsafe = true
+
+
+[markup.goldmark.extensions]
+  typographer = false

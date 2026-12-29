@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph low["LOW TRUST · most teams get stuck here"]
+    direction TB
+    l1["agent writes <b>slop code</b>"] --> l2["<b>human</b> verifies it"]
+    l2 --> l3["issues found"] --> l1
+  end
+  subgraph high["HIGH TRUST · after the pyramid"]
+    direction TB
+    h1["agent writes <b>good code</b>"] --> h2["<b>agent</b> verifies it"]
+    h2 --> h3["issues found"] --> h1
+  end
+  subgraph fac["FACTORY · trust enables scale"]
+    direction TB
+    f0["automated trigger"] --> f1["agent writes good code"]
+    f1 --> f2["agent verifies it"]
+    f2 --> f3["issues found"] --> f1
+  end
+  low ==>|"improve the loop first:<br/>codebase · static analysis ·<br/>verification · prose"| high
+  high ==>|"then put a trigger on a loop<br/>that already holds"| fac
+  classDef block fill:#F4E4E0,stroke:#9C3A2A,stroke-width:2px,color:#211C18
+  classDef pass fill:#E3EDE4,stroke:#2F5D3A,stroke-width:2px,color:#211C18
+  classDef warn fill:#F7EEDA,stroke:#B8871F,stroke-width:2px,color:#211C18
+  class l1,l2 block
+  class h1,h2 pass
+  class f0,f1,f2 warn

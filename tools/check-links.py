@@ -12,29 +12,20 @@ Skipped, by design:
   - fragment-only links ("#...")
   - JavaScript template text (values containing "${", e.g. "${p.href}")
 
-Note: this is a *static file* checker. Two classes of link targets
-are real in production but backed by no file in this tree, so the run
-convention permits them explicitly with --allow:
+Note: this is a *static file* checker. The SPA client-side routes
+(/resources, /about and /projects) are served by index.html in the
+browser; in production the 404.html bounce makes them reachable, and
+no such files exist here. The run convention permits them explicitly
+with --allow:
 
-  - SPA client-side routes: index.html serves /resources, /about and
-    /projects in the browser (in production the 404.html bounce makes
-    them reachable); no such files exist here.
-  - Sibling GitHub Pages project sites: /ghola/, /gauge/, /keystone/
-    and /open-refinery/ are published from separate repos under
-    tacoda.github.io/<repo>/ (likewise /sigma/, /caml/, /otto/, /reins/
-    when the homepage JS advertises them), so they live outside this
-    tree.
-
-Usage (run convention):
-    python3 tools/check-links.py \
-        --allow /resources --allow /about --allow /projects \
-        --allow /ghola/ --allow /gauge/ --allow /keystone/ \
-        --allow /open-refinery/
+Usage (run convention; after a Hugo build the pages live in public/):
+    python3 tools/check-links.py --root public \
+        --allow /resources --allow /about --allow /projects
 
 An --allow entry is a site-root URL path matched exactly against
-resolved link targets ("/ghola/" matches "/ghola/" but not "/ghola"
-or "/ghola/x"). Allowed targets are listed in a separate section of
-the output and never affect the exit code.
+resolved link targets ("/resources" matches "/resources" but not
+"/resources/" or "/resources/x"). Allowed targets are listed in a
+separate section of the output and never affect the exit code.
 
 Exits 0 when every internal link is resolved or explicitly allowed,
 1 with a per-page list otherwise. Python 3 stdlib only.
@@ -89,23 +80,23 @@ def is_checkable(value):
     return True
 
 
-def target_exists(url_path):
+def target_exists(url_path, site_root):
     """Does a site-root-relative URL path resolve to a real file?
 
-    "/factory/"    -> <repo>/factory/index.html or the directory itself
-    "/favicon.ico" -> <repo>/favicon.ico
-    "/foo"         -> <repo>/foo, or <repo>/foo/index.html (dir serving)
-    "/"            -> <repo>/index.html
+    "/factory/"    -> <site_root>/factory/index.html or the directory itself
+    "/favicon.ico" -> <site_root>/favicon.ico
+    "/foo"         -> <site_root>/foo, or <site_root>/foo/index.html
+    "/"            -> <site_root>/index.html
     """
-    target = REPO_ROOT / url_path.lstrip("/")
+    target = site_root / url_path.lstrip("/")
     if url_path.endswith("/"):
         return (target / "index.html").is_file() or target.is_dir()
     return target.is_file() or (target / "index.html").is_file()
 
 
-def check_page(page_path, allowed):
+def check_page(page_path, allowed, site_root):
     """Return ({broken_target: count}, {allowed_target: count}) for a page."""
-    page_url = "/" + page_path.relative_to(REPO_ROOT).as_posix()
+    page_url = "/" + page_path.relative_to(site_root).as_posix()
     broken = {}
     permitted = {}
     for value in extract_values(page_path):
@@ -116,7 +107,7 @@ def check_page(page_path, allowed):
         if parts.scheme or parts.netloc:  # became external after join
             continue
         url_path = parts.path or "/"
-        if target_exists(url_path):
+        if target_exists(url_path, site_root):
             continue
         bucket = permitted if url_path in allowed else broken
         bucket[url_path] = bucket.get(url_path, 0) + 1
@@ -130,23 +121,25 @@ def main():
         "--allow", action="append", default=[], metavar="PATH",
         help="site-root URL path treated as accounted for even though no "
              "file backs it (repeatable; matched exactly)")
+    parser.add_argument(
+        "--root", default=None, metavar="DIR",
+        help="site tree to check (default: repo root; use --root public "
+             "after a Hugo build)")
     args = parser.parse_args()
     allowed = frozenset(args.allow)
+    site_root = Path(args.root).resolve() if args.root else REPO_ROOT
 
-    pages = sorted(REPO_ROOT.glob("*/index.html"))
-    for extra in (REPO_ROOT / "index.html", REPO_ROOT / "404.html"):
-        if extra.is_file() and extra not in pages:
-            pages.append(extra)
+    pages = sorted(p for p in site_root.rglob("*.html") if p.is_file())
     if not pages:
-        print("check-links: no HTML pages found under", REPO_ROOT, file=sys.stderr)
+        print("check-links: no HTML pages found under", site_root, file=sys.stderr)
         return 2
 
     broken_pages = []  # (page_rel, {target: count})
     broken_by_target = {}  # target -> (occurrences, pages)
     allowed_by_target = {}  # target -> (occurrences, pages)
     for page in pages:
-        rel = page.relative_to(REPO_ROOT).as_posix()
-        broken, permitted = check_page(page, allowed)
+        rel = page.relative_to(site_root).as_posix()
+        broken, permitted = check_page(page, allowed, site_root)
         if broken:
             broken_pages.append((rel, broken))
             print(rel)

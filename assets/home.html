@@ -1,0 +1,1325 @@
+<!doctype html>
+<html lang="en" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Ian Johnson, AI Engineering</title>
+    <meta
+      name="description"
+      content="Ian Johnson, helping engineers and teams ship AI-generated code that's production-grade, through Fulcorum and the book Harness Engineering. Creator of Keystone, Open-Refinery, and Sigma."
+    />
+    <link rel="icon" href="/favicon.ico" />
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+              mono: ['JetBrains Mono', 'ui-monospace', 'monospace'],
+            },
+            colors: {
+              ink: {
+                950: '#07070b',
+                900: '#0b0b12',
+                800: '#111119',
+                700: '#1a1a24',
+              },
+              accent: {
+                DEFAULT: '#8b5cf6',
+                soft: '#a78bfa',
+                cyan: '#22d3ee',
+              },
+            },
+            animation: {
+              'fade-in-up': 'fadeInUp 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
+              'fade-in': 'fadeIn 0.6s ease-out both',
+              float: 'float 8s ease-in-out infinite',
+              'float-slow': 'float 14s ease-in-out infinite',
+              'gradient-x': 'gradientX 10s ease infinite',
+            },
+            keyframes: {
+              fadeInUp: {
+                '0%': { opacity: '0', transform: 'translateY(16px)' },
+                '100%': { opacity: '1', transform: 'translateY(0)' },
+              },
+              fadeIn: {
+                '0%': { opacity: '0' },
+                '100%': { opacity: '1' },
+              },
+              float: {
+                '0%,100%': { transform: 'translateY(0) translateX(0)' },
+                '50%': { transform: 'translateY(-24px) translateX(10px)' },
+              },
+              gradientX: {
+                '0%,100%': { 'background-position': '0% 50%' },
+                '50%': { 'background-position': '100% 50%' },
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      html,
+      body {
+        background-color: #07070b;
+        color: #e5e7eb;
+      }
+      body {
+        font-family:
+          'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
+          sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      /* Grid backdrop */
+      .bg-grid {
+        background-image:
+          linear-gradient(rgba(139, 92, 246, 0.07) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(139, 92, 246, 0.07) 1px, transparent 1px);
+        background-size: 44px 44px;
+        mask-image: radial-gradient(
+          ellipse at 50% 0%,
+          #000 30%,
+          transparent 75%
+        );
+      }
+
+      /* Animated gradient text */
+      .gradient-text {
+        background: linear-gradient(
+          90deg,
+          #a78bfa,
+          #22d3ee,
+          #f472b6,
+          #a78bfa
+        );
+        background-size: 300% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        animation: gradientX 10s ease infinite;
+      }
+
+      /* Glass card */
+      .glass {
+        background: linear-gradient(
+          180deg,
+          rgba(255, 255, 255, 0.04),
+          rgba(255, 255, 255, 0.015)
+        );
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(12px);
+      }
+
+      .glass-hover {
+        transition:
+          transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.35s ease,
+          background-color 0.35s ease,
+          box-shadow 0.35s ease;
+      }
+      .glass-hover:hover,
+      .reveal.visible.glass-hover:hover {
+        transform: translateY(-6px);
+        border-color: rgba(167, 139, 250, 0.35);
+        box-shadow:
+          0 24px 48px -20px rgba(139, 92, 246, 0.4),
+          0 0 0 1px rgba(167, 139, 250, 0.18) inset;
+      }
+
+      /* Glow blobs */
+      .blob {
+        position: absolute;
+        border-radius: 9999px;
+        filter: blur(80px);
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      /* Nav link */
+      .nav-link {
+        position: relative;
+        color: rgb(203 213 225);
+        transition: color 0.25s ease;
+      }
+      .nav-link:hover {
+        color: #fff;
+      }
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -6px;
+        height: 2px;
+        background: linear-gradient(90deg, #a78bfa, #22d3ee);
+        border-radius: 2px;
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .nav-link.active,
+      .nav-link:hover {
+        color: #fff;
+      }
+      .nav-link.active::after,
+      .nav-link:hover::after {
+        transform: scaleX(1);
+      }
+
+      /* Reveal on scroll */
+      .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition:
+          opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .reveal.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Button shine */
+      .btn-primary {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.3s ease;
+        box-shadow: 0 10px 30px -10px rgba(124, 58, 237, 0.6);
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 18px 40px -12px rgba(124, 58, 237, 0.8);
+      }
+      .btn-primary::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          120deg,
+          transparent 30%,
+          rgba(255, 255, 255, 0.25) 50%,
+          transparent 70%
+        );
+        transform: translateX(-100%);
+        transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .btn-primary:hover::before {
+        transform: translateX(100%);
+      }
+
+      .btn-ghost {
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        transition:
+          border-color 0.25s ease,
+          background-color 0.25s ease,
+          transform 0.2s ease;
+      }
+      .btn-ghost:hover {
+        border-color: rgba(167, 139, 250, 0.5);
+        background: rgba(167, 139, 250, 0.08);
+        transform: translateY(-2px);
+      }
+
+      /* Route transition */
+      .route {
+        animation: fadeInUp 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      /* Subtle scrollbar */
+      ::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #0b0b12;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #2a2a3a;
+        border-radius: 8px;
+      }
+      ::-webkit-scrollbar-thumb:hover {
+        background: #3a3a4d;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="min-h-screen antialiased">
+    <!-- Ambient background blobs -->
+    <div class="fixed inset-0 -z-10 overflow-hidden">
+      <div
+        class="blob animate-float-slow"
+        style="width: 520px; height: 520px; background: #7c3aed; top: -120px; left: -120px;"
+      ></div>
+      <div
+        class="blob animate-float"
+        style="width: 480px; height: 480px; background: #22d3ee; top: 30%; right: -140px; opacity: 0.35;"
+      ></div>
+      <div
+        class="blob animate-float-slow"
+        style="width: 420px; height: 420px; background: #ec4899; bottom: -160px; left: 30%; opacity: 0.28;"
+      ></div>
+      <div class="absolute inset-0 bg-grid"></div>
+    </div>
+
+    <!-- Nav -->
+    <header class="sticky top-0 z-50">
+      <div
+        class="mx-auto flex max-w-6xl items-center justify-between px-6 py-4 lg:px-8"
+      >
+        <a
+          href="/"
+          class="group flex items-center gap-2 text-white"
+          data-link
+        >
+          <img
+            src="ian1.png"
+            alt="Ian Johnson"
+            class="h-8 w-8 rounded-lg object-cover shadow-lg shadow-violet-500/30 ring-1 ring-white/10 transition-transform duration-300 group-hover:rotate-6 group-hover:scale-105"
+          />
+          <span class="font-semibold tracking-tight">Ian Johnson</span>
+        </a>
+
+        <nav
+          class="glass hidden items-center gap-8 rounded-full px-6 py-2.5 text-sm font-medium sm:flex"
+        >
+          <a href="/" class="nav-link" data-link data-route="/">Home</a>
+          <a href="/about" class="nav-link" data-link data-route="/about"
+            >About</a
+          >
+          <a
+            href="/projects"
+            class="nav-link"
+            data-link
+            data-route="/projects"
+            >Projects</a
+          >
+          <a
+            href="/resources"
+            class="nav-link"
+            data-link
+            data-route="/resources"
+            >Resources</a
+          >
+          <a href="https://blog.tacoda.dev" class="nav-link">Blog</a>
+        </nav>
+
+        <a
+          href="mailto:ian@tacoda.dev"
+          class="hidden rounded-full btn-ghost px-4 py-2 text-sm font-medium text-white sm:inline-block"
+          >Get in touch</a
+        >
+
+        <!-- Mobile menu toggle -->
+        <button
+          id="menuBtn"
+          aria-label="Toggle menu"
+          class="glass sm:hidden rounded-full p-2.5 text-white"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile nav -->
+      <div
+        id="mobileNav"
+        class="mx-6 hidden overflow-hidden rounded-2xl glass sm:hidden"
+      >
+        <a
+          href="/"
+          class="block px-6 py-3 text-sm text-slate-200 hover:bg-white/5"
+          data-link
+          >Home</a
+        >
+        <a
+          href="/about"
+          class="block px-6 py-3 text-sm text-slate-200 hover:bg-white/5"
+          data-link
+          >About</a
+        >
+        <a
+          href="/projects"
+          class="block px-6 py-3 text-sm text-slate-200 hover:bg-white/5"
+          data-link
+          >Projects</a
+        >
+        <a
+          href="/resources"
+          class="block px-6 py-3 text-sm text-slate-200 hover:bg-white/5"
+          data-link
+          >Resources</a
+        >
+        <a
+          href="https://blog.tacoda.dev"
+          class="block px-6 py-3 text-sm text-slate-200 hover:bg-white/5"
+          >Blog</a
+        >
+        <a
+          href="mailto:ian@tacoda.dev"
+          class="block px-6 py-3 text-sm text-slate-200 hover:bg-white/5"
+          >Get in touch</a
+        >
+      </div>
+    </header>
+
+    <!-- App root -->
+    <main id="app" class="relative"></main>
+
+    <!-- Templates -->
+    <template id="route-home">
+      <section class="route">
+        <!-- Hero -->
+        <div class="mx-auto max-w-6xl px-6 pt-16 pb-8 lg:px-8 lg:pt-24">
+          <h1
+            class="max-w-4xl text-5xl font-extrabold leading-[1.05] tracking-tight text-white sm:text-6xl md:text-7xl animate-fade-in-up"
+          >
+            Making AI-generated code
+            <span class="gradient-text">production-grade.</span>
+          </h1>
+
+          <p
+            class="mt-6 max-w-2xl text-lg leading-relaxed text-slate-300 animate-fade-in-up"
+            style="animation-delay: 80ms;"
+          >
+            I'm Ian, a software engineer bridging the last mile from
+            <em class="text-white/90">it works</em> to
+            <em class="text-white/90">it ships</em>. I help engineers and
+            teams ship AI-generated code that's production-grade: the
+            harnesses, charters, guardrails, and workflows that make
+            AI-generated changes safe to merge. I teach all of it on Fulcorum
+            and in Harness Engineering.
+          </p>
+
+          <div
+            class="mt-10 flex flex-wrap items-center gap-4 animate-fade-in-up"
+            style="animation-delay: 160ms;"
+          >
+            <a
+              href="/projects"
+              data-link
+              class="btn-primary rounded-full px-6 py-3 text-sm font-semibold text-white"
+              >Explore projects →</a
+            >
+            <a
+              href="/about"
+              data-link
+              class="btn-ghost rounded-full px-6 py-3 text-sm font-semibold text-white"
+              >About me</a
+            >
+          </div>
+
+        </div>
+
+        <!-- Feature strip -->
+        <div class="mx-auto max-w-6xl px-6 pt-4 pb-24 lg:px-8">
+          <div class="grid gap-6 sm:grid-cols-3">
+            <div class="glass glass-hover reveal rounded-2xl p-6">
+              <div
+                class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-violet-500/15 text-violet-300"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path d="M12 2l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-1.5L12 2z" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-white">AI Enablement</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-400">
+                Highest-leverage AI wins for engineering teams. No scattered
+                experiments, durable workflows.
+              </p>
+            </div>
+            <div class="glass glass-hover reveal rounded-2xl p-6" style="transition-delay:80ms">
+              <div
+                class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-500/15 text-cyan-300"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path d="M4 6h16M4 12h16M4 18h10" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-white">Harness Engineering</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-400">
+                Charters, guardrails, and audits, the scaffolding that carries
+                AI changes from “it works” to “it ships.”
+              </p>
+            </div>
+            <div class="glass glass-hover reveal rounded-2xl p-6" style="transition-delay:160ms">
+              <div
+                class="mb-4 inline-flex h-10 w-10 items-center justify-center rounded-lg bg-pink-500/15 text-pink-300"
+              >
+                <svg
+                  width="20"
+                  height="20"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.75"
+                >
+                  <path d="M8 3v3M16 3v3M3 9h18M5 5h14a2 2 0 012 2v12a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2z" />
+                </svg>
+              </div>
+              <h3 class="text-lg font-semibold text-white">Full-Stack Depth</h3>
+              <p class="mt-2 text-sm leading-6 text-slate-400">
+                Backends, frontends, infra, and everything in between. Ruby,
+                Python, Go, TypeScript, the whole stack.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- CTA strip -->
+        <div class="mx-auto max-w-6xl px-6 pb-28 lg:px-8">
+          <div
+            class="glass reveal relative overflow-hidden rounded-3xl p-8 sm:p-12"
+          >
+            <div
+              class="pointer-events-none absolute -right-24 -top-24 h-80 w-80 rounded-full bg-violet-500/30 blur-3xl"
+            ></div>
+            <div
+              class="pointer-events-none absolute -bottom-24 -left-24 h-80 w-80 rounded-full bg-cyan-500/20 blur-3xl"
+            ></div>
+            <div class="relative grid gap-8 lg:grid-cols-2 lg:items-center">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-widest text-violet-300">
+                  Currently
+                </p>
+                <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+                  Building
+                  <a
+                    href="https://fulcorum.com"
+                    class="underline decoration-violet-400/50 decoration-2 underline-offset-4 hover:decoration-violet-400"
+                    >Fulcorum</a
+                  >
+                  and author of
+                  <a
+                    href="https://leanpub.com/harness-engineering"
+                    class="underline decoration-cyan-400/50 decoration-2 underline-offset-4 hover:decoration-cyan-400"
+                    >Harness Engineering</a
+                  >.
+                </h2>
+                <p class="mt-4 text-slate-300">
+                  On-demand video courses that help engineers and teams ship
+                  AI-generated code that's production-grade: the harnesses,
+                  charters, and workflows that carry a change from prototype
+                  to production.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-3 lg:justify-end">
+                <a
+                  href="https://fulcorum.com"
+                  class="btn-primary rounded-full px-5 py-3 text-sm font-semibold text-white"
+                  >Fulcorum →</a
+                >
+                <a
+                  href="https://leanpub.com/harness-engineering"
+                  class="btn-ghost rounded-full px-5 py-3 text-sm font-semibold text-white"
+                  >Get the book →</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <template id="route-about">
+      <section class="route">
+        <div class="mx-auto max-w-6xl px-6 pt-16 pb-24 lg:px-8 lg:pt-24">
+          <p class="text-xs font-semibold uppercase tracking-widest text-violet-300 animate-fade-in">
+            About
+          </p>
+          <h1 class="mt-3 text-5xl font-extrabold tracking-tight text-white sm:text-6xl animate-fade-in-up">
+            Engineer, author, and <span class="gradient-text">AI enabler.</span>
+          </h1>
+
+          <div class="mt-14 grid gap-12 lg:grid-cols-3">
+            <div class="lg:col-span-1 reveal">
+              <div class="glass overflow-hidden rounded-2xl">
+                <img
+                  src="ian1.png"
+                  alt="Ian Johnson"
+                  class="aspect-[4/5] w-full object-cover"
+                />
+              </div>
+              <dl class="mt-6 space-y-3 text-sm">
+                <div class="flex justify-between border-b border-white/5 pb-3">
+                  <dt class="text-slate-400">Based in</dt>
+                  <dd class="text-slate-200">Austin, Texas</dd>
+                </div>
+                <div class="flex justify-between border-b border-white/5 pb-3">
+                  <dt class="text-slate-400">Focus</dt>
+                  <dd class="text-slate-200">Agentic & harness engineering</dd>
+                </div>
+                <div class="flex justify-between border-b border-white/5 pb-3">
+                  <dt class="text-slate-400">Stack</dt>
+                  <dd class="text-slate-200">Ruby · Python · PHP · Go · JS · TS</dd>
+                </div>
+                <div class="flex justify-between">
+                  <dt class="text-slate-400">Style</dt>
+                  <dd class="text-slate-200">Simple · durable · impactful</dd>
+                </div>
+              </dl>
+            </div>
+
+            <div class="lg:col-span-2 space-y-6 text-lg leading-relaxed text-slate-300 reveal">
+              <p>
+                I'm a passionate software engineer building software teams can
+                actually change. I love solving complex problems, expanding my
+                skills, and embracing the remote work lifestyle.
+              </p>
+              <p>
+                Lately, most of my work sits at the intersection of engineering
+                and AI. I help engineers and teams ship AI-generated code
+                that's production-grade, focusing on the highest-leverage wins
+                rather than scattered experiments, and I teach that work
+                through Fulcorum's video courses and my book. My philosophy is
+                simple:
+                <span class="text-white">AI writes the code; humans and
+                harnesses make it production-grade.</span>
+              </p>
+              <p>
+                My core expertise is in web applications: Ruby, Python, PHP,
+                JavaScript, and Go. I work across the entire stack, backend
+                APIs, frontend interfaces, testing frameworks, databases, job
+                queues, web servers, Linux systems, cloud services,
+                containers, orchestration, and Bash. I also author Ruby gems
+                that simplify development and promote clean architecture.
+              </p>
+              <p>
+                My approach to work is thoughtful and people-centered. I enjoy
+                collaborating with teams to deliver real value, using a
+                cordial and consensus-driven leadership style, organizing
+                activities, fostering cooperation, and building strategies
+                that lead to positive, sustainable outcomes.
+              </p>
+
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="mt-20 reveal">
+            <h2 class="text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              Toolbelt
+            </h2>
+            <p class="mt-2 max-w-2xl text-slate-400">
+              A working set of tools, sharpened over years of shipping.
+            </p>
+            <div class="mt-8 glass rounded-2xl p-6">
+              <img
+                class="w-full"
+                loading="lazy"
+                alt="Skill icons"
+                src="https://skillicons.dev/icons?i=aws,bash,bun,css,cypress,django,docker,express,fastapi,flask,gcp,git,github,githubactions,go,graphql,html,jest,js,kubernetes,laravel,linux,mysql,nginx,nodejs,npm,pnpm,php,postgres,py,rails,react,redis,ruby,sass,sentry,sqlite,svelte,symfony,tailwind,terraform,ts,ubuntu,vite,vue,wasm,webpack&perline=14"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <template id="route-projects">
+      <section class="route">
+        <div class="mx-auto max-w-6xl px-6 pt-16 pb-24 lg:px-8 lg:pt-24">
+          <p class="text-xs font-semibold uppercase tracking-widest text-violet-300 animate-fade-in">
+            Projects
+          </p>
+          <h1 class="mt-3 text-5xl font-extrabold tracking-tight text-white sm:text-6xl animate-fade-in-up">
+            Built to make AI code <span class="gradient-text">reliable.</span>
+          </h1>
+          <p class="mt-6 max-w-2xl text-lg text-slate-300 animate-fade-in-up" style="animation-delay:80ms">
+            The projects I care most about, open source, focused on the
+            workflows and guardrails that turn AI-generated changes into
+            software teams can trust.
+          </p>
+
+          <div id="project-grid" class="mt-14 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <!-- AI project cards injected by JS -->
+          </div>
+
+          <!-- Ruby gems -->
+          <div class="mt-24 reveal">
+            <p class="text-xs font-semibold uppercase tracking-widest text-amber-300">
+              Ruby Gems
+            </p>
+            <h2 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Small tools, <span class="gradient-text">clean architecture.</span>
+            </h2>
+            <p class="mt-4 max-w-2xl text-slate-300">
+              A handful of Ruby gems I've written to simplify development and
+              promote clean architecture, a task runner, a static site
+              generator, and a web framework. No AI, just craft.
+            </p>
+            <div id="ruby-grid" class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <!-- Ruby project cards injected by JS -->
+            </div>
+          </div>
+
+          <!-- Also see -->
+          <div class="mt-20 reveal">
+            <h2 class="text-2xl font-bold tracking-tight text-white">Also see</h2>
+            <div class="mt-6 grid gap-4 sm:grid-cols-2">
+              <a
+                href="https://fulcorum.com"
+                class="glass glass-hover group flex items-center justify-between rounded-2xl p-5"
+              >
+                <div>
+                  <p class="text-sm text-slate-400">Platform</p>
+                  <p class="mt-1 text-lg font-semibold text-white">Fulcorum</p>
+                  <p class="mt-1 text-sm text-slate-400">
+                    On-demand video courses on shipping AI-generated code
+                    that's production-grade.
+                  </p>
+                </div>
+                <span class="text-violet-300 transition-transform group-hover:translate-x-1">→</span>
+              </a>
+              <a
+                href="https://leanpub.com/harness-engineering"
+                class="glass glass-hover group flex items-center justify-between rounded-2xl p-5"
+              >
+                <div>
+                  <p class="text-sm text-slate-400">Book</p>
+                  <p class="mt-1 text-lg font-semibold text-white">Harness Engineering</p>
+                  <p class="mt-1 text-sm text-slate-400">
+                    A practical guide to making AI-generated code reliable.
+                  </p>
+                </div>
+                <span class="text-cyan-300 transition-transform group-hover:translate-x-1">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <template id="route-resources">
+      <section class="route">
+        <div class="mx-auto max-w-6xl px-6 pt-16 pb-24 lg:px-8 lg:pt-24">
+          <p class="text-xs font-semibold uppercase tracking-widest text-violet-300 animate-fade-in">
+            Resources
+          </p>
+          <h1 class="mt-3 text-5xl font-extrabold tracking-tight text-white sm:text-6xl animate-fade-in-up">
+            Worked examples, <span class="gradient-text">in full.</span>
+          </h1>
+          <p class="mt-6 max-w-2xl text-lg text-slate-300 animate-fade-in-up" style="animation-delay:80ms">
+            Long-form breakdowns of real systems, drawn from working code, with
+            the domain specifics stripped out. Structure, thresholds, and
+            control flow unchanged.
+          </p>
+
+          <div id="resource-grid" class="mt-14 grid gap-6 sm:grid-cols-2">
+            <!-- Resource cards injected by JS -->
+          </div>
+        </div>
+      </section>
+    </template>
+
+    <template id="route-404">
+      <section class="route">
+        <div class="mx-auto max-w-3xl px-6 py-40 text-center lg:px-8">
+          <p class="font-mono text-sm text-violet-300">404</p>
+          <h1 class="mt-4 text-5xl font-extrabold tracking-tight text-white">
+            Page not found.
+          </h1>
+          <p class="mt-4 text-slate-400">
+            That route doesn't exist. Head back home.
+          </p>
+          <a
+            href="/"
+            data-link
+            class="btn-primary mt-8 inline-block rounded-full px-6 py-3 text-sm font-semibold text-white"
+            >← Home</a
+          >
+        </div>
+      </section>
+    </template>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 bg-ink-950/60 backdrop-blur">
+      <div
+        class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row lg:px-8"
+      >
+        <p class="text-xs text-slate-500">
+          © <span id="year"></span> Ian Johnson, Built with care in Austin, TX.
+        </p>
+        <div class="flex space-x-5">
+          <a href="mailto:ian@tacoda.dev" aria-label="Email" class="text-slate-500 transition hover:text-white">
+            <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 4a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4z" stroke-width="1.5" />
+              <path d="M3.5 6.5l8.5 6.5 8.5-6.5" stroke-width="1.5" />
+            </svg>
+          </a>
+          <a href="https://github.com/tacoda" aria-label="GitHub" class="text-slate-500 transition hover:text-white">
+            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
+            </svg>
+          </a>
+          <a href="https://www.linkedin.com/in/tacoda/" aria-label="LinkedIn" class="text-slate-500 transition hover:text-white">
+            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 448 512" aria-hidden="true">
+              <path d="M100.28 448H7.4V148.9h92.88zM53.79 108.1C24.09 108.1 0 83.89 0 54.28A53.89 53.89 0 0 1 107.58 54.3c0 29.61-24.09 53.79-53.79 53.79zM447.9 448h-92.68V302.4c0-34.7-.7-79.2-48.27-79.2-48.29 0-55.66 37.7-55.66 76.6V448h-92.81V148.9h89.08v40.8h1.28c12.41-23.5 42.64-48.3 87.73-48.3 93.82 0 111.09 61.8 111.09 142.3V448z" />
+            </svg>
+          </a>
+          <a href="https://blog.tacoda.dev" aria-label="Blog" class="text-slate-500 transition hover:text-white">
+            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true">
+              <path d="M71.5 142.3c.6-5.9-1.7-11.8-6.1-15.8L20.3 72.1V64h140.2l108.4 237.7L364.2 64h133.7v8.1l-38.6 37c-3.3 2.5-5 6.7-4.3 10.8v272c-.7 4.1 1 8.3 4.3 10.8l37.7 37v8.1H308.5v-8.1l39.1-37.9c3.8-3.8 3.8-5 3.8-10.8V171.2L242.5 447.1h-14.7L100.4 171.2v184.9c-1.1 7.8 1.5 15.6 7 21.2l50.8 61.6v8.1h-144v-8L65 377.3c5.4-5.6 7.9-13.5 6.5-21.2V142.3z" />
+            </svg>
+          </a>
+          <a href="https://bsky.app/profile/tacoda.bsky.social" aria-label="Bluesky" class="text-slate-500 transition hover:text-white">
+            <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 512 512" aria-hidden="true">
+              <path d="M111.8 62.2C170.2 105.9 233 194.7 256 242.4c23-47.6 85.8-136.4 144.2-180.2c42.1-31.6 110.3-56 110.3 21.8c0 15.5-8.9 130.5-14.1 149.2C478.2 298 412 314.6 353.1 304.5c102.9 17.5 129.1 75.5 72.5 133.5c-107.4 110.2-154.3-27.6-166.3-62.9c-1.7-4.9-2.6-7.8-3.3-7.8s-1.6 3-3.3 7.8c-12 35.3-58.9 173.1-166.3 62.9c-56.5-58-30.4-116 72.5-133.5C100 314.6 33.8 298 15.7 233.1C10.4 214.4 1.5 99.4 1.5 83.9c0-77.8 68.2-53.4 110.3-21.8z" />
+            </svg>
+          </a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Year
+      document.getElementById('year').textContent = new Date().getFullYear();
+
+      // --- Projects data ---
+      const aiProjects = [
+        {
+          name: 'Kiln',
+          tag: 'Change Platform',
+          color: 'from-orange-400 to-red-500',
+          href: 'https://kiln.tacoda.dev/',
+          desc: 'Broader than a software factory: version control, workflows, agents, and session history around one shared record of every change to your codebase. People and agents build together.',
+          note: 'free · self-hosted · MIT',
+        },
+        {
+          name: 'Keystone',
+          tag: 'Charter Framework',
+          color: 'from-violet-500 to-fuchsia-500',
+          href: 'https://keystone.tacoda.dev/',
+          desc: 'A charter framework that makes AI-generated code reliable, installed in one command, owned by your repo, working across any coding agent.',
+        },
+        {
+          name: 'Open-Refinery',
+          tag: 'Lights-On Factory',
+          color: 'from-cyan-400 to-sky-500',
+          href: 'https://open-refinery.tacoda.dev/',
+          desc: 'A lights-on factory for AI-driven software work, every change authorized, owned, provenanced, and audited. Automation you can actually trust, because you can see it.',
+        },
+        {
+          name: 'Sigma',
+          tag: 'Coding Agent CLI',
+          color: 'from-emerald-400 to-teal-500',
+          href: 'https://sigma.tacoda.dev/',
+          desc: 'A coding-agent CLI in Go that reuses your Claude Code subscription, no API key. A minimal but complete agent harness with tools, permissions, sub-agents, and resumable sessions.',
+        },
+        {
+          name: 'moonlighting',
+          tag: 'Software Factory',
+          color: 'from-indigo-400 to-sky-500',
+          href: 'https://moonlighting.tacoda.dev/',
+          desc: 'A software factory where people work the day shift and agents work the night shift. Work orders move through the queue as markdown files; approved orders run autonomously overnight and come back as branches and reports for review.',
+        },
+        {
+          name: 'Ghola',
+          tag: 'Agentic Starter Kit',
+          color: 'from-blue-400 to-indigo-500',
+          href: 'https://ghola.tacoda.dev/',
+          desc: 'A starter kit for agentic systems on iii. Clone it, configure it, point it at a repository. A spec goes in, a pull request comes out, nothing merges itself.',
+        },
+        {
+          name: 'Gauge',
+          tag: 'Eval Framework',
+          color: 'from-emerald-400 to-blue-500',
+          href: 'https://gauge.tacoda.dev/',
+          desc: 'A test framework for LLM prompts. Write evals in Markdown and run them like tests, built for engineers working on agent harnesses.',
+        },
+        {
+          name: 'Harbor',
+          tag: 'Terminal UI',
+          color: 'from-teal-400 to-emerald-500',
+          href: 'https://harbor.tacoda.dev/',
+          desc: 'A terminal UI for coding agents on Boat, one sandbox each. Start, prompt, steer, and delete agents from one screen; delete the sandbox and the agent goes with it.',
+          note: 'free · Python 3.12+ · uv',
+        },
+      ];
+
+      const rubyProjects = [
+        {
+          name: 'Caml',
+          tag: 'Task Runner',
+          color: 'from-amber-400 to-orange-500',
+          href: 'https://caml.tacoda.dev/',
+          desc: 'A task runner that turns a simple caml.yaml into dynamic tools you can scaffold, list, and run, automation you can read at a glance.',
+        },
+        {
+          name: 'Otto',
+          tag: 'Static Site Generator',
+          color: 'from-pink-400 to-rose-500',
+          href: 'https://otto.tacoda.dev/',
+          desc: 'A static site generator built for speed. Init, build, and serve with a handful of commands, no ceremony between an idea and a live page.',
+        },
+        {
+          name: 'Reins',
+          tag: 'Web Framework',
+          color: 'from-indigo-400 to-violet-500',
+          href: 'https://reins.tacoda.dev/',
+          desc: 'A web framework that reins in the full power of Ruby. Generate a project and boot the server in minutes, convention where it helps, control where you need it.',
+        },
+      ];
+
+      const resources = [
+        {
+          name: 'Where a Check Lives',
+          tag: 'Reference',
+          color: 'from-amber-400 to-rose-500',
+          href: '/where-a-check-lives/',
+          desc: 'Five slots where a check can live around a coding agent: codebase, static analysis, verification, prose, human review. Places popular Python tools in each slot for a Harbor session and an nWave factory of skills, with a fill-in table to map your own stack and find the gaps.',
+        },
+        {
+          name: 'Tools of the Trade',
+          tag: 'Field Guide',
+          color: 'from-violet-500 to-fuchsia-500',
+          href: '/tools-of-the-trade/',
+          desc: 'Twelve levers for where a fix belongs, and twenty-three tools for reliable results from coding agents. When to use each one, what to expect, and how to verify it worked.',
+        },
+        {
+          name: 'Five Guardrails',
+          tag: 'Guardrails',
+          color: 'from-amber-400 to-orange-500',
+          href: '/guardrails/',
+          desc: 'Five worked examples of agent guardrails, ascending from a single deny-list entry to a self-measuring delivery loop that writes rules back into its own charter.',
+        },
+        {
+          name: 'Promotion to the Harness',
+          tag: 'Harness',
+          color: 'from-lime-400 to-emerald-500',
+          href: '/harness/',
+          desc: 'Building a coding agent of your own. One rule followed up five mount points in LangChain, LangGraph, and deepagents: the predicate never changes, only where it lives.',
+          note: 'Companion repo: github.com/tacoda/fulcorum-harness-promotion',
+        },
+        {
+          name: 'The Factory',
+          tag: 'Factory',
+          color: 'from-cyan-400 to-sky-500',
+          href: '/factory/',
+          desc: 'Anatomy of a lights-on factory: gates before an action, provenance during it, one model dependency, and a durable queue holding the whole thing together.',
+        },
+        {
+          name: 'What a Factory Must Do',
+          tag: 'Factory',
+          color: 'from-sky-400 to-indigo-500',
+          href: '/factory-functions/',
+          desc: 'Fourteen functions a factory must do, whatever carries them: a durable account, one owner, blind verification, rungs for rules, and a gate nothing merges past.',
+        },
+        {
+          name: 'A Harness with pi',
+          tag: 'Harness · pi',
+          color: 'from-teal-400 to-cyan-500',
+          href: '/pi-harness/',
+          desc: 'A coding agent with the coding removed. Strip the builtin tools, replace the system prompt, register domain tools, and serve it: read-only SQL analytics for people who don\u2019t write SQL.',
+          note: 'Companion repo: github.com/tacoda/pi-harness-sql-analytics',
+        },
+        {
+          name: 'A Harness with iii',
+          tag: 'Harness · iii',
+          color: 'from-orange-400 to-red-500',
+          href: '/iii-harness/',
+          desc: 'The harness is the graph, not the agent. Six worker nodes over a durable queue turn a topic into a briefing, with exactly one agent loop in the whole system.',
+          note: 'Companion repo: github.com/tacoda/iii-concept-expander',
+        },
+        {
+          name: 'Actors and Supervision for Agents',
+          tag: 'Distributed · 1 of 3',
+          color: 'from-sky-400 to-blue-500',
+          href: '/iii-for-otp-practitioners/',
+          desc: 'OTP built twice \u2014 as iii configuration and from scratch. Half ports as pure config, half dissolves, and the supervisor works perfectly while the work never finishes.',
+          note: 'Companion repo: github.com/tacoda/iii-otp',
+        },
+        {
+          name: 'The Blackboard Architecture for Agents',
+          tag: 'Distributed · 2 of 3',
+          color: 'from-indigo-400 to-violet-500',
+          href: '/iii-blackboard/',
+          desc: 'A 1975 architecture with no control flow at all: specialists contribute when they see something they can act on. Which is how agents actually decide, and not how pipelines work.',
+          note: 'Companion repo: github.com/tacoda/iii-blackboard',
+        },
+        {
+          name: 'Event Sourcing for Agents',
+          tag: 'Distributed · 3 of 3',
+          color: 'from-emerald-400 to-teal-500',
+          href: '/iii-event-sourcing/',
+          desc: 'Your agent transcript is already an append-only log. Includes the silent hazard: two writers, two success responses, one surviving event, and nothing anywhere reporting a problem.',
+          note: 'Companion repo: github.com/tacoda/iii-event-sourcing',
+        },
+        {
+          name: 'Nanoservices',
+          tag: 'Distributed · the map',
+          color: 'from-sky-400 to-indigo-500',
+          href: '/iii-nanoservices/',
+          desc: 'Six properties of agent work, five distributed models that survive them, and five that do not. Function-level nodes over websockets in an engine, not web requests to services.',
+          note: 'Starter kit: Ghola, on iii',
+        },
+        {
+          name: 'Layers and Promotion',
+          tag: 'Experiment · iii',
+          color: 'from-rose-400 to-red-500',
+          href: '/layers-and-promotion/',
+          desc: 'One rule enforced at six rungs of a coding agent, with a switch for each \u2014 because every rung is a separate process you can simply not start. Twelve runs, two findings, and one gate that talked the agent into rewriting its own test.',
+          note: 'Companion repo: github.com/tacoda/iii-harness-layers-and-promotion',
+        },
+        {
+          name: 'Constraint Engineering',
+          tag: 'Standard',
+          color: 'from-amber-400 to-orange-500',
+          href: '/constraint-engineering/',
+          desc: 'The domain design of a charter, harness and factory that travel between repos. Layer says whose rule it is, rung says what carries it, policy says what happens. Plus the evidence that promotes a rule, and the evidence that takes it down.',
+          note: 'Eleven sections · no infrastructure, only design',
+        },
+        {
+          name: 'The Capability Ladder',
+          tag: 'Standard',
+          color: 'from-blue-400 to-cyan-500',
+          href: '/capability-ladder/',
+          desc: 'The half of a charter that is not rules and hooks. A command, a skill, a sub-agent and an MCP server are one ladder from open to hidden. What each one is, when a CLI beats a server, what a plugin commits you to, and what makes a good one.',
+          note: 'Thirteen sections · four checklists · the first of a pair',
+        },
+        {
+          name: 'Keeping Capabilities Honest',
+          tag: 'Standard',
+          color: 'from-lime-400 to-teal-500',
+          href: '/keeping-capabilities-honest/',
+          desc: 'A capability is bought once and paid for every turn. Two prices, five kinds of rot, the script that buys determinism cheaper than a rung buys it, and the four numbers that tell you whether any of it ever fires.',
+          note: 'Thirteen sections · sixteen rules · the second of a pair',
+        },
+        {
+          name: 'The Narrow Door',
+          tag: 'Standard',
+          color: 'from-yellow-400 to-orange-500',
+          href: '/narrow-door/',
+          desc: 'A permission rule asks whether a string may run. You meant to ask whether the work is permitted, and the gap between those two questions is where every accidental grant lives. Restrict the list to the allowable set of intents, and name them.',
+          note: 'Thirteen sections · fifteen rules · one live charter, audited',
+        },
+        {
+          name: 'Reliable & Governable AI',
+          tag: 'Talk',
+          color: 'from-violet-400 to-fuchsia-500',
+          href: '/harness-reliable-governable/',
+          desc: 'The full slide deck. You can\u2019t flatten the signal, only narrow the band, and the agent amplifies whatever discipline it finds. Charter, guardrails, orchestration, audit trail.',
+        },
+        {
+          name: 'Junior to Senior',
+          tag: 'Workshop',
+          color: 'from-emerald-400 to-teal-500',
+          href: '/junior-to-senior/',
+          desc: 'A one-hour lab on the structured refusal to skip comprehension. Green tests, a quietly overcharged customer, and the two loops a charter is built from.',
+          note: 'Seed repo: github.com/tacoda/fulcorum-junior-to-senior-workshop',
+        },
+        {
+          name: 'The Comprehension Standard',
+          tag: 'Standard',
+          color: 'from-rose-400 to-pink-500',
+          href: '/comprehension-standard/',
+          desc: 'Don\u2019t merge a change you can\u2019t explain. One law, four claims, four levels, and a merge bar a team can adopt in an afternoon. Forkable, CC BY.',
+          note: 'Spec repo: github.com/tacoda/fulcorum-comprehension-standard',
+        },
+        {
+          name: 'Reverse-review',
+          tag: 'Exercise',
+          color: 'from-sky-400 to-indigo-500',
+          href: '/reverse-review/',
+          desc: 'The junior reviews the agent, the senior reviews the review. Thirty minutes a week, one card, seven ways agent code is plausible and wrong.',
+          note: 'Diffs repo: github.com/tacoda/fulcorum-reverse-review',
+        },
+        {
+          name: "Who's Senior in 2031?",
+          tag: 'Talk',
+          color: 'from-purple-400 to-blue-500',
+          href: '/senior-2031/',
+          desc: 'A leader-facing deck on the seniority pipeline. Cutting junior intake looks free for six years, which is exactly what makes it the one move you can\u2019t take back.',
+        },
+        {
+          name: 'The Journey of a Rule',
+          tag: 'Talk',
+          color: 'from-amber-400 to-teal-500',
+          href: '/journey-of-a-rule/',
+          desc: 'A constraint goes looking for a home and tries six of them, leaving something at every door. Then the experiment that measured it, and the three addresses it actually needs.',
+        },
+        {
+          name: 'Whose Gate Is It?',
+          tag: 'Talk',
+          color: 'from-amber-400 to-rose-500',
+          href: '/whose-gate-is-it/',
+          desc: 'Charter, harness and factory are three contexts, and every control you own sits in one. Where the gates are, what belongs at each, and the one place the ownership line disagrees.',
+        },
+        {
+          name: 'The First Ninety Days',
+          tag: 'Curriculum',
+          color: 'from-emerald-400 to-teal-500',
+          href: '/first-ninety-days/',
+          desc: 'Comprehend, catch, author. The standard, the exercise and the workshop put in the order they actually land, with an exit bar and a bill in hours.',
+        },
+        {
+          name: 'Using Prime Agent Well',
+          tag: 'Course',
+          color: 'from-cyan-400 to-emerald-500',
+          href: '/prime-agent-course/',
+          desc: 'A persistent Python kernel wearing a chat interface, and every other tool a function inside it. Ten interactive lessons with checks and drills: the REPL, bash(), edit(), turns, subagents, memory, and the house rules.',
+        },
+        {
+          name: 'The Seniority Ladder',
+          tag: 'Standard',
+          color: 'from-lime-400 to-emerald-500',
+          href: '/seniority-ladder/',
+          desc: 'Seniority is what you\u2019re the last check on. Five rungs, one axis, and the tell for how each rung gets faked. Forkable, CC BY.',
+        },
+        {
+          name: 'The Mentor\u2019s Playbook',
+          tag: 'Playbook',
+          color: 'from-orange-400 to-rose-500',
+          href: '/mentors-playbook/',
+          desc: 'The senior\u2019s half of reverse-review. Seeding a defect worth missing, calibrating two mentors, and reading twelve weeks of scores.',
+        },
+        {
+          name: 'The Bisect Drill',
+          tag: 'Exercise',
+          color: 'from-teal-400 to-cyan-500',
+          href: '/bisect-drill/',
+          desc: 'Two hundred commits, one regression, thirty minutes, no agent. Five ways a bisect returns a confident wrong answer, and the question that separates a location from a diagnosis.',
+          note: 'Seeded drills: github.com/tacoda/fulcorum-bisect-drill',
+        },
+        {
+          name: 'Cold Codebase',
+          tag: 'Exercise',
+          color: 'from-violet-400 to-indigo-500',
+          href: '/cold-codebase/',
+          desc: 'You can now change code you cannot name. One week, one trace, a map drawn by hand, and twenty agent questions spent on where rather than why.',
+        },
+        {
+          name: 'Legacy Code With an Agent',
+          tag: 'Legacy',
+          color: 'from-rose-400 to-amber-500',
+          href: '/legacy-with-an-agent/',
+          desc: 'Greenfield is the easy case. The procedure for pointing an agent at a legacy application with real users: pin the behavior first, make every standard machine-checkable, then hand over larger changes as the checks earn it.',
+        },
+        {
+          name: 'Evidence of Judgment',
+          tag: 'Document',
+          color: 'from-yellow-400 to-amber-500',
+          href: '/evidence-of-judgment/',
+          desc: 'The work that proves you\u2019re senior leaves no trace. Six classes of evidence, the rejection log, and why the strongest version lives in the pull request.',
+        },
+        {
+          name: 'Hiring Juniors',
+          tag: 'Document',
+          color: 'from-pink-400 to-red-500',
+          href: '/hiring-juniors/',
+          desc: 'Ban the agent and you measure a condition that will never recur. Hand them agent output instead and ask whether it should merge. Ninety minutes, two stages.',
+          note: 'Interview kit: github.com/tacoda/fulcorum-hiring-juniors',
+        },
+        {
+          name: 'The Eval Loop',
+          tag: 'Eval',
+          color: 'from-sky-400 to-blue-500',
+          href: '/eval-loop/',
+          desc: 'You changed the charter. Did it get better? A frozen set, assertions before judges, blind pairwise comparison, and the arithmetic nobody prints.',
+          note: 'Runnable skeleton: github.com/tacoda/fulcorum-eval-loop',
+        },
+        {
+          name: 'The Audit Trail',
+          tag: 'Dashboard',
+          color: 'from-slate-300 to-slate-500',
+          href: '/audit-trail/',
+          desc: 'Why does this line exist? One agent run replayed step by step, including the gate that refused its first attempt. The schema is the part to steal.',
+        },
+        {
+          name: 'Prompt Injection',
+          tag: 'Security',
+          color: 'from-red-400 to-orange-600',
+          href: '/prompt-injection/',
+          desc: 'If it depends on the model obeying, it isn\u2019t a control. Five mitigations at three altitudes, and five widely-deployed defences that are theatre.',
+        },
+        {
+          name: 'Anatomy of a Charter',
+          tag: 'Reference',
+          color: 'from-stone-300 to-amber-600',
+          href: '/anatomy-of-a-charter/',
+          desc: 'Every line is a scar. A real forty-line charter annotated with the incident behind each rule, the altitude it\u2019s enforced at, and the day it gets deleted.',
+        },
+        {
+          name: 'The Migration Harness',
+          tag: 'Migration',
+          color: 'from-emerald-400 to-cyan-600',
+          href: '/migration-harness/',
+          desc: 'Ten thousand files, and nine thousand of them are a codemod. Split by determinism, then let the agent have only the thirteen percent that needed a decision.',
+        },
+        {
+          name: 'Migrating Without Lying',
+          tag: 'Method',
+          color: 'from-teal-300 to-violet-600',
+          href: '/migrating-without-lying/',
+          desc: 'For months the codebase has two right answers. Keep the charter in the present tense, link the plan beside it, and give the agent one criterion. Then a refactor can pause for a quarter and resume.',
+        },
+      ];
+
+      function renderResources() {
+        const grid = document.getElementById('resource-grid');
+        if (grid) grid.innerHTML = resources.map(cardHtml).join('');
+      }
+
+      function cardHtml(p, i) {
+        return `
+          <a href="${p.href}" class="glass glass-hover reveal group relative overflow-hidden rounded-2xl p-6" style="transition-delay:${i * 60}ms">
+            <div class="pointer-events-none absolute -right-16 -top-16 h-40 w-40 rounded-full bg-gradient-to-br ${p.color} opacity-20 blur-2xl transition-opacity duration-500 group-hover:opacity-40"></div>
+            <div class="relative">
+              <div class="flex items-center justify-between">
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/5 px-2.5 py-1 font-mono text-[10px] uppercase tracking-widest text-slate-300">
+                  ${p.tag}
+                </span>
+                <span class="text-slate-500 transition group-hover:translate-x-0.5 group-hover:text-white">↗</span>
+              </div>
+              <h3 class="mt-6 text-2xl font-bold tracking-tight text-white">
+                <span class="bg-gradient-to-r ${p.color} bg-clip-text text-transparent">${p.name}</span>
+              </h3>
+              <p class="mt-3 text-sm leading-6 text-slate-400">${p.desc}</p>
+              ${p.note ? `<p class="mt-4 font-mono text-[11px] text-slate-500">${p.note}</p>` : ''}
+            </div>
+          </a>`;
+      }
+
+      function renderProjects() {
+        const aiGrid = document.getElementById('project-grid');
+        const rubyGrid = document.getElementById('ruby-grid');
+        if (aiGrid) aiGrid.innerHTML = aiProjects.map(cardHtml).join('');
+        if (rubyGrid) rubyGrid.innerHTML = rubyProjects.map(cardHtml).join('');
+        observeReveals();
+      }
+
+      // --- Router ---
+      const routes = {
+        '/': 'route-home',
+        '/about': 'route-about',
+        '/projects': 'route-projects',
+        '/resources': 'route-resources',
+      };
+
+      function currentRoute() {
+        return location.pathname.replace(/\/+$/, '') || '/';
+      }
+
+      function render() {
+        const app = document.getElementById('app');
+        const route = currentRoute();
+        const tplId = routes[route] || 'route-404';
+        const tpl = document.getElementById(tplId);
+        app.innerHTML = '';
+        app.appendChild(tpl.content.cloneNode(true));
+
+        // active nav
+        document.querySelectorAll('[data-route]').forEach((el) => {
+          el.classList.toggle('active', el.dataset.route === route);
+        });
+
+        // route-specific
+        if (route === '/projects') renderProjects();
+        if (route === '/resources') renderResources();
+        observeReveals();
+
+        // close mobile nav on nav
+        document.getElementById('mobileNav')?.classList.add('hidden');
+
+        // scroll top on route change
+        window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+      }
+
+      window.addEventListener('popstate', render);
+      window.addEventListener('DOMContentLoaded', () => {
+        // Deep links land on 404.html, which stashes the path and bounces to /
+        const deep = sessionStorage.getItem('spaPath');
+        if (deep) {
+          sessionStorage.removeItem('spaPath');
+          history.replaceState(null, '', deep);
+        }
+        render();
+      });
+
+      // Intercept internal links so the router owns them instead of the network
+      document.addEventListener('click', (e) => {
+        const a = e.target.closest('a[data-link]');
+        if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+        const href = a.getAttribute('href');
+        if (!href || !href.startsWith('/')) return;
+        e.preventDefault();
+        if (href !== location.pathname) history.pushState(null, '', href);
+        render();
+      });
+
+      // Mobile menu
+      document.getElementById('menuBtn')?.addEventListener('click', () => {
+        document.getElementById('mobileNav').classList.toggle('hidden');
+      });
+
+      // Reveal-on-scroll observer
+      let io;
+      function observeReveals() {
+        if (io) io.disconnect();
+        io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                io.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.12 },
+        );
+        document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+      }
+    </script>
+  </body>
+</html>
