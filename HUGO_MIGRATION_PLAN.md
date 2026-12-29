@@ -30,6 +30,7 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
   - [x] `caml` migrated at https://caml.tacoda.dev/ (single landing page; PR #2 merged; HTTPS enforced; hub card updated; gh-pages retired with tag `pre-hugo`; body/CSS byte-identical).
   - [x] `otto` migrated at https://otto.tacoda.dev/ (single landing page; PR #2 merged; HTTPS enforced; hub card updated; gh-pages retired with tag `pre-hugo`; body/CSS byte-identical).
   - [x] `reins` migrated at https://reins.tacoda.dev/ (single landing page; PR #2 merged; HTTPS enforced; hub card updated; gh-pages retired with tag `pre-hugo`; body/CSS byte-identical).
+  - [x] `moonlighting` migrated at https://moonlighting.tacoda.dev/ (PR #1 merged; HTTPS enforced; duplicate hub page/layout/CSS removed; hub card updated; gh-pages retired with tag `pre-hugo`; body/CSS byte-identical).
   - [x] **Markdown authoring standard (theme v1.4.x):** `layouts/docs/*` PLEXUS docs layout (sidebar from `docs` pages, prose CSS, callout shortcode, markdown link render hook). `open-refinery#3` merged: its `docs/*.md` are mounted into `content/docs` via Hugo module mounts and published at https://open-refinery.tacoda.dev/docs/ (front matter added to source docs; landing page unchanged).
   - [x] **LETTERPRESS Markdown conversion (theme v1.5–v1.6):** `layouts/_default/letterpress.html` + Markdown render hooks and shortcodes preserve the current presentation: front matter for masthead/eyebrow/standfirst/signals/sections/chips/footer, `## Heading {#s-n}` section headings rendered by heading hook, shortcodes `takeaway`, `callout`, `tablewrap`, `sequence`, `chips`, `xref`, `pstyle`; code-block render hook for `code {caption=...}` (with `⟦dim⟧`/`⟦warn⟧`/`⟦block⟧`/`⟦pass⟧` markers) and `mermaid {caption=...}` diagrams (theme loads the mermaid module script when `mermaid: true`). `hugo.toml`: markdown allowed in `security.allowContent`; Goldmark `unsafe = true`; typographer disabled for typography parity.
   - [x] Converted **22 LETTERPRESS pages to Markdown** with normalized-DOM parity vs the pre-Hugo baseline: anatomy-of-a-charter, bisect-drill, cold-codebase, comprehension-standard, eval-loop, evidence-of-judgment, first-ninety-days, guardrails, harness, hiring-juniors, iii-blackboard, iii-event-sourcing, iii-for-otp-practitioners, iii-harness, junior-to-senior, mentors-playbook, migrating-without-lying, migration-harness, pi-harness, prompt-injection, reverse-review, seniority-ladder.
@@ -37,7 +38,7 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
   - [ ] Remaining 4 LETTERPRESS pages still HTML: legacy-with-an-agent (extra scripts, figure.dia, blockquote.said), prime-agent-course (quiz/drill/scripts), tools-of-the-trade (div.tools/levers), where-a-check-lives (worksheet/special footer).
 
 - [x] **Humanizer pass** over all 33 resource pages: scanned with the humanizer skill for its 34 patterns; no AI-vocabulary or promotional hits; rewrote 32 negative-parallelism/contrast constructions across 17 Markdown pages and 3 HTML pages while preserving the author's voice, structure, shortcodes, code blocks, and tables.
-  - [ ] Roll out remaining projects (next: `moonlighting`); retire `gh-pages` branches.
+  - [x] **All 11 project sites migrated:** keystone, open-refinery, sigma, kiln, ghola, gauge, harbor, caml, otto, reins, moonlighting; all `gh-pages` branches retired with `pre-hugo` tags.
 
 ## Target architecture
 
@@ -84,7 +85,7 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
 ## Next steps
 
 1. **Hub cutover:** merge draft PR #1 (`hugo-migration` → `main`) when ready; verify `www.tacoda.dev`, `/resources` bounce, `/about`, `/projects`, and project links.
-2. **Roll out remaining projects** using `tacoda/.github/MIGRATE_PROJECT_SITE.md` — next: `moonlighting` (`moonlighting.tacoda.dev`).
+2. **Project rollout complete** — all 11 project sites live on subdomains via `tacoda/.github/MIGRATE_PROJECT_SITE.md`; remaining migration work is hub cutover (merge PR #1) and the 4 special LETTERPRESS pages.
 3. **Starter template:** `tacoda/hugo-site-template` (config, sample content, `CNAME`, workflow call).
 4. **Finish Markdown conversion:** add support for the remaining Letterpress pages listed above and convert them; keep DOM parity checks and screenshots.
 6. **Later improvements:** consolidate the CSS profiles into shared style bases, convert hub SPA routes (`/about`, `/projects`, `/resources`) into real Hugo pages, add sitemap/RSS if wanted, add weekly link check.
