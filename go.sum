@@ -52,3 +52,5 @@ github.com/tacoda/tacoda-hugo-theme v1.8.2 h1:DHhLqtJaXf8xfdZNX4+UJX4oTgd6sAt4Bt
 github.com/tacoda/tacoda-hugo-theme v1.8.2/go.mod h1:SkuUZUOzGQgJI6HjWd5ztjA2jsMWvE8xHQ6KNUQuR8M=
 github.com/tacoda/tacoda-hugo-theme v1.8.3 h1:daUtCwVHaM0g6GOjflZVHOLSzrsGjP/7pL/r/phL8DE=
 github.com/tacoda/tacoda-hugo-theme v1.8.3/go.mod h1:SkuUZUOzGQgJI6HjWd5ztjA2jsMWvE8xHQ6KNUQuR8M=
+github.com/tacoda/tacoda-hugo-theme v1.8.4 h1:djLRmoUdOVd6fYNDsg94dWXDtw4XGVSFcjw/W8cfe9c=
+github.com/tacoda/tacoda-hugo-theme v1.8.4/go.mod h1:SkuUZUOzGQgJI6HjWd5ztjA2jsMWvE8xHQ6KNUQuR8M=
