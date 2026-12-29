@@ -14,7 +14,7 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
   - Static assets moved to `static/` (CNAME, favicon, images, `where-a-check-lives/{diagrams,check-table-template.md}`).
   - `tools/check-links.py` accepts `--root public`; `README.md` updated; `public/` gitignored.
   - Parity verified: all 41 page bodies match the pre-Hugo HTML, head metadata/stylesheets match, `index.html`/`404.html` are byte-identical, sample screenshots pixel-identical, internal link check passes.
-- [ ] **Phase 2 — cutover.** Repo Settings → Pages → Source is now **GitHub Actions**; `.github/workflows/hugo.yml` is in place. PR #1 (`hugo-migration` → `main`) is ready for review; the `pull_request` workflow (build + link check) passes on the latest commit. (Open-refinery's separate Python CI fails on a pre-existing packaging error, missing `src/open_refinery/static` force-include; its Hugo `pages / build` job passes.) Deploy job is skipped on PRs and the `github-pages` environment only allows `main`, so deployment happens on merge.
+- [x] **Phase 2 — cutover.** PR #1 merged to `main`; the push workflow built and deployed the Hugo hub to https://www.tacoda.dev/ (Pages source: GitHub Actions). Verified live: home, article pages, and CSS assets return 200; `/resources` serves the 404 SPA bounce; project paths 301 to subdomains.
 - [~] **Phase 3 — shared theme extraction + project rollout.**
   - [x] Theme extracted to `https://github.com/tacoda/tacoda-hugo-theme` (`v1.0.0`, now pinning `v1.1.0`); hub now imports it as a Hugo module (`go.mod` / `go.sum`), local `themes/` removed, workflow sets up Go.
   - [x] Theme `v1.1.0`: PLEXUS CSS profiles (`landing.css`, `guide.css`, `docs.css`), home layout, richer head metadata (social image, twitter card, custom favicon, optional og:site_name).
@@ -84,8 +84,7 @@ Project migration runbook: `tacoda/.github/MIGRATE_PROJECT_SITE.md`. Post-deploy
 
 ## Next steps
 
-1. **Hub cutover:** merge draft PR #1 (`hugo-migration` → `main`) when ready; verify `www.tacoda.dev`, `/resources` bounce, `/about`, `/projects`, and project links.
-2. **Project rollout complete** — all 11 project sites live on subdomains via `tacoda/.github/MIGRATE_PROJECT_SITE.md`; remaining migration work is hub cutover (merge PR #1) and the 4 special LETTERPRESS pages.
-3. **Starter template:** `tacoda/hugo-site-template` (config, sample content, `CNAME`, workflow call).
-4. **Finish Markdown conversion:** add support for the remaining Letterpress pages listed above and convert them; keep DOM parity checks and screenshots.
-6. **Later improvements:** consolidate the CSS profiles into shared style bases, convert hub SPA routes (`/about`, `/projects`, `/resources`) into real Hugo pages, add sitemap/RSS if wanted, add weekly link check.
+1. **Hub is live on Hugo** and **all 11 project sites are live on subdomains**; no cutover work remains.
+2. **Starter template:** `tacoda/hugo-site-template` (config, sample content, `CNAME`, workflow call) — optional.
+3. **Optional content work:** the 3 interactive LETTERPRESS pages remain HTML (`legacy-with-an-agent`, `prime-agent-course`, `where-a-check-lives`); convert them later if desired.
+4. **Later improvements:** consolidate the CSS profiles into shared style bases, convert hub SPA routes (`/about`, `/projects`, `/resources`) into real Hugo pages, add sitemap/RSS if wanted, add weekly link check.
