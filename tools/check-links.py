@@ -12,28 +12,20 @@ Skipped, by design:
   - fragment-only links ("#...")
   - JavaScript template text (values containing "${", e.g. "${p.href}")
 
-Note: this is a *static file* checker. Two classes of link targets
-are real in production but backed by no file in this tree, so the run
-convention permits them explicitly with --allow:
-
-  - SPA client-side routes: index.html serves /resources, /about and
-    /projects in the browser (in production the 404.html bounce makes
-    them reachable); no such files exist here.
-  - Sibling GitHub Pages project site: /gauge/ is published
-    from a separate repo under
-    tacoda.github.io/<repo>/ (likewise /caml/, /otto/, /reins/
-    when the homepage JS advertises them), so they live outside this
-    tree.
+Note: this is a *static file* checker. The SPA client-side routes
+(/resources, /about and /projects) are served by index.html in the
+browser; in production the 404.html bounce makes them reachable, and
+no such files exist here. The run convention permits them explicitly
+with --allow:
 
 Usage (run convention; after a Hugo build the pages live in public/):
     python3 tools/check-links.py --root public \
-        --allow /resources --allow /about --allow /projects \
-        --allow /gauge/
+        --allow /resources --allow /about --allow /projects
 
 An --allow entry is a site-root URL path matched exactly against
-resolved link targets ("/gauge/" matches "/gauge/" but not "/gauge"
-or "/gauge/x"). Allowed targets are listed in a separate section of
-the output and never affect the exit code.
+resolved link targets ("/resources" matches "/resources" but not
+"/resources/" or "/resources/x"). Allowed targets are listed in a
+separate section of the output and never affect the exit code.
 
 Exits 0 when every internal link is resolved or explicitly allowed,
 1 with a per-page list otherwise. Python 3 stdlib only.

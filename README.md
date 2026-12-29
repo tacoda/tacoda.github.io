@@ -13,8 +13,7 @@ hugo server
 ```sh
 hugo --destination public
 python3 tools/check-links.py --root public \
-  --allow /resources --allow /about --allow /projects \
-  --allow /gauge/
+  --allow /resources --allow /about --allow /projects
 ```
 
 ## Layout
