@@ -19,8 +19,8 @@ convention permits them explicitly with --allow:
   - SPA client-side routes: index.html serves /resources, /about and
     /projects in the browser (in production the 404.html bounce makes
     them reachable); no such files exist here.
-  - Sibling GitHub Pages project sites: /ghola/, /gauge/
-    are published from separate repos under
+  - Sibling GitHub Pages project site: /gauge/ is published
+    from a separate repo under
     tacoda.github.io/<repo>/ (likewise /caml/, /otto/, /reins/
     when the homepage JS advertises them), so they live outside this
     tree.
@@ -28,11 +28,11 @@ convention permits them explicitly with --allow:
 Usage (run convention; after a Hugo build the pages live in public/):
     python3 tools/check-links.py --root public \
         --allow /resources --allow /about --allow /projects \
-        --allow /ghola/ --allow /gauge/
+        --allow /gauge/
 
 An --allow entry is a site-root URL path matched exactly against
-resolved link targets ("/ghola/" matches "/ghola/" but not "/ghola"
-or "/ghola/x"). Allowed targets are listed in a separate section of
+resolved link targets ("/gauge/" matches "/gauge/" but not "/gauge"
+or "/gauge/x"). Allowed targets are listed in a separate section of
 the output and never affect the exit code.
 
 Exits 0 when every internal link is resolved or explicitly allowed,

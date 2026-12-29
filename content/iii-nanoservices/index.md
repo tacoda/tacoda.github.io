@@ -23,7 +23,7 @@ standfirst: 'The agent chooses the graph at runtime. A step can take minutes, an
 provenance:
 - who it's for · anyone picking an architecture for an agentic system, on iii or anywhere else
 - the substrate · iii, a durable-queue engine. A node registers functions, subscribes to a queue topic, and knows nothing about its neighbors
-- where this came from · building [Ghola](/ghola/), a starter kit for agentic systems on iii, and using iii itself as the thing to build on
+- where this came from · building [Ghola](https://ghola.tacoda.dev/), a starter kit for agentic systems on iii, and using iii itself as the thing to build on
 - 'the evidence · three companion repos build one incident-analysis workload twice each, as iii configuration and from scratch: [iii-otp](https://github.com/tacoda/iii-otp) · [iii-blackboard](https://github.com/tacoda/iii-blackboard) · [iii-event-sourcing](https://github.com/tacoda/iii-event-sourcing)'
 - reads alongside · [A Harness with iii](/iii-harness/) · [Actors and Supervision](/iii-for-otp-practitioners/) · [The Blackboard](/iii-blackboard/) · [Event Sourcing](/iii-event-sourcing/)
 - the honest limit · §6 reasons from the six properties in §0. I did not build the five rejected shapes on purpose to watch them fail, and I quote no latency numbers, because I measured none
@@ -136,7 +136,7 @@ sections:
 footer:
 - '**Nanoservices**, and four other shapes that fit. **Ian Johnson**, *Harness Engineering*.'
 - Six properties, in four words · runtime, unbounded, irreversible, nondeterministic
-- 'The substrate · iii, a durable-queue engine · starter kit: [Ghola](/ghola/)'
+- 'The substrate · iii, a durable-queue engine · starter kit: [Ghola](https://ghola.tacoda.dev/)'
 - The long versions · [A Harness with iii](/iii-harness/) · [Actors and Supervision](/iii-for-otp-practitioners/) · [The Blackboard](/iii-blackboard/) · [Event Sourcing](/iii-event-sourcing/)
 - Vocabulary · blackboard and knowledge source from Hearsay-II, 1975 · supervision tree from OTP · nanoservice is the existing term for function-level decomposition, not a coinage of mine
 - 'Color encodes state: <span style="color:var(--forest)">fits</span> · <span style="color:var(--gold-ink)">fits with a bill</span> · <span style="color:var(--brick)">does not fit</span>.'
@@ -293,7 +293,7 @@ One boundary is worth naming. Everything here assumes the model is in the loop a
 
 {{< takeaway label="Start here" >}}
 
-Take the smallest workflow you already run as one process with a loop. Cut it at the function level, put a durable queue between the pieces, and keep the transcript as the authoritative log. Those are §1, §2 and §5, and together they are a weekend rather than a quarter. [Ghola](/ghola/) is the configured starting point if you would rather not wire it yourself.
+Take the smallest workflow you already run as one process with a loop. Cut it at the function level, put a durable queue between the pieces, and keep the transcript as the authoritative log. Those are §1, §2 and §5, and together they are a weekend rather than a quarter. [Ghola](https://ghola.tacoda.dev/) is the configured starting point if you would rather not wire it yourself.
 
 The open question I cannot answer yet: where the function-level cut stops paying. Fine granularity buys rewiring and costs legibility, so somewhere there is a node count at which the configuration becomes the system nobody can read. I have not found that number. I am not sure it is a number at all, rather than a property of how someone wrote the configuration.
 

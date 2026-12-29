@@ -20,4 +20,4 @@ jobs:
     with:
       hugo_version: "0.173.2"
       link_check_allow: >-
-        /resources /about /projects /ghola/ /gauge/
+        /resources /about /projects /gauge/
