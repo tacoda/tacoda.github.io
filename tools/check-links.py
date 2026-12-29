@@ -21,7 +21,7 @@ convention permits them explicitly with --allow:
     them reachable); no such files exist here.
   - Sibling GitHub Pages project sites: /ghola/, /gauge/
     are published from separate repos under
-    tacoda.github.io/<repo>/ (likewise /sigma/, /caml/, /otto/, /reins/
+    tacoda.github.io/<repo>/ (likewise /caml/, /otto/, /reins/
     when the homepage JS advertises them), so they live outside this
     tree.
 
